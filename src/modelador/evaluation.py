@@ -10,6 +10,27 @@ from .adapters.postgres import validate_postgres as validate_postgres
 from .core import ModelError, audit_model
 from .pipeline import design
 
+OLLAMA_OPTIONS = ("think", "temperature", "seed", "timeout_seconds", "num_ctx", "num_predict", "top_p")
+OLLAMA_SUMS = (
+    "response_chars", "thinking_chars", "input_tokens", "output_tokens",
+    "load_seconds", "prompt_eval_seconds", "generation_seconds",
+)
+
+
+def _ollama_measurements(trace):
+    calls = [entry["usage"] for entry in trace if "usage" in entry]
+    if not calls:
+        return {}
+    values = {
+        "first_chunk_seconds": calls[0].get("first_chunk_seconds"),
+        "thinking_with_think_disabled": any(call.get("thinking_with_think_disabled") for call in calls),
+    }
+    for key in OLLAMA_SUMS:
+        observed = [call[key] for call in calls if call.get(key) is not None]
+        if observed:
+            values[key] = round(sum(observed), 6)
+    return values
+
 
 def score(result, expected):
     if result["status"] != "ok":
@@ -34,7 +55,7 @@ def score(result, expected):
             "inferred_3nf": local["valid_3nf"], "gold_3nf": gold_audit["valid_3nf"] if gold_audit else False, "gold_audit": gold_audit}
 
 
-def run_benchmark(cases, output_dir, client=None, postgres_dsn=None, progress=None):
+def run_benchmark(cases, output_dir, client=None, postgres_dsn=None, progress=None, *, modes=("multi", "single")):
     output_root = Path(output_dir)
     output_root.mkdir(parents=True, exist_ok=True)
     run_id = datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%S_%fZ") + "_" + uuid4().hex[:8]
@@ -43,18 +64,19 @@ def run_benchmark(cases, output_dir, client=None, postgres_dsn=None, progress=No
     rows = []
     cancelled = False
     for case in cases:
-        for mode in ("multi", "single"):
+        for mode in modes:
             if progress:
                 progress({"event": "case", "case_id": case["id"], "mode": mode})
             result = design(case["requirements"], client=client, mode=mode, progress=progress)
             metrics = score(result, case["expected"])
             postgres = validate_postgres(result["artifact"]["ddl"], postgres_dsn) if result["status"] == "ok" else {"status": "not_run"}
-            options = result.get("ollama_options", {})
             record = {"case_id": case["id"], "mode": mode, "model": result["model"], "provider": result["provider"], "status": result["status"],
                       "coder_status": result.get("artifact", {}).get("coder_status", "not_applicable"),
-                      "think": options.get("think"), "temperature": options.get("temperature"),
-                      "seed": options.get("seed"), "timeout_seconds": options.get("timeout_seconds"),
                       "seconds": result["seconds"], **metrics, "postgres": postgres}
+            options = result.get("ollama_options", {})
+            record.update({key: options.get(key) for key in OLLAMA_OPTIONS})
+            if options:
+                record.update(_ollama_measurements(result["trace"]))
             rows.append(record)
             (run_dir / f"{case['id']}_{mode}.json").write_text(json.dumps({"run": result, "metrics": metrics, "postgres": postgres}, ensure_ascii=False, indent=2), encoding="utf-8")
             if result["status"] == "cancelled":
@@ -63,7 +85,10 @@ def run_benchmark(cases, output_dir, client=None, postgres_dsn=None, progress=No
         if cancelled:
             break
     with (run_dir / "summary.csv").open("w", newline="", encoding="utf-8") as handle:
-        fields = ["case_id", "mode", "model", "provider", "think", "temperature", "seed", "timeout_seconds", "status", "coder_status", "seconds", "success", "schema_success", "ddl_generated", "agents_completed", "full_agent_success", "fd_precision", "fd_recall", "inferred_3nf", "gold_3nf", "postgres_status", "error"]
+        fields = ["case_id", "mode", "model", "provider", *OLLAMA_OPTIONS, "status", "coder_status", "seconds",
+                  "success", "schema_success", "ddl_generated", "agents_completed", "full_agent_success",
+                  "fd_precision", "fd_recall", "inferred_3nf", "gold_3nf", "postgres_status", "error",
+                  "first_chunk_seconds", "thinking_with_think_disabled", *OLLAMA_SUMS]
         writer = csv.DictWriter(handle, fields)
         writer.writeheader()
         for row in rows:

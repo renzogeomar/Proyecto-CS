@@ -5,6 +5,7 @@ import json
 import os
 import sys
 from datetime import datetime
+from math import isfinite
 from pathlib import Path
 
 from .adapters.ollama import Ollama
@@ -28,6 +29,8 @@ def main(argv=None):
     one.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta al proveedor")
     batch = subs.add_parser("benchmark", help="Evaluar casos JSON")
     batch.add_argument("cases")
+    batch.add_argument("--case", dest="case_id", help="Ejecutar solo el caso con este identificador")
+    batch.add_argument("--mode", choices=["multi", "single", "both"], default="both")
     batch.add_argument("--output", default="runs/benchmark")
     batch.add_argument("--postgres-dsn", default=None)
     batch.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta al proveedor")
@@ -37,8 +40,8 @@ def main(argv=None):
     web.add_argument("--output", default="runs/web")
     web.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta al proveedor")
     args = parser.parse_args(argv)
-    if args.timeout <= 0:
-        parser.error("--timeout debe ser mayor que cero")
+    if not isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("--timeout debe ser finito y mayor que cero")
     try:
         client = OpenRouter.from_env(args.model, args.timeout) if args.provider == "openrouter" else Ollama(args.model, args.ollama_url, args.timeout)
     except (OpenRouterError, ValueError) as exc:
@@ -49,7 +52,9 @@ def main(argv=None):
         if kind == "started":
             print(f"[{event['agent']}] iniciando consulta a {args.provider}...", file=sys.stderr, flush=True)
         elif kind == "waiting":
-            print(f"  esperando {event['elapsed']:.0f} s; {event['characters']} caracteres recibidos", file=sys.stderr, flush=True)
+            response = event.get("response_chars", event.get("characters", 0))
+            thinking = event.get("thinking_chars", 0)
+            print(f"  {event['elapsed']:.1f} s · razonamiento: {thinking} caracteres · respuesta: {response} caracteres", file=sys.stderr, flush=True)
         elif kind == "completed":
             print(f"[{event['agent']}] completado en {event['seconds']:.1f} s", file=sys.stderr, flush=True)
         elif kind == "rejected":
@@ -74,7 +79,13 @@ def main(argv=None):
                           "coder_status": result.get("artifact", {}).get("coder_status"), "postgres": result.get("postgres")}, ensure_ascii=False))
         return 0 if result["status"] == "ok" else (130 if result["status"] == "cancelled" else 1)
     if args.command == "benchmark":
-        rows, run_dir = run_benchmark(load_cases(args.cases), args.output, client, args.postgres_dsn, progress)
+        cases = load_cases(args.cases)
+        if args.case_id:
+            cases = [case for case in cases if case["id"] == args.case_id]
+            if not cases:
+                parser.error(f"No se encontró el caso {args.case_id!r} en {args.cases}")
+        modes = ("multi", "single") if args.mode == "both" else (args.mode,)
+        rows, run_dir = run_benchmark(cases, args.output, client, args.postgres_dsn, progress, modes=modes)
         print(json.dumps({"cases": len({row['case_id'] for row in rows}), "runs": len(rows), "summary": str(run_dir / "summary.csv")}, ensure_ascii=False))
         return 130 if any(row.get("error") == "Ejecución cancelada por el usuario" for row in rows) else 0
     from .web import serve

@@ -33,6 +33,8 @@ def _agent(client, trace, role, system, prompt, schema):
         entry.update({"status": "cancelled" if isinstance(exc, KeyboardInterrupt) else "error", "seconds": round(time.perf_counter() - start, 3), "error": str(exc)})
         if getattr(exc, "partial", ""):
             entry["partial_response"] = exc.partial
+        if getattr(exc, "partial_thinking", ""):
+            entry["partial_thinking"] = exc.partial_thinking
         if getattr(exc, "usage", None):
             entry["usage"] = exc.usage
         raise
@@ -127,8 +129,8 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None):
     trace = []
     start = time.perf_counter()
     result = {"requirements": requirements, "mode": mode, "model": client.model, "provider": getattr(client, "provider", "unknown"), "started_at": datetime.now(timezone.utc).isoformat(), "trace": trace}
-    if result["provider"] == "ollama":
-        result["ollama_options"] = {"think": False, "temperature": 0, "seed": 42, "timeout_seconds": getattr(client, "timeout", None), "num_ctx": getattr(client, "context_length", None)}
+    if (options := getattr(client, "ollama_options", None)) is not None:
+        result["ollama_options"] = options
     try:
         if hasattr(client, "start_run"):
             client.start_run(requirements)

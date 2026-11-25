@@ -20,9 +20,13 @@ Para generar diseños, [Ollama](https://ollama.com/download) debe estar iniciado
 y tener un modelo local. El modelo predeterminado se descarga con
 `ollama pull qwen3.5:4b`. También se pueden descargar `qwen3.5:9b` y
 `deepseek-r1:8b`. El contexto por defecto es de 8192 tokens; configura
-`OLLAMA_CONTEXT_LENGTH` para modificarlo. Usa `--model` antes del subcomando o configura
-`OLLAMA_MODEL` para cambiarlo. Puedes indicar otra instancia con
-`OLLAMA_URL` o `--ollama-url`.
+`OLLAMA_CONTEXT_LENGTH` para modificarlo. Usa `--model` antes del subcomando o
+configura `OLLAMA_MODEL` para cambiarlo. Puedes indicar otra instancia con
+`OLLAMA_URL` o `--ollama-url`. También puedes exportar `OLLAMA_THINK`
+(`true` o `false`, por defecto `false`), `OLLAMA_TEMPERATURE` (por defecto
+0), `OLLAMA_SEED` (por defecto 42), `OLLAMA_NUM_PREDICT` (máximo positivo
+de tokens generados) y `OLLAMA_TOP_P` (entre 0 y 1). Al omitir los dos
+últimos se usan los valores de Ollama para el modelo.
 
 Para usar OpenRouter, configura `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` con
 un modelo gratuito explícito terminado en `:free` que admita JSON Schema.
@@ -74,6 +78,62 @@ subcarpeta para los JSON y el resumen CSV. La ruta se muestra al terminar.
 El benchmark compara dependencias y esquemas con el caso de referencia, y
 registra por separado la ejecución del DDL y cualquier recuperación del
 codificador.
+
+### Diagnóstico y comparación de modelos en Ollama
+
+Descarga los modelos y confirma sus versiones locales con `ollama list`.
+Desde la raíz del repositorio, empieza con un caso por modelo. El script
+mide CPU y RAM del equipo Linux y, si está disponible `nvidia-smi`, VRAM y
+utilización de cada GPU NVIDIA. Usa un equipo sin otras cargas intensivas
+para que las lecturas sean comparables.
+
+```bash
+export PYTHONPATH="$PWD/src"
+export OLLAMA_CONTEXT_LENGTH=8192 OLLAMA_THINK=false OLLAMA_TEMPERATURE=0 OLLAMA_SEED=42
+unset OLLAMA_NUM_PREDICT OLLAMA_TOP_P
+for modelo in qwen3.5:4b qwen3.5:9b deepseek-r1:8b; do
+  ollama pull "$modelo" || continue
+  python scripts/measure_ollama.py "$modelo" --case matricula_universitaria \
+    --mode single --timeout 240 --postgres-dsn modelador_lab
+  ollama stop "$modelo"
+done
+```
+
+Cada ejecución tiene su propia carpeta en `runs/fase1-mediciones/`. El
+archivo `resources.csv` identifica el modelo y contiene una muestra por
+segundo, aproximadamente. La subcarpeta del benchmark contiene
+`summary.csv` y un JSON por caso y modo. Revisa `run.trace[].usage` en
+cada JSON:
+
+- `headers_seconds`, `first_frame_seconds` y `first_chunk_seconds` miden
+  desde el inicio de la petición hasta las cabeceras, la primera línea del
+  stream y el primer fragmento de texto, respectivamente. Los tiempos de la
+  primera respuesta y del primer razonamiento se guardan por separado.
+- `thinking_chars` y `response_chars` cuentan los dos canales. Si Ollama
+  emite razonamiento con `think=false`, queda marcado en
+  `thinking_with_think_disabled`. Solo se analiza como JSON el canal de
+  respuesta.
+- `load_seconds`, `prompt_eval_seconds`, `generation_seconds`, los tokens
+  y `done_reason` vienen del cierre de Ollama. Cuando falta ese mensaje, se
+  conservan los tiempos y fragmentos observados y los campos de cierre quedan
+  ausentes. Una respuesta interrumpida o un JSON inválido guarda
+  `partial_response` y `partial_thinking` si esos canales entregaron texto.
+
+Si el caso se agota, puedes repetirlo en una corrida independiente con otro
+contexto o límite de generación. Por ejemplo:
+
+```bash
+OLLAMA_CONTEXT_LENGTH=4096 OLLAMA_NUM_PREDICT=512 \
+  python scripts/measure_ollama.py deepseek-r1:8b --case matricula_universitaria \
+  --mode single --timeout 120 --postgres-dsn modelador_lab
+```
+
+Para el benchmark completo, omite `--case` y `--mode`. Cada modelo
+ejecutará los tres casos en los dos modos. Conserva las mismas opciones para
+comparar corridas. En el CSV, `first_chunk_seconds` corresponde a la primera
+consulta del diseño y los tiempos de Ollama, caracteres y tokens suman los
+valores disponibles en la traza. Consulta el JSON cuando una etapa falle o
+se use la recuperación del codificador.
 
 ## Código y evidencia
 

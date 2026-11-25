@@ -120,14 +120,18 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None):
     if mode not in {"multi", "single"}:
         raise ValueError("mode debe ser multi o single")
     client = client if client is not None else default_client()
-    if progress is not None:
+    if progress is not None or hasattr(client, "start_run"):
         client = copy(client)
+    if progress is not None:
         client.progress = progress
     trace = []
     start = time.perf_counter()
-    result = {"requirements": requirements, "mode": mode, "model": client.model, "started_at": datetime.now(timezone.utc).isoformat(), "trace": trace,
-              "ollama_options": {"think": False, "temperature": 0, "seed": 42, "timeout_seconds": getattr(client, "timeout", None)}}
+    result = {"requirements": requirements, "mode": mode, "model": client.model, "provider": getattr(client, "provider", "unknown"), "started_at": datetime.now(timezone.utc).isoformat(), "trace": trace}
+    if result["provider"] == "ollama":
+        result["ollama_options"] = {"think": False, "temperature": 0, "seed": 42, "timeout_seconds": getattr(client, "timeout", None), "num_ctx": getattr(client, "context_length", None)}
     try:
+        if hasattr(client, "start_run"):
+            client.start_run(requirements)
         result["artifact"] = _design_multi(client, requirements, trace, retries) if mode == "multi" else _design_single(client, requirements, trace)
         result["status"] = "ok"
     except (LLMError, ModelError, KeyError, TypeError, ValueError) as exc:

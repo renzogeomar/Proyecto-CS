@@ -49,10 +49,11 @@ def run_benchmark(cases, output_dir, client=None, postgres_dsn=None, progress=No
             result = design(case["requirements"], client=client, mode=mode, progress=progress)
             metrics = score(result, case["expected"])
             postgres = validate_postgres(result["artifact"]["ddl"], postgres_dsn) if result["status"] == "ok" else {"status": "not_run"}
-            record = {"case_id": case["id"], "mode": mode, "model": result["model"], "status": result["status"],
+            options = result.get("ollama_options", {})
+            record = {"case_id": case["id"], "mode": mode, "model": result["model"], "provider": result["provider"], "status": result["status"],
                       "coder_status": result.get("artifact", {}).get("coder_status", "not_applicable"),
-                      "think": result["ollama_options"]["think"], "temperature": result["ollama_options"]["temperature"],
-                      "seed": result["ollama_options"]["seed"], "timeout_seconds": result["ollama_options"]["timeout_seconds"],
+                      "think": options.get("think"), "temperature": options.get("temperature"),
+                      "seed": options.get("seed"), "timeout_seconds": options.get("timeout_seconds"),
                       "seconds": result["seconds"], **metrics, "postgres": postgres}
             rows.append(record)
             (run_dir / f"{case['id']}_{mode}.json").write_text(json.dumps({"run": result, "metrics": metrics, "postgres": postgres}, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -62,7 +63,7 @@ def run_benchmark(cases, output_dir, client=None, postgres_dsn=None, progress=No
         if cancelled:
             break
     with (run_dir / "summary.csv").open("w", newline="", encoding="utf-8") as handle:
-        fields = ["case_id", "mode", "model", "think", "temperature", "seed", "timeout_seconds", "status", "coder_status", "seconds", "success", "schema_success", "ddl_generated", "agents_completed", "full_agent_success", "fd_precision", "fd_recall", "inferred_3nf", "gold_3nf", "postgres_status", "error"]
+        fields = ["case_id", "mode", "model", "provider", "think", "temperature", "seed", "timeout_seconds", "status", "coder_status", "seconds", "success", "schema_success", "ddl_generated", "agents_completed", "full_agent_success", "fd_precision", "fd_recall", "inferred_3nf", "gold_3nf", "postgres_status", "error"]
         writer = csv.DictWriter(handle, fields)
         writer.writeheader()
         for row in rows:

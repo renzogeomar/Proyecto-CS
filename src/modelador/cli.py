@@ -2,11 +2,13 @@
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
 
 from .adapters.ollama import Ollama
+from .adapters.openrouter import OpenRouter, OpenRouterError
 from .adapters.postgres import validate_postgres
 from .evaluation import load_cases, run_benchmark
 from .pipeline import design
@@ -14,7 +16,8 @@ from .pipeline import design
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="modelador", description="Modelado autónomo y evaluación 3FN")
-    parser.add_argument("--model", default=None, help="Modelo Ollama, por ejemplo qwen3:4b")
+    parser.add_argument("--model", default=None, help="Identificador del modelo para el proveedor seleccionado")
+    parser.add_argument("--provider", choices=["ollama", "openrouter"], default=os.getenv("LLM_PROVIDER", "ollama"))
     parser.add_argument("--ollama-url", default=None)
     subs = parser.add_subparsers(dest="command", required=True)
     one = subs.add_parser("design", help="Diseñar desde un archivo de requisitos")
@@ -22,26 +25,29 @@ def main(argv=None):
     one.add_argument("--mode", choices=["multi", "single"], default="multi")
     one.add_argument("--output", default="runs")
     one.add_argument("--postgres-dsn", default=None)
-    one.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta a Ollama")
+    one.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta al proveedor")
     batch = subs.add_parser("benchmark", help="Evaluar casos JSON")
     batch.add_argument("cases")
     batch.add_argument("--output", default="runs/benchmark")
     batch.add_argument("--postgres-dsn", default=None)
-    batch.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta a Ollama")
+    batch.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta al proveedor")
     web = subs.add_parser("serve", help="Abrir interfaz local")
     web.add_argument("--host", default="127.0.0.1")
     web.add_argument("--port", type=int, default=8765)
     web.add_argument("--output", default="runs/web")
-    web.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta a Ollama")
+    web.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta al proveedor")
     args = parser.parse_args(argv)
     if args.timeout <= 0:
         parser.error("--timeout debe ser mayor que cero")
-    client = Ollama(args.model, args.ollama_url, args.timeout)
+    try:
+        client = OpenRouter.from_env(args.model, args.timeout) if args.provider == "openrouter" else Ollama(args.model, args.ollama_url, args.timeout)
+    except (OpenRouterError, ValueError) as exc:
+        parser.error(str(exc))
 
     def progress(event):
         kind = event["event"]
         if kind == "started":
-            print(f"[{event['agent']}] iniciando consulta a Ollama...", file=sys.stderr, flush=True)
+            print(f"[{event['agent']}] iniciando consulta a {args.provider}...", file=sys.stderr, flush=True)
         elif kind == "waiting":
             print(f"  esperando {event['elapsed']:.0f} s; {event['characters']} caracteres recibidos", file=sys.stderr, flush=True)
         elif kind == "completed":

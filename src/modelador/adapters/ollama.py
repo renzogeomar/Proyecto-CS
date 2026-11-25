@@ -15,17 +15,21 @@ class OllamaError(LLMError):
 
 
 class Ollama:
-    def __init__(self, model=None, url=None, timeout=240, progress=None, worker_command=None):
-        self.model = model or os.getenv("OLLAMA_MODEL", "qwen3:4b")
+    def __init__(self, model=None, url=None, timeout=240, progress=None, worker_command=None, context_length=None):
+        self.model = model or os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
         self.url = (url or os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")).rstrip("/")
         self.timeout = timeout
         self.progress = progress
         self.worker_command = worker_command or [sys.executable, "-m", "modelador.adapters.ollama_worker"]
+        self.context_length = int(context_length or os.getenv("OLLAMA_CONTEXT_LENGTH", "8192"))
+        if self.context_length < 1:
+            raise ValueError("El contexto de Ollama debe ser mayor que cero")
+        self.provider = "ollama"
 
     def ask(self, system, user, schema=None):
         payload = {
             "model": self.model, "stream": True, "format": schema or "json", "think": False,
-            "options": {"temperature": 0, "seed": 42},
+            "options": {"temperature": 0, "seed": 42, "num_ctx": self.context_length},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         }
         started = time.monotonic()

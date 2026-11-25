@@ -21,6 +21,7 @@ class StreamingTests(unittest.TestCase):
 data=json.loads(sys.stdin.readline())
 assert data['payload']['stream'] is True
 assert data['payload']['think'] is False
+assert data['payload']['options']['num_ctx'] == 8192
 assert data['payload']['format']['required']==['attributes','functional_dependencies','entities','assumptions']
 print(json.dumps({'event':'chunk','content':'{"answer":'}),flush=True)
 print(json.dumps({'event':'chunk','content':'1}'}),flush=True)

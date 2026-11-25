@@ -1,5 +1,14 @@
 # Plan de desarrollo: Modelador 3FN como página web (demo para el profesor)
 
+> **Actualización acordada, 2026-11-24:** se usará OpenRouter con un modelo
+> explícito `:free` para la página y Ollama local para comparar `qwen3.5:4b`,
+> `qwen3.5:9b` y `deepseek-r1:8b`. El contexto local inicial será 8192 tokens,
+> configurable. Las referencias posteriores a OpenAI y a precios de pago
+> describen el plan original y quedan reemplazadas por esta decisión. La
+> disponibilidad y compatibilidad del modelo remoto deben verificarse antes
+> de la demo. El control local por SQLite es provisional: para Render se debe
+> migrar a PostgreSQL persistente y mantener reservas atómicas entre procesos.
+
 > Documento de trabajo para el agente de desarrollo. Léelo completo antes de tocar código.
 > Plazo disponible: algo más de una semana. El plan está dimensionado a **9 días de trabajo** con un día de colchón.
 

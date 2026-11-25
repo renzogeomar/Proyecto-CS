@@ -18,9 +18,31 @@ modelador --help
 
 Para generar diseños, [Ollama](https://ollama.com/download) debe estar iniciado
 y tener un modelo local. El modelo predeterminado se descarga con
-`ollama pull qwen3:4b`. Usa `--model` antes del subcomando o configura
+`ollama pull qwen3.5:4b`. También se pueden descargar `qwen3.5:9b` y
+`deepseek-r1:8b`. El contexto por defecto es de 8192 tokens; configura
+`OLLAMA_CONTEXT_LENGTH` para modificarlo. Usa `--model` antes del subcomando o configura
 `OLLAMA_MODEL` para cambiarlo. Puedes indicar otra instancia con
 `OLLAMA_URL` o `--ollama-url`.
+
+Para usar OpenRouter, configura `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` con
+un modelo gratuito explícito terminado en `:free` que admita JSON Schema.
+El proveedor se selecciona mediante `LLM_PROVIDER=openrouter` o `--provider
+openrouter`. No subas la clave al repositorio. El control de solicitudes usa
+`runs/usage.sqlite3` y los límites de `.env.example`; las variables de ejemplo
+deben exportarse en la consola, pues la aplicación no carga `.env` por sí sola.
+Esta base local no es persistencia para Render: la cuota deberá trasladarse a
+PostgreSQL antes del despliegue. La API remota requiere conexión y credenciales.
+
+```bash
+export OPENROUTER_API_KEY='tu-clave-local'
+export OPENROUTER_MODEL='organizacion/modelo:free'
+modelador --provider openrouter design examples/requirements.txt
+```
+
+Reemplaza el identificador de ejemplo con un modelo disponible en el catálogo
+de OpenRouter que admita JSON Schema. Las llamadas remotas fuerzan un precio
+máximo de cero; pueden fallar si el proveedor no admite ese formato o no tiene
+capacidad disponible. Los reintentos también consumen cuota.
 
 La validación del DDL requiere `psql` y acceso a una base de pruebas. El
 usuario de la base necesita permiso `CREATE`. La comprobación crea un esquema
@@ -90,8 +112,7 @@ el paquete. El extra `web` prepara las dependencias de las fases posteriores:
 genera a partir de ese extra con `pip-compile --extra web --strip-extras
 --output-file requirements.txt pyproject.toml`; fue resuelto en Linux con
 Python 3.14 y debe regenerarse y comprobarse para el Python del contenedor.
-Las variables de `.env.example` son ejemplos para fases posteriores; todavía
-no habilitan el proveedor OpenAI ni el despliegue.
+Las variables de `.env.example` son ejemplos y no habilitan el despliegue.
 
 Para compilar el artículo con LaTeX y `latexmk`:
 

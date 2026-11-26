@@ -50,18 +50,33 @@ class Ollama:
         if think not in ("true", "false"):
             raise ValueError("OLLAMA_THINK debe ser true o false")
         self.think = think == "true"
+        self.deepseek_profile = os.getenv("OLLAMA_DEEPSEEK_PROFILE") or None
+        if self.deepseek_profile and (
+            self.deepseek_profile != "raw-prefill" or self.model != "deepseek-r1:8b" or self.think
+        ):
+            raise ValueError("OLLAMA_DEEPSEEK_PROFILE=raw-prefill requiere deepseek-r1:8b y OLLAMA_THINK=false")
         self.provider = "ollama"
 
     @property
     def ollama_options(self):
-        return {**self.options, "think": self.think, "timeout_seconds": self.timeout}
+        settings = {**self.options, "think": self.think, "timeout_seconds": self.timeout}
+        if self.deepseek_profile:
+            settings["deepseek_profile"] = self.deepseek_profile
+        return settings
 
     def ask(self, system, user, schema=None):
         payload = {
             "model": self.model, "stream": True, "format": schema or "json", "think": self.think,
             "options": self.options,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         }
+        if self.deepseek_profile:
+            endpoint = "/api/generate"
+            payload["raw"] = True
+            payload["prompt"] = f"<｜User｜>{system}\n\n{user}<｜Assistant｜><think>\n\n</think>\n\n"
+        else:
+            endpoint = "/api/chat"
+            payload["messages"] = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        config = {"url": self.url, "endpoint": endpoint, "timeout": self.timeout, "payload": payload}
         started = time.monotonic()
         process = None
         content, thinking = [], []
@@ -74,7 +89,7 @@ class Ollama:
             process = subprocess.Popen(
                 self.worker_command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             )
-            process.stdin.write((json.dumps({"url": self.url, "timeout": self.timeout, "payload": payload}, ensure_ascii=False) + "\n").encode("utf-8"))
+            process.stdin.write((json.dumps(config, ensure_ascii=False) + "\n").encode("utf-8"))
             process.stdin.close()
             self._read_stream(process.stdout, started, content, thinking, usage)
             response = "".join(content)

@@ -135,6 +135,11 @@ consulta del diseño y los tiempos de Ollama, caracteres y tokens suman los
 valores disponibles en la traza. Consulta el JSON cuando una etapa falle o
 se use la recuperación del codificador.
 
+Para comparar modos sin mezclar la carga del modelo, usa
+`--thermal cold` o `--thermal warm` antes del nombre del modelo y mide
+un caso y un modo por corrida. El [protocolo reproducible](docs/experiments/ollama.md)
+incluye los comandos y el diagnóstico específico de DeepSeek.
+
 ## Código y evidencia
 
 | Ruta | Contenido |

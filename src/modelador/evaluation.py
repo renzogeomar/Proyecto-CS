@@ -10,7 +10,7 @@ from .adapters.postgres import validate_postgres as validate_postgres
 from .core import ModelError, audit_model
 from .pipeline import design
 
-OLLAMA_OPTIONS = ("think", "temperature", "seed", "timeout_seconds", "num_ctx", "num_predict", "top_p")
+OLLAMA_OPTIONS = ("think", "temperature", "seed", "timeout_seconds", "num_ctx", "num_predict", "top_p", "deepseek_profile")
 OLLAMA_SUMS = (
     "response_chars", "thinking_chars", "input_tokens", "output_tokens",
     "load_seconds", "prompt_eval_seconds", "generation_seconds",

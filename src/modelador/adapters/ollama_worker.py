@@ -23,8 +23,9 @@ def http_error_detail(exc):
 def main():
     config = json.loads(sys.stdin.readline())
     payload = config["payload"]
+    endpoint = config.get("endpoint", "/api/chat")
     req = request.Request(
-        config["url"] + "/api/chat",
+        config["url"] + endpoint,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={"Content-Type": "application/json"},
     )
@@ -44,10 +45,10 @@ def main():
                 if item.get("error"):
                     emit({"event": "error", "detail": item["error"]})
                     return 1
-                message = item.get("message") or {}
+                message = item if endpoint == "/api/generate" else item.get("message") or {}
                 if not isinstance(message, dict):
                     raise ValueError("Ollama devolvió un mensaje que no es un objeto JSON")
-                content = message.get("content") or ""
+                content = message.get("response" if endpoint == "/api/generate" else "content") or ""
                 thinking = message.get("thinking") or ""
                 if not isinstance(content, str) or not isinstance(thinking, str):
                     raise ValueError("Ollama devolvió un canal de texto con tipo inválido")

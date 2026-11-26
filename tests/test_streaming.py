@@ -24,6 +24,7 @@ class StreamingTests(unittest.TestCase):
         script = """import json,sys,time
 data=json.loads(sys.stdin.readline())
 assert data['payload']['stream'] is True
+assert data['endpoint'] == '/api/chat'
 assert data['payload']['think'] is False
 assert data['payload']['options']['num_ctx'] == 8192
 assert data['payload']['format']['required']==['attributes','functional_dependencies','entities','assumptions']
@@ -73,6 +74,26 @@ print(json.dumps({'event':'error','detail':'prueba'}),flush=True)
             "num_ctx": 4096, "temperature": 0.25, "seed": 7, "num_predict": 512,
             "top_p": 0.9, "think": True, "timeout_seconds": 2,
         })
+
+    def test_deepseek_prefill_requests_same_schema_via_generate(self):
+        worker = """import json,sys
+data = json.loads(sys.stdin.readline())
+payload = data['payload']
+assert data['endpoint'] == '/api/generate'
+assert payload['raw'] is True and payload['think'] is False
+assert 'messages' not in payload
+assert payload['prompt'] == '<｜User｜>system\\n\\nuser<｜Assistant｜><think>\\n\\n</think>\\n\\n'
+assert payload['format']['required'] == ['attributes', 'functional_dependencies', 'entities', 'assumptions']
+print(json.dumps({'event':'chunk','content':'{"answer":1}'}),flush=True)
+print(json.dumps({'event':'done','usage':{}}),flush=True)
+"""
+        with patch.dict(os.environ, {"OLLAMA_DEEPSEEK_PROFILE": "raw-prefill"}, clear=True):
+            client = Ollama(model="deepseek-r1:8b", timeout=2, worker_command=[sys.executable, "-c", worker])
+            with self.assertRaisesRegex(ValueError, "requiere deepseek-r1:8b"):
+                Ollama(model="qwen3.5:4b")
+        answer, _ = client.ask("system", "user", ANALYST_SCHEMA)
+        self.assertEqual(answer, {"answer": 1})
+        self.assertEqual(client.ollama_options["deepseek_profile"], "raw-prefill")
 
     def test_deadline_preserves_partial_response(self):
         script = """import json,sys,time
@@ -149,6 +170,23 @@ print(json.dumps({'event':'done','usage':{'done_reason':'length','eval_count':5}
         self.assertEqual(json.loads(output.getvalue()), {
             "event": "error", "detail": "HTTP 500: model requires more system memory", "http_status": 500,
         })
+
+    def test_generate_worker_keeps_thinking_and_response_separate(self):
+        frame = {"thinking": "previo", "response": "{}", "done": True, "done_reason": "stop"}
+        body = BytesIO(json.dumps(frame).encode() + b"\n")
+        config = StringIO(json.dumps({
+            "url": "http://ollama", "endpoint": "/api/generate", "timeout": 2, "payload": {},
+        }))
+        output = StringIO()
+        with (
+            patch("sys.stdin", config),
+            patch("modelador.adapters.ollama_worker.request.urlopen", return_value=body) as send,
+            redirect_stdout(output),
+        ):
+            self.assertEqual(worker_main(), 0)
+        self.assertEqual(send.call_args.args[0].full_url, "http://ollama/api/generate")
+        events = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(events[2], {"event": "chunk", "thinking": "previo", "content": "{}"})
 
     def test_benchmark_diagnoses_one_case_and_mode(self):
         worker = """import json,sys

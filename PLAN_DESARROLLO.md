@@ -19,8 +19,37 @@ error genérico de JSON. Las trazas originales se conservan en
 `modelador_app_dev` con la migración 002. La consulta de la base confirmó
 dos diseños reservados, dos intentos HTTP y cero registros de uso. El
 cliente anterior leía y registraba el uso después de interpretar
-`message.content`. Los JSON guardados carecen de contenido, motivo de
-cierre y tokens, de modo que el límite de 2000 queda como hipótesis.
+`message.content`. Los JSON de esos primeros intentos carecen de
+contenido, motivo de cierre y tokens.
+
+**Prueba real aprobada con `245d7d7`.** La repetición con
+`MAX_OUTPUT_TOKENS=2000` registró `content_empty`,
+`finish_reason=length` y `native_finish_reason=length` en `single` y
+en el analista de `multi`. El proveedor reportó 2000 tokens de salida
+en ambas llamadas, con el presupuesto consumido por el razonamiento
+antes de emitir el JSON final. Las trazas instrumentadas son
+[`single` con 2000](runs/fase1-openrouter-postgres/design_single_20261125_220423.json)
+y [`multi` con 2000](runs/fase1-openrouter-postgres/design_multi_20261125_220456.json).
+
+Con `MAX_OUTPUT_TOKENS=4096`, el mismo ejemplo terminó con DDL validado
+en PostgreSQL en ambos modos. El codificador de `multi` terminó en `ok`.
+
+| Modo y etapa | Tiempo del diseño | Entrada | Salida | Razonamiento |
+| --- | ---: | ---: | ---: | ---: |
+| `single` | 14,533 s | 270 | 3354 | 2601 |
+| `multi`, analista | 21,839 s en total | 225 | 1435 | 963 |
+| `multi`, diccionario | | 421 | 749 | 591 |
+| `multi`, codificador | | 485 | 328 | 92 |
+
+Evidencias de éxito: [`single` con 4096](runs/fase1-openrouter-postgres/design_single_20261125_220751.json)
+y [`multi` con 4096](runs/fase1-openrouter-postgres/design_multi_20261125_220859.json).
+`modelador_app_dev` contiene siete filas con siete IDs de generación
+distintos, incluidos los dos fallos instrumentados por longitud. Los
+tokens de razonamiento son un desglose de la generación reportado por
+el proveedor. Los resultados corresponden a un caso y una variante
+gratuita en una ventana de prueba. La disponibilidad, la latencia y el
+presupuesto necesario pueden cambiar. Se recomienda 4096 para esta
+variante y se conserva 2000 como configuración del ensayo fallido.
 
 El catálogo público confirma precio de entrada y salida cero y un
 endpoint con salida estructurada para esa variante de Baidu. También
@@ -44,11 +73,8 @@ concurrente de deduplicación ante respuestas truncadas.
 Una regresión real con `qwen3.5:4b` local terminó en 43,208 s y su DDL
 pasó PostgreSQL. El JSON se conserva en `runs/fase1-regresion-openrouter/`.
 
-**Pendiente.** Ejecutar una sonda autenticada, confirmar el motivo del
-fallo de Baidu y completar `single` y `multi` con un modelo `:free`,
-DDL validado y uso persistido. Si la nueva traza confirma un corte
-por longitud, repetir con 4096 tokens. Esta revisión utilizó el catálogo
-público y respuestas HTTP simuladas para las pruebas automatizadas.
+**Pendiente.** Repetir las mediciones para estimar la variabilidad y
+validar de extremo a extremo desde la web desplegada.
 
 > Documento de trabajo para el agente de desarrollo. Léelo completo antes de tocar código.
 > Plazo disponible: algo más de una semana. El plan está dimensionado a **9 días de trabajo** con un día de colchón.

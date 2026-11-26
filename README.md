@@ -46,7 +46,7 @@ read -rsp 'Clave de OpenRouter: ' OPENROUTER_API_KEY
 printf '\n'
 export OPENROUTER_API_KEY
 export OPENROUTER_MODEL='baidu/ernie-5.5-flash-preview:free'
-export MAX_OUTPUT_TOKENS=2000 OPENROUTER_MAX_RETRIES=0
+export MAX_OUTPUT_TOKENS=4096 OPENROUTER_MAX_RETRIES=0
 unset OPENROUTER_REASONING_EFFORT
 
 modelador --provider openrouter probe --timeout 120
@@ -65,9 +65,10 @@ Un diseño `multi` puede hacer varias llamadas por sus etapas y sus
 reintentos de validación, sujetos a `MAX_CALLS_PER_RUN`.
 
 Revisa `trace[].error_code`, `trace[].usage` y `trace[].partial_response`
-si falla una ejecución. Si aparece `finish_reason=length` cerca del
-máximo, repite el mismo caso con `MAX_OUTPUT_TOKENS=4096` y compara los
-resultados. Los tokens de razonamiento forman parte de la generación.
+si falla una ejecución. Con Baidu, la prueba descrita en
+[PLAN_DESARROLLO.md](PLAN_DESARROLLO.md) alcanzó `finish_reason=length`
+con 2000 tokens y terminó en ambos modos con 4096. Los tokens de
+razonamiento forman parte de la generación.
 El catálogo indica si el modelo admite un `OPENROUTER_REASONING_EFFORT`
 distinto de su valor predeterminado. Baidu ERNIE 5.5 Flash gratuito
 anuncia razonamiento obligatorio y solo `high`.

@@ -135,3 +135,58 @@ porcentaje. Confronta los picos con esa referencia y verifica que las
 columnas de GPU tengan datos si estás midiendo con NVIDIA. Los archivos
 anteriores en `runs/` permanecen como evidencia de las configuraciones con
 las que se obtuvieron.
+
+## Generar tablas y figuras
+
+Desde la raíz del repositorio, puedes generar solo las tablas con la
+biblioteca estándar. Las corridas aún en curso aparecen en
+`incidencias.csv` hasta que se escriba su `summary.csv`.
+
+```bash
+salida="runs/informes-benchmark/$(date +%Y%m%d_%H%M%S)_tablas"
+python scripts/analyze_benchmark.py \
+  --input runs/fase1-mediciones --output "$salida" --no-plots
+```
+
+Para generar PDF y SVG vectoriales, instala Matplotlib en un entorno
+separado y usa otro directorio de salida:
+
+```bash
+entorno_informe=$(mktemp -d /tmp/modelador-informe.XXXXXX)
+python -m venv "$entorno_informe"
+"$entorno_informe/bin/python" -m pip install '.[analysis]'
+salida="runs/informes-benchmark/$(date +%Y%m%d_%H%M%S)_figuras"
+"$entorno_informe/bin/python" scripts/analyze_benchmark.py \
+  --input runs/fase1-mediciones --output "$salida"
+```
+
+- `disenos.csv` conserva una fila por caso y modo, con las rutas de
+  origen, el estado, la calidad y los picos medidos.
+- `grupos.csv` separa modelo, perfil, caso, modo, estado de residencia y
+  configuración. Los cambios en el texto del caso generan grupos
+  separados. `configuraciones.csv` permite consultar las opciones, la
+  versión de Ollama, el digest y las capacidades del equipo registradas.
+  Las corridas sin metadatos suficientes quedan aisladas. El estado
+  térmico ausente se registra como `unknown`.
+- `completed_seconds_*` resume diseños que terminaron con `status=ok`
+  y sin timeout. `attempt_seconds_*` resume el tiempo observado de
+  todos los intentos incluidos, incluso errores y cancelaciones. La
+  desviación estándar es muestral y queda vacía con menos de dos
+  observaciones.
+- `success_rate` usa todos los intentos incluidos como denominador. El
+  numerador exige esquema de referencia correcto, agentes completos y
+  PostgreSQL aprobado. Los timeouts reciben estado fallido. La precisión
+  y cobertura de dependencias y las auditorías de 3FN incluyen el número
+  de observaciones disponibles. `inferred_3nf` se evalúa respecto de las
+  dependencias inferidas y `gold_3nf` respecto de las de referencia.
+- Los picos son lecturas del equipo. Cuando el monitor acompaña un solo
+  diseño se usa la ventana de medición completa. En un lote, el script
+  atribuye muestras al intervalo entre el inicio y el final del diseño.
+  Las métricas sin muestras quedan vacías.
+
+Las figuras de tiempo muestran la mediana y el intervalo observado
+entre mínimo y máximo. La otra columna muestra el número de éxitos y
+su denominador. Las figuras de recursos muestran el pico de cada
+métrica. Cada gráfico conserva separadas las series de configuración
+y cada barra lleva el ID de su configuración. Las tablas y las figuras
+describen los datos disponibles en el corte del informe.

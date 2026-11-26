@@ -1,0 +1,132 @@
+import csv
+import json
+import tempfile
+import unittest
+from importlib.util import find_spec
+from pathlib import Path
+
+import _bootstrap  # noqa: F401
+
+from scripts.analyze_benchmark import aggregate, case_samples, collect, report
+
+
+class AnalyzeBenchmarkTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "evidence"
+        self.root.mkdir()
+        self.output = Path(temp.name) / "report"
+
+    def measurement(self, key, *, seconds=10, status="ok", error=None, thermal="warm",
+                    profile=None, timeout=300, digest="revision", requirements="Caso", coder="ok"):
+        directory = self.root / "deepseek" / key
+        benchmark = directory / "benchmark"
+        benchmark.mkdir(parents=True)
+        options = {"num_ctx": 4096, "think": False, "temperature": 0.0, "seed": 42,
+                   "timeout_seconds": timeout, "num_predict": 1536}
+        if profile:
+            options["deepseek_profile"] = profile
+        model = "deepseek-r1:8b"
+        if thermal:
+            metadata = {"thermal": thermal, "model": model, "case": "reference", "mode": "multi",
+                        "model_digest": digest, "ollama_version": "0.40", "ollama_options": options}
+            (directory / "experiment.json").write_text(json.dumps(metadata), encoding="utf-8")
+        (directory / "resources.csv").write_text(
+            "model,cpu_percent,ram_used_mib,ram_total_mib,gpu_index,vram_used_mib,vram_total_mib,gpu_percent\n"
+            f"{model},,6400,16000,0,100,8192,0\n"
+            f"{model},27,7000,16000,0,5100,8192,75\n"
+            f"{model},25,6500,16000,0,5200,8192,70\n",
+            encoding="utf-8",
+        )
+        metrics = {"fd_precision": 0.75, "fd_recall": 0.9, "inferred_3nf": True, "gold_3nf": True,
+                   "schema_success": True, "full_agent_success": coder == "ok"}
+        postgres = "passed" if status == "ok" else "not_run"
+        row = {"case_id": "reference", "model": model, "mode": "multi", "status": status, "seconds": seconds,
+               "postgres_status": postgres, "coder_status": coder, **options, **metrics}
+        with (benchmark / "summary.csv").open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=row.keys())
+            writer.writeheader()
+            writer.writerow(row)
+        design = {"run": {"model": model, "mode": "multi", "provider": "ollama", "status": status,
+                          "seconds": seconds, "requirements": requirements, "error": error,
+                          "trace": [{"agent": "analyst", "usage": {"done_reason": "stop"}}],
+                          "ollama_options": options, "artifact": {"coder_status": coder}},
+                  "metrics": metrics, "postgres": {"status": postgres}}
+        path = benchmark / "reference_multi.json"
+        path.write_text(json.dumps(design), encoding="utf-8")
+        return path
+
+    def test_timing_success_timeout_quality_and_resource_peaks(self):
+        self.measurement("a", seconds=10)
+        self.measurement("b", seconds=20)
+        self.measurement("c", seconds=30, coder="fallback")
+        self.measurement("d", seconds=300, status="error", error="Ollama superó el límite de 300.0 s por consulta")
+        rows, issues = collect(self.root)
+        self.assertEqual(issues, [])
+        group, = aggregate(rows)
+        self.assertEqual((group["attempts"], group["completed_count"], group["timeout_count"]), (4, 3, 1))
+        self.assertEqual(group["success_rate"], 0.5)
+        self.assertEqual(group["coder_fallback_count"], 1)
+        self.assertEqual(group["postgres_passed_count"], 3)
+        self.assertEqual(group["completed_seconds_median"], 20)
+        self.assertEqual(group["completed_seconds_mean"], 20)
+        self.assertEqual(group["completed_seconds_stdev"], 10)
+        self.assertEqual((group["completed_seconds_min"], group["completed_seconds_max"]), (10, 30))
+        self.assertEqual(group["attempt_seconds_max"], 300)
+        self.assertEqual((group["fd_precision_mean"], group["fd_recall_mean"], group["inferred_3nf_mean"]), (0.75, 0.9, 1))
+        self.assertEqual([group[f"peak_{key}"] for key in
+                          ("cpu_percent", "ram_used_mib", "vram_used_mib", "gpu_percent")],
+                         [27, 7000, 5200, 75])
+        report(self.output, rows, issues, plots=False)
+        self.assertTrue((self.output / "grupos.csv").exists())
+        self.assertTrue((self.output / "configuraciones.csv").exists())
+
+    def test_configurations_and_unverified_experiments_never_share_groups(self):
+        self.measurement("standard")
+        self.measurement("raw", profile="raw-prefill")
+        self.measurement("cold", thermal="cold")
+        self.measurement("short", timeout=120)
+        self.measurement("another-digest", digest="otro")
+        self.measurement("another-prompt", requirements="Caso revisado")
+        self.measurement("unverified-a", thermal=None)
+        self.measurement("unverified-b", thermal=None)
+        groups = aggregate(collect(self.root)[0])
+        self.assertEqual(len(groups), 8)
+        self.assertEqual(sum(row["thermal"] == "unknown" for row in groups), 2)
+        self.assertEqual(sum(row["profile"] == "raw-prefill" for row in groups), 1)
+        self.assertTrue(all(row["completed_seconds_stdev"] is None for row in groups))
+
+    def test_skips_unfinished_and_inconsistent_artifacts(self):
+        first = self.measurement("not-finished")
+        (first.parent / "summary.csv").unlink()
+        second = self.measurement("inconsistent")
+        data = json.loads(second.read_text(encoding="utf-8"))
+        data["run"]["ollama_options"]["num_ctx"] = 8192
+        second.write_text(json.dumps(data), encoding="utf-8")
+        final = self.measurement("complete")
+        before = final.read_bytes()
+        rows, issues = collect(self.root)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(issues), 2)
+        self.assertEqual(final.read_bytes(), before)
+
+    def test_resource_samples_of_a_batch_are_attributed_to_the_correct_window(self):
+        events = [
+            {"timestamp_utc": "2026-11-26T00:00:00+00:00", "gpu_percent": "95"},
+            {"timestamp_utc": "2026-11-26T00:00:05+00:00", "gpu_percent": "45"},
+            {"timestamp_utc": "2026-11-26T00:00:09+00:00", "gpu_percent": "100"},
+        ]
+        run = {"started_at": "2026-11-26T00:00:04+00:00"}
+        self.assertEqual(case_samples(events, run, False, 5), ([events[1]], "design_window"))
+
+    @unittest.skipUnless(find_spec("matplotlib"), "Instala el extra analysis para comprobar las figuras")
+    def test_report_generates_pdf_and_svg_with_failed_runs(self):
+        self.measurement("success")
+        self.measurement("timeout", status="error", seconds=300, error="timed out")
+        rows, issues = collect(self.root)
+        report(self.output, rows, issues, plots=True)
+        pdfs, svgs = list(self.output.glob("*.pdf")), list(self.output.glob("*.svg"))
+        self.assertEqual((len(pdfs), len(svgs)), (2, 2))
+        self.assertTrue(all(path.read_bytes().startswith(b"%PDF") for path in pdfs))
+        self.assertTrue(all("<svg" in path.read_text(encoding="utf-8") for path in svgs))

@@ -28,25 +28,50 @@ configura `OLLAMA_MODEL` para cambiarlo. Puedes indicar otra instancia con
 de tokens generados) y `OLLAMA_TOP_P` (entre 0 y 1). Al omitir los dos
 últimos se usan los valores de Ollama para el modelo.
 
-Para usar OpenRouter, configura `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` con
-un modelo gratuito explícito terminado en `:free` que admita JSON Schema.
-El proveedor se selecciona mediante `LLM_PROVIDER=openrouter` o `--provider
-openrouter`. No subas la clave al repositorio. El control de solicitudes usa
-`runs/usage.sqlite3` y los límites de `.env.example`; las variables de ejemplo
-deben exportarse en la consola, pues la aplicación no carga `.env` por sí sola.
-Esta base local no es persistencia para Render: la cuota deberá trasladarse a
-PostgreSQL antes del despliegue. La API remota requiere conexión y credenciales.
+Para usar OpenRouter, instala el extra `web` y elige una variante explícita
+`:free` que anuncie JSON Schema. El catálogo público puede consultarse sin
+clave. Con `DATABASE_URL`, aplica las migraciones de cuota y uso en orden.
+Si ya tienes la 002, basta con la 003. Al omitir `DATABASE_URL`, el adaptador
+usa SQLite en `USAGE_LEDGER_PATH` (por defecto `runs/usage.sqlite3`). Exporta
+las variables en la consola, ya que la aplicación no carga `.env`.
 
 ```bash
-export OPENROUTER_API_KEY='tu-clave-local'
-export OPENROUTER_MODEL='organizacion/modelo:free'
-modelador --provider openrouter design examples/requirements.txt
+python -m pip install -e '.[web]'
+python scripts/list_openrouter_free.py
+export DATABASE_URL='postgresql:///modelador_app_dev'
+psql -X "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f migrations/002_usage_ledger.sql
+psql -X "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f migrations/003_openrouter_usage_metadata.sql
+
+read -rsp 'Clave de OpenRouter: ' OPENROUTER_API_KEY
+printf '\n'
+export OPENROUTER_API_KEY
+export OPENROUTER_MODEL='baidu/ernie-5.5-flash-preview:free'
+export MAX_OUTPUT_TOKENS=2000 OPENROUTER_MAX_RETRIES=0
+unset OPENROUTER_REASONING_EFFORT
+
+modelador --provider openrouter probe --timeout 120
+modelador --provider openrouter design examples/requirements.txt \
+  --mode single --timeout 120 --postgres-dsn modelador_lab
 ```
 
-Reemplaza el identificador de ejemplo con un modelo disponible en el catálogo
-de OpenRouter que admita JSON Schema. Las llamadas remotas fuerzan un precio
-máximo de cero; pueden fallar si el proveedor no admite ese formato o no tiene
-capacidad disponible. Los reintentos también consumen cuota.
+`probe` envía un JSON Schema estricto mínimo, reserva una sola llamada y
+deja su traza en `runs/fase1-openrouter-probe/`. Ejecuta un diseño completo
+después de revisar el resultado del sondeo. Las llamadas exigen precio
+de entrada y salida cero y compatibilidad con los parámetros enviados.
+Cada intento HTTP se reserva por separado. El máximo de reintentos es
+configurable de 0 a 2 mediante `OPENROUTER_MAX_RETRIES` (por defecto 2) y
+respeta `Retry-After` hasta `OPENROUTER_MAX_RETRY_WAIT_SECONDS` (por defecto 60).
+Un diseño `multi` puede hacer varias llamadas por sus etapas y sus
+reintentos de validación, sujetos a `MAX_CALLS_PER_RUN`.
+
+Revisa `trace[].error_code`, `trace[].usage` y `trace[].partial_response`
+si falla una ejecución. Si aparece `finish_reason=length` cerca del
+máximo, repite el mismo caso con `MAX_OUTPUT_TOKENS=4096` y compara los
+resultados. Los tokens de razonamiento forman parte de la generación.
+El catálogo indica si el modelo admite un `OPENROUTER_REASONING_EFFORT`
+distinto de su valor predeterminado. Baidu ERNIE 5.5 Flash gratuito
+anuncia razonamiento obligatorio y solo `high`.
+[Controles de razonamiento de OpenRouter](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
 
 La validación del DDL requiere `psql` y acceso a una base de pruebas. El
 usuario de la base necesita permiso `CREATE`. La comprobación crea un esquema

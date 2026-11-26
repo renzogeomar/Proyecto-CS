@@ -19,8 +19,9 @@ web = [
     "itsdangerous",
     "psycopg[binary]",
     "httpx",
+    "jsonschema>=4.18,<5",
 ]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "jsonschema>=4.18,<5"]
 
 [project.scripts]
 modelador = "modelador.cli:main"

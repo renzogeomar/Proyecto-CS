@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from functools import partial
 
 from .adapters import default_client
-from .adapters.base import LLMError
+from .adapters.base import LLMError, LLMSchemaError
 from .agents import (
     analyst,
     coder_agent,
@@ -30,7 +30,13 @@ def _agent(client, trace, role, system, prompt, schema):
     try:
         answer, usage = client.ask(system, prompt, schema=schema)
     except BaseException as exc:
-        entry.update({"status": "cancelled" if isinstance(exc, KeyboardInterrupt) else "error", "seconds": round(time.perf_counter() - start, 3), "error": str(exc)})
+        entry.update({"status": "error", "seconds": round(time.perf_counter() - start, 3), "error": str(exc)})
+        if isinstance(exc, KeyboardInterrupt):
+            entry["status"] = "cancelled"
+        if isinstance(exc, LLMSchemaError):
+            entry.update({"status": "rejected", "validation_error": str(exc)})
+        if getattr(exc, "code", None):
+            entry["error_code"] = exc.code
         if getattr(exc, "partial", ""):
             entry["partial_response"] = exc.partial
         if getattr(exc, "partial_thinking", ""):
@@ -53,17 +59,23 @@ def _reject(trace, role, reason):
 
 def _retry_stage(role, operation, trace, client, retries):
     feedback = None
+    last_code = None
     for attempt in range(retries + 1):
         try:
             return operation(feedback)
-        except (ModelError, KeyError, TypeError) as exc:
+        except (ModelError, KeyError, TypeError, LLMSchemaError) as exc:
             reason = str(exc)
-            _reject(trace, role, reason)
+            if not isinstance(exc, LLMSchemaError):
+                _reject(trace, role, reason)
+            last_code = getattr(exc, "code", None)
             trace.append({"agent": "auditor", "stage": role, "attempt": attempt + 1, "error": reason})
             if getattr(client, "progress", None):
                 client.progress({"event": "rejected", "agent": role, "reason": reason})
             feedback = reason
-    raise ModelError(f"{role}: no se obtuvo una respuesta válida tras {retries + 1} intentos; último error: {feedback}")
+    failure = ModelError(f"{role}: no se obtuvo una respuesta válida tras {retries + 1} intentos; último error: {feedback}")
+    if last_code:
+        failure.code = last_code
+    raise failure
 
 
 def _design_multi(client, requirements, trace, retries):
@@ -131,6 +143,8 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None):
     result = {"requirements": requirements, "mode": mode, "model": client.model, "provider": getattr(client, "provider", "unknown"), "started_at": datetime.now(timezone.utc).isoformat(), "trace": trace}
     if (options := getattr(client, "ollama_options", None)) is not None:
         result["ollama_options"] = options
+    if (options := getattr(client, "openrouter_options", None)) is not None:
+        result["openrouter_options"] = options
     try:
         if hasattr(client, "start_run"):
             client.start_run(requirements)
@@ -139,8 +153,35 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None):
     except (LLMError, ModelError, KeyError, TypeError, ValueError) as exc:
         result["status"] = "error"
         result["error"] = str(exc)
+        if getattr(exc, "code", None):
+            result["error_code"] = exc.code
     except KeyboardInterrupt:
         result["status"] = "cancelled"
         result["error"] = "Ejecución cancelada por el usuario"
     result["seconds"] = round(time.perf_counter() - start, 3)
+    return result
+
+
+def probe_openrouter(client, progress=None):
+    """Comprueba una respuesta estructurada sin reservar un diseño."""
+    client = copy(client)
+    client.progress = progress
+    client.max_retries = 0
+    schema = {"type": "object", "properties": {"status": {"type": "string", "enum": ["ok"]}},
+              "required": ["status"], "additionalProperties": False}
+    trace = []
+    result = {
+        "model": client.model, "provider": client.provider, "trace": trace,
+        "started_at": datetime.now(timezone.utc).isoformat(), "openrouter_options": client.openrouter_options,
+    }
+    try:
+        result["output"] = _agent(
+            client, trace, "probe", "Devuelve exclusivamente el JSON solicitado.",
+            'Devuelve un objeto con el campo status y el valor "ok".', schema,
+        )
+        result["status"] = "ok"
+    except LLMError as exc:
+        result.update({"status": "error", "error": str(exc), "error_code": exc.code})
+    except KeyboardInterrupt:
+        result.update({"status": "cancelled", "error": "Ejecución cancelada por el usuario"})
     return result

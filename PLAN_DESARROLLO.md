@@ -9,6 +9,47 @@
 > de la demo. El control local por SQLite es provisional: para Render se debe
 > migrar a PostgreSQL persistente y mantener reservas atómicas entre procesos.
 
+## Evidencia de la integración de OpenRouter
+
+**2026-11-25, hora de Lima.** `inclusionai/ling-3.2-flash:free` devolvió HTTP
+429 en ambos modos. Posteriormente, `baidu/ernie-5.5-flash-preview:free`
+falló en `single` (9,586 s) y en el analista de `multi` (9,977 s) con el
+error genérico de JSON. Las trazas originales se conservan en
+`runs/fase1-openrouter-postgres/`. Se usaron 2000 tokens de salida y
+`modelador_app_dev` con la migración 002. La consulta de la base confirmó
+dos diseños reservados, dos intentos HTTP y cero registros de uso. El
+cliente anterior leía y registraba el uso después de interpretar
+`message.content`. Los JSON guardados carecen de contenido, motivo de
+cierre y tokens, de modo que el límite de 2000 queda como hipótesis.
+
+El catálogo público confirma precio de entrada y salida cero y un
+endpoint con salida estructurada para esa variante de Baidu. También
+declara razonamiento obligatorio con esfuerzo `high`. Los tokens de
+razonamiento cuentan dentro del presupuesto de salida.
+[Endpoint de Baidu](https://openrouter.ai/api/v1/models/baidu/ernie-5.5-flash-preview:free/endpoints) · [Catálogo con capacidades](https://openrouter.ai/api/v1/models?supported_parameters=structured_outputs) · [Tokens de razonamiento](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
+
+Las reservas atómicas de PostgreSQL de `a1722e9` siguen activas. La
+migración 003 añade el identificador de generación y los tokens totales y
+de razonamiento. El uso disponible se guarda antes de validar el
+contenido, incluso si el contenido falla, con una fila por generación
+cuando hay identificador. Se incorpora validación local del esquema
+enviado, un sondeo de un intento HTTP y trazas por intento con
+`Retry-After` cuando el servicio lo envía. Los pasos reproducibles están
+en [README.md](README.md).
+
+La migración 003 se aplicó en `modelador_app_dev` y se comprobaron los
+contadores originales. Pasaron 56 pruebas y 22 subpruebas con HTTP
+simulado y PostgreSQL local. La suite incluyó Ollama y una comprobación
+concurrente de deduplicación ante respuestas truncadas.
+Una regresión real con `qwen3.5:4b` local terminó en 43,208 s y su DDL
+pasó PostgreSQL. El JSON se conserva en `runs/fase1-regresion-openrouter/`.
+
+**Pendiente.** Ejecutar una sonda autenticada, confirmar el motivo del
+fallo de Baidu y completar `single` y `multi` con un modelo `:free`,
+DDL validado y uso persistido. Si la nueva traza confirma un corte
+por longitud, repetir con 4096 tokens. Esta revisión utilizó el catálogo
+público y respuestas HTTP simuladas para las pruebas automatizadas.
+
 > Documento de trabajo para el agente de desarrollo. Léelo completo antes de tocar código.
 > Plazo disponible: algo más de una semana. El plan está dimensionado a **9 días de trabajo** con un día de colchón.
 

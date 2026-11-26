@@ -12,7 +12,7 @@ from .adapters.ollama import Ollama
 from .adapters.openrouter import OpenRouter, OpenRouterError
 from .adapters.postgres import validate_postgres
 from .evaluation import load_cases, run_benchmark
-from .pipeline import design
+from .pipeline import design, probe_openrouter
 
 
 def main(argv=None):
@@ -39,9 +39,14 @@ def main(argv=None):
     web.add_argument("--port", type=int, default=8765)
     web.add_argument("--output", default="runs/web")
     web.add_argument("--timeout", type=float, default=240, help="Segundos máximos por consulta al proveedor")
+    probe = subs.add_parser("probe", help="Probar JSON Schema en OpenRouter con un solo intento HTTP")
+    probe.add_argument("--output", default="runs/fase1-openrouter-probe")
+    probe.add_argument("--timeout", type=float, default=120)
     args = parser.parse_args(argv)
     if not isfinite(args.timeout) or args.timeout <= 0:
         parser.error("--timeout debe ser finito y mayor que cero")
+    if args.command == "probe" and args.provider != "openrouter":
+        parser.error("probe requiere --provider openrouter")
     try:
         client = OpenRouter.from_env(args.model, args.timeout) if args.provider == "openrouter" else Ollama(args.model, args.ollama_url, args.timeout)
     except (OpenRouterError, ValueError) as exc:
@@ -64,6 +69,16 @@ def main(argv=None):
         elif kind == "case":
             print(f"Caso {event['case_id']} · {event['mode']}", file=sys.stderr, flush=True)
 
+    if args.command == "probe":
+        result = probe_openrouter(client, progress)
+        output = Path(args.output)
+        output.mkdir(parents=True, exist_ok=True)
+        target = output / f"probe_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.json"
+        target.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps({key: result.get(key) for key in ("status", "error_code", "error")}
+                         | {"path": str(target)}, ensure_ascii=False))
+        return {"ok": 0, "cancelled": 130, "error": 1}[result["status"]]
+
     if args.command == "design":
         requirements = Path(args.input).read_text(encoding="utf-8")
         result = design(requirements, client, args.mode, progress=progress)
@@ -76,6 +91,7 @@ def main(argv=None):
         target = output / f"design_{args.mode}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         target.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({"status": result["status"], "path": str(target), "seconds": result["seconds"], "error": result.get("error"),
+                          "error_code": result.get("error_code"),
                           "coder_status": result.get("artifact", {}).get("coder_status"), "postgres": result.get("postgres")}, ensure_ascii=False))
         return 0 if result["status"] == "ok" else (130 if result["status"] == "cancelled" else 1)
     if args.command == "benchmark":

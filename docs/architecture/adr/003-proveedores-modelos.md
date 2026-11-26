@@ -19,8 +19,23 @@ proveedor, el modelo y los tokens devueltos por el servicio.
 ## Consecuencias
 
 El catálogo gratuito puede no contener los modelos locales elegidos y puede
-cambiar. Las cuotas locales usan SQLite con reserva atómica y persisten en el
-archivo configurado; no coordinan instancias con sistemas de archivos distintos
-ni sobreviven a la pérdida del disco. La fase de persistencia debe sustituirlas
-por PostgreSQL para el despliegue. La compatibilidad real del modelo remoto
-requiere credenciales y una prueba antes de la demostración.
+cambiar. SQLite sirve para la ejecución local. PostgreSQL coordina las
+reservas entre procesos y es la opción prevista para el despliegue. La
+compatibilidad real del modelo remoto requiere credenciales y una prueba
+antes de la demostración.
+
+## Registro de uso y diagnóstico
+
+La cuota usa PostgreSQL cuando se configura `DATABASE_URL` y SQLite para
+corridas locales. La reserva representa un intento HTTP. El libro de uso
+representa una generación y se actualiza antes de validar el contenido.
+Un identificador repetido completa los datos de la misma fila. Si el
+proveedor omite el identificador, se registra el uso reportado por esa
+respuesta. Las trazas exponen metadatos de la respuesta y un fragmento
+acotado y saneado del contenido en fallos.
+
+Se exige JSON Schema al proveedor y se verifica el mismo esquema
+localmente antes de pasar al validador de dominio. Los errores HTTP
+transitorios pueden reintentarse con espera acotada. Una respuesta
+estructuralmente inválida conserva la trazabilidad y pasa al mecanismo
+de reintentos de etapa existente.

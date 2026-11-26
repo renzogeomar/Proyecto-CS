@@ -33,13 +33,19 @@ def response(req, timeout):
     payload = json.loads(req.data)
     fields = payload["response_format"]["json_schema"]["schema"]["properties"]
     answer = single if "tables" in fields else analysis
+    if os.environ.get("MOCK_INVALID_GENERATION") == "1":
+        return io.BytesIO(json.dumps({"id": "gen-shared", "model": "example/model:free",
+            "choices": [{"message": {"content": '{"attributes":'}, "finish_reason": "length"}],
+            "usage": {"prompt_tokens": 12, "completion_tokens": 4, "total_tokens": 16,
+                      "completion_tokens_details": {"reasoning_tokens": 2}}}).encode())
     return io.BytesIO(json.dumps({"choices": [{"message": {"content": json.dumps(answer)}}],
         "model": "example/model:free", "usage": {"prompt_tokens": 12, "completion_tokens": 4}}).encode())
 
 with patch("modelador.adapters.openrouter.request.urlopen", side_effect=response) as http:
     with patch("modelador.adapters.openrouter.time.sleep"):
         result = design("Cada estudiante tiene identificador y nombre.", client, os.environ["TEST_MODE"])
-print(json.dumps({"status": result["status"], "error": result.get("error"), "http_calls": http.call_count}))
+print(json.dumps({"status": result["status"], "error": result.get("error"),
+                  "error_code": result.get("error_code"), "http_calls": http.call_count}))
 '''
 
 
@@ -58,7 +64,8 @@ class PostgresQuotaTests(unittest.TestCase):
         self.addCleanup(self.drop_schema)
         self.dsn = make_conninfo(self.base, options="-csearch_path=" + self.schema)
         with psycopg.connect(self.dsn) as db:
-            db.execute((ROOT / "migrations" / "002_usage_ledger.sql").read_text())
+            for name in ("002_usage_ledger.sql", "003_openrouter_usage_metadata.sql"):
+                db.execute((ROOT / "migrations" / name).read_text(encoding="utf-8"))
 
     def drop_schema(self):
         from psycopg import sql
@@ -71,12 +78,14 @@ class PostgresQuotaTests(unittest.TestCase):
             tokens = db.execute("SELECT input_tokens, output_tokens FROM usage_ledger").fetchall()
         return counts, tokens
 
-    def workers(self, n=1, mode="single", runs=10, calls=40, per_run=12, retry=False):
+    def workers(self, n=1, mode="single", runs=10, calls=40, per_run=12, retry=False, invalid=False):
         env = dict(os.environ, DATABASE_URL=self.dsn, PYTHONPATH=str(ROOT / "src"),
                    OPENROUTER_API_KEY="mock-not-a-real-key", OPENROUTER_MODEL="example/model:free",
                    MAX_RUNS_PER_DAY=str(runs), MAX_CALLS_PER_DAY=str(calls), MAX_CALLS_PER_RUN=str(per_run),
                    MAX_REQUIREMENTS_CHARS="6000", MAX_OUTPUT_TOKENS="2000", TEST_MODE=mode,
-                   MOCK_HTTP_429="1" if retry else "0")
+                   OPENROUTER_MAX_RETRIES="2", OPENROUTER_MAX_RETRY_WAIT_SECONDS="60",
+                   OPENROUTER_REASONING_EFFORT="", MOCK_HTTP_429="1" if retry else "0",
+                   MOCK_INVALID_GENERATION="1" if invalid else "0")
         processes = [subprocess.Popen([sys.executable, "-c", WORKER], env=env, stdin=subprocess.PIPE,
                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=ROOT) for _ in range(n)]
         try:
@@ -137,3 +146,19 @@ class PostgresQuotaTests(unittest.TestCase):
         self.assertEqual(result["http_calls"], 1)
         self.assertEqual(self.snapshot(), ({"diseños": 1, "llamadas": 1}, []))
         print("\nLímite con HTTP 429:", result)
+
+    def test_failed_response_usage_is_deduplicated_across_processes(self):
+        results = self.workers(n=2, invalid=True)
+        self.assertEqual([result["error_code"] for result in results], ["content_truncated", "content_truncated"])
+        self.assertEqual(self.snapshot(), ({"diseños": 2, "llamadas": 2}, [(12, 4)]))
+        with self.psycopg.connect(self.dsn) as db:
+            row = db.execute("SELECT generation_id, total_tokens, reasoning_tokens FROM usage_ledger").fetchone()
+        self.assertEqual(row, ("gen-shared", 16, 2))
+
+    def test_missing_usage_migration_blocks_http(self):
+        with self.psycopg.connect(self.dsn) as db:
+            db.execute("ALTER TABLE usage_ledger DROP COLUMN generation_id")
+        result = self.workers()[0]
+        self.assertEqual(result["error_code"], "usage_ledger_migration_required")
+        self.assertEqual(result["http_calls"], 0)
+        self.assertEqual(self.snapshot(), ({"diseños": 1}, []))

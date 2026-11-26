@@ -3,8 +3,9 @@
 import os
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from threading import Event
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import _bootstrap  # noqa: F401
 
@@ -138,3 +139,50 @@ class WebAppTests(unittest.TestCase):
             self.assertEqual(result["status"], "error")
             self.assertIn("límite diario", result["error"])
             self.assertIsNone(result["version"])
+
+    def test_manual_version_exports_and_preserves_the_original(self):
+        calls = []
+
+        class CountingClient(FakeClient):
+            def ask(self, *args, **kwargs):
+                calls.append(True)
+                return super().ask(*args, **kwargs)
+
+        with self.client_for(CountingClient()) as app:
+            design_id = app.post("/designs", json={"requirements": "Caso", "mode": "single"}).json()["id"]
+            original = self.wait_for_result(app, design_id)
+            payload = {"base_version": 1, "functional_dependencies": [
+                {"determinant": ["student_id"], "dependent": ["student_name", "student_email"]},
+            ]}
+            path = f"/designs/{design_id}"
+            edited = app.post(f"{path}/versions", json=payload)
+            self.assertEqual(edited.status_code, 201, edited.text)
+            second = edited.json()
+            self.assertEqual((second["version"], second["source"]), (2, "manual_edit"))
+            self.assertEqual(second["artifact"]["manual_edit"]["attributes_with_default_type"], ["student_email"])
+            self.assertTrue(second["artifact"]["audit"]["valid_3nf"])
+            self.assertEqual(app.post(f"{path}/versions", json=payload).status_code, 409)
+            self.assertEqual(app.get(f"/api/designs/{design_id}/versions/1").json(), original)
+            self.assertEqual(app.get(f"{path}/export/ddl?version=1").text, original["artifact"]["ddl"])
+            csv = app.get(f"{path}/export/dictionary.csv")
+            self.assertIn("student_email,TEXT,Sí", csv.text)
+            self.assertIn("-v2.dictionary.csv", csv.headers["content-disposition"])
+            self.assertEqual(app.get(f"{path}/export/json?version=2").json()["artifact"], second["artifact"])
+            self.assertEqual(app.get(f"{path}/export/ddl?version=99").status_code, 404)
+            self.assertEqual(calls, [True])
+        with self.client_for(FakeClient()) as restarted:
+            versions = restarted.get(f"/api/designs/{design_id}/versions").json()
+            self.assertEqual([version["version"] for version in versions], [2, 1])
+            self.assertEqual(self.wait_for_result(restarted, design_id), second)
+
+    def test_concurrent_manual_versions_reject_a_stale_base(self):
+        with self.client_for(FakeClient()) as app:
+            design_id = app.post("/designs", json={"requirements": "Caso", "mode": "single"}).json()["id"]
+            result = self.wait_for_result(app, design_id)
+            design_uuid = UUID(design_id)
+
+            def save(_worker):
+                return self.store.add_version(design_uuid, 1, result["artifact"], result["postgres"])
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                self.assertCountEqual(pool.map(save, range(2)), [2, None])

@@ -95,17 +95,40 @@ class DesignStore:
                     VALUES (%s, %s, 1, 'llm', %s, %s)""",
                            (uuid4(), design_id, Jsonb(result["artifact"]), Jsonb(result["postgres"])))
 
-    def get(self, design_id):
+    def add_version(self, design_id, base_version, artifact, postgres):
+        with self.connect() as db:
+            row = db.execute("SELECT status FROM designs WHERE id = %s FOR UPDATE", (design_id,)).fetchone()
+            if row is None or row["status"] != "ok":
+                return None
+            current = db.execute("SELECT max(version) AS version FROM design_versions WHERE design_id = %s",
+                                 (design_id,)).fetchone()["version"]
+            if current != base_version:
+                return None
+            version = current + 1
+            db.execute("""INSERT INTO design_versions
+                (id, design_id, version, source, artifact, postgres_validation)
+                VALUES (%s, %s, %s, 'manual_edit', %s, %s)""",
+                       (uuid4(), design_id, version, Jsonb(artifact), Jsonb(postgres)))
+            return version
+
+    def list_versions(self, design_id):
+        with self.connect() as db:
+            return db.execute("""SELECT version, source, created_at FROM design_versions
+                WHERE design_id = %s ORDER BY version DESC""", (design_id,)).fetchall()
+
+    def get(self, design_id, version=None):
         with self.connect() as db:
             return db.execute("""SELECT d.id, d.created_at, d.requirements, d.mode, d.status,
                        d.provider, d.model, d.seconds, d.error, d.error_code, d.trace, d.run_options, d.cancel_requested,
-                       v.version, v.source, v.artifact, v.postgres_validation AS postgres
+                       v.version, v.source, v.created_at AS version_created_at, v.artifact,
+                       v.postgres_validation AS postgres
                 FROM designs d
                 LEFT JOIN LATERAL (
-                    SELECT version, source, artifact, postgres_validation FROM design_versions
-                    WHERE design_id = d.id ORDER BY version DESC LIMIT 1
+                    SELECT version, source, created_at, artifact, postgres_validation FROM design_versions
+                    WHERE design_id = d.id AND (%s::integer IS NULL OR version = %s)
+                    ORDER BY version DESC LIMIT 1
                 ) v ON true
-                WHERE d.id = %s""", (design_id,)).fetchone()
+                WHERE d.id = %s""", (version, version, design_id)).fetchone()
 
     def list_recent(self):
         with self.connect() as db:

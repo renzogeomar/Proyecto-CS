@@ -288,8 +288,15 @@ reiniciar FastAPI. El libro de OpenRouter conservó sus siete filas. La
 suite pasó 59 pruebas y 22 subpruebas con PostgreSQL local.
 [Evidencia de la verificación](runs/fase3-fastapi-8hjfwmmk/verificacion.json)
 
-Quedan pendientes la edición manual de dependencias, las exportaciones,
-la pantalla de cuotas, la autenticación y la validación desde Render.
+La API permite editar dependencias y guardar otra versión sin llamar al
+LLM, consultar el historial y exportar DDL, diccionario y JSON por
+versión. La escritura rechaza una edición cuya versión base quedó
+desactualizada. Las pruebas de integración usan PostgreSQL local y un
+cliente simulado.
+
+Quedan pendientes el editor de dependencias en la página, la exportación
+del diagrama ER, la pantalla de cuotas, la autenticación y la validación
+desde Render.
 
 ### 3.1 Estructura
 Crea el paquete `src/modelador/webapp/`:

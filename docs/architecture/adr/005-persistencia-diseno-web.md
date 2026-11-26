@@ -20,3 +20,10 @@ La solicitud de cancelación se guarda en PostgreSQL y se consulta entre
 llamadas al proveedor. El estado de cancelación prevalece al finalizar.
 El servidor previo sigue disponible para el trabajo local con archivos
 cuando se omite `DATABASE_URL`.
+
+Las ediciones manuales generan una versión nueva desde las dependencias
+enviadas y el diccionario de la versión base. La síntesis usa el núcleo
+3FN y el generador de DDL sin llamar al proveedor. El registro del diseño
+se bloquea al guardar y se compara la versión base con la versión actual.
+Las exportaciones leen la versión solicitada y conservan los resultados
+de las ediciones previas.

@@ -122,6 +122,26 @@ consultar las rutas JSON en `/docs` mientras el servidor está activo.
 Con `DATABASE_URL` sin definir, `modelador serve` conserva el servidor
 local con archivos JSON. El argumento `--output` se aplica a ese modo.
 
+Para crear una versión manual, desde `/docs` envía a
+`POST /designs/{id}/versions` la versión base y las dependencias completas.
+La aplicación reconstruye el esquema sin llamar al LLM y conserva las
+versiones anteriores. Por ejemplo, el cuerpo puede ser:
+
+```json
+{
+  "base_version": 1,
+  "functional_dependencies": [
+    {"determinant": ["student_id"], "dependent": ["student_name"]}
+  ]
+}
+```
+
+`GET /api/designs/{id}/versions` lista las versiones y
+`GET /api/designs/{id}/versions/{version}` recupera una versión concreta.
+Con `GET /designs/{id}/export/{kind}?version=1` puedes descargar `ddl`,
+`dictionary.csv`, `dictionary.md` o `json`. Al omitir la versión se usa
+la más reciente.
+
 Este avance usa la interfaz local. El acceso con contraseña y el
 despliegue se contemplan en la fase 4 del plan.
 

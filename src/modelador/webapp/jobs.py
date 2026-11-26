@@ -11,6 +11,12 @@ from ..pipeline import design
 LOG = logging.getLogger(__name__)
 
 
+def validate_artifact(artifact, dsn):
+    if dsn:
+        return validate_postgres(artifact["ddl"], dsn)
+    return {"status": "unavailable", "detail": "Configura VALIDATION_DATABASE_URL para validar el DDL"}
+
+
 class JobRunner:
     def __init__(self, store, owner_id, client, validation_dsn):
         self.store = store
@@ -53,12 +59,7 @@ class JobRunner:
                 result = design(requirements, self.client, mode, progress=on_progress,
                                 should_cancel=lambda: self.store.is_cancelled(design_id))
                 if result["status"] == "ok" and not self.store.is_cancelled(design_id):
-                    if self.validation_dsn:
-                        result["postgres"] = validate_postgres(result["artifact"]["ddl"], self.validation_dsn)
-                    else:
-                        result["postgres"] = {
-                            "status": "unavailable", "detail": "Configura VALIDATION_DATABASE_URL para validar el DDL",
-                        }
+                    result["postgres"] = validate_artifact(result["artifact"], self.validation_dsn)
             except Exception as exc:
                 LOG.error("Error al ejecutar el diseño %s (%s)", design_id, type(exc).__name__)
                 result = {"status": "error", "error": "No se pudo completar el diseño"}

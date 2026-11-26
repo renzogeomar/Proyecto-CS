@@ -5,13 +5,15 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from ..core import ModelError
 from ..web import HTML
 from .db import DesignStore
-from .jobs import JobRunner
+from .jobs import JobRunner, validate_artifact
+from .versions import export_version, regenerate
 
 TERMINAL = {"ok", "error", "cancelled"}
 
@@ -19,6 +21,16 @@ TERMINAL = {"ok", "error", "cancelled"}
 class DesignInput(BaseModel):
     requirements: str
     mode: Literal["single", "multi"] = "multi"
+
+
+class DependencyInput(BaseModel):
+    determinant: list[str] = Field(min_length=1, max_length=30)
+    dependent: list[str] = Field(min_length=1, max_length=30)
+
+
+class VersionInput(BaseModel):
+    base_version: int = Field(ge=1)
+    functional_dependencies: list[DependencyInput]
 
 
 def create_app(client, database_url, validation_dsn=None, *, max_requirements_chars=6000):
@@ -44,10 +56,10 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
     async def database_unavailable(_request, _exc):
         return JSONResponse(status_code=503, content={"detail": "Base de la aplicación no disponible"})
 
-    def get_design(design_id):
-        row = store.get(design_id)
-        if row is None:
-            raise HTTPException(404, "Diseño no encontrado")
+    def get_design(design_id, version=None):
+        row = store.get(design_id, version)
+        if row is None or (version is not None and row["version"] is None):
+            raise HTTPException(404, "Diseño o versión no encontrados")
         return row
 
     def snapshot(design_id):
@@ -102,5 +114,42 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
             if row["status"] != "cancelled":
                 raise HTTPException(409, "El diseño ya terminó")
         return {"id": design_id, "status": row["status"], "cancel_requested": True}
+
+    @app.get("/api/designs/{design_id}/versions")
+    def design_versions(design_id: UUID):
+        get_design(design_id)
+        return store.list_versions(design_id)
+
+    @app.get("/api/designs/{design_id}/versions/{version}")
+    def read_version(design_id: UUID, version: int):
+        return get_design(design_id, version)
+
+    @app.post("/designs/{design_id}/versions", status_code=201)
+    def save_version(design_id: UUID, body: VersionInput):
+        design_row = get_design(design_id)
+        if design_row["status"] != "ok" or design_row["version"] != body.base_version:
+            raise HTTPException(409, "Actualiza la versión base antes de guardar cambios")
+        try:
+            artifact = regenerate(design_row["artifact"], [fd.model_dump() for fd in body.functional_dependencies])
+        except ModelError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        validation = validate_artifact(artifact, validation_dsn)
+        version = store.add_version(design_id, body.base_version, artifact, validation)
+        if version is None:
+            raise HTTPException(409, "Otra edición creó una versión más reciente")
+        return get_design(design_id, version)
+
+    @app.get("/designs/{design_id}/export/{kind}")
+    def download(
+        design_id: UUID, kind: Literal["ddl", "dictionary.csv", "dictionary.md", "json"],
+        version: int | None = Query(default=None, ge=1),
+    ):
+        row = get_design(design_id, version)
+        if row["artifact"] is None:
+            raise HTTPException(409, "El diseño todavía carece de un artefacto")
+        content, media_type = export_version(row, kind)
+        extension = "sql" if kind == "ddl" else kind
+        name = f"{design_id}-v{row['version']}.{extension}"
+        return Response(content, media_type=media_type, headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     return app

@@ -14,9 +14,10 @@ HTML = r'''<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modelador 3FN</title><style>
 :root{font-family:system-ui,sans-serif;color:#192b32;background:#f4f6f5}*{box-sizing:border-box}body{margin:0}header{background:#123b42;color:white;padding:2rem max(2rem,calc((100vw - 1120px)/2))}header h1{margin:0 0 .4rem;font-size:2rem}header p{margin:0;color:#cce3e1}main{max-width:1120px;margin:2rem auto;padding:0 1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}.card{background:white;border:1px solid #d7e1df;border-radius:14px;padding:1.4rem;box-shadow:0 3px 15px #173b4010}.wide{grid-column:1/-1}label{font-weight:700;display:block;margin-bottom:.5rem}textarea{width:100%;min-height:320px;border:1px solid #adc1bd;border-radius:8px;padding:1rem;font:inherit;resize:vertical}button,select{font:inherit}button{background:#087b72;color:white;border:0;border-radius:8px;padding:.8rem 1.2rem;font-weight:700;cursor:pointer}button:disabled{opacity:.5}select{padding:.7rem;border:1px solid #adc1bd;border-radius:8px;margin-right:.6rem}.row{display:flex;align-items:center;gap:.5rem;margin-top:1rem;flex-wrap:wrap}.muted{color:#58706f}pre{white-space:pre-wrap;overflow:auto;background:#eef4f3;padding:1rem;border-radius:8px;font-size:.86rem}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;padding:.55rem;border-bottom:1px solid #dbe5e3}h2{margin-top:0;font-size:1.25rem}.ok{color:#087b72}.bad{color:#a33}details{border-top:1px solid #dbe5e3;padding:.7rem 0}@media(max-width:750px){main{grid-template-columns:1fr}.wide{grid-column:auto}}
-</style></head><body><header><h1>Modelador autónomo 3FN</h1><p>Requisitos → agentes → dependencias → diccionario → PostgreSQL</p></header><main>
-<section class="card"><h2>Nuevo diseño</h2><label for="req">Requisitos de negocio</label><textarea id="req" placeholder="Describa entidades, relaciones y reglas de negocio..."></textarea><div class="row"><select id="mode"><option value="multi">Sistema multiagente</option><option value="single">Un solo agente</option></select><button id="run">Diseñar</button></div><p id="status" class="muted">La ejecución puede tardar varios minutos con un modelo local.</p></section>
+</style></head><body data-storage="local"><header><h1>Modelador autónomo 3FN</h1><p>Requisitos → agentes → dependencias → diccionario → PostgreSQL</p></header><main>
+<section class="card"><h2>Nuevo diseño</h2><label for="req">Requisitos de negocio</label><textarea id="req" placeholder="Describa entidades, relaciones y reglas de negocio..."></textarea><div class="row"><select id="mode"><option value="multi">Sistema multiagente</option><option value="single">Un solo agente</option></select><button id="run">Diseñar</button><button id="cancel" hidden>Cancelar</button></div><p id="status" class="muted">La ejecución puede tardar varios minutos con un modelo local.</p></section>
 <section class="card"><h2>Resultado</h2><div id="overview" class="muted">Ingrese requisitos y ejecute el diseño.</div><div id="tables"></div></section>
+<section id="history" class="card wide" hidden><h2>Diseños recientes</h2><ul id="designs"></ul></section>
 <section class="card wide"><h2>Auditoría y trazabilidad</h2><div id="audit"></div><details><summary>Respuestas de los agentes</summary><pre id="trace"></pre></details></section>
 <section class="card wide"><h2>Diccionario de datos</h2><div id="dictionary"></div></section>
 <section class="card wide"><h2>DDL PostgreSQL</h2><pre id="ddl"></pre></section>
@@ -30,10 +31,107 @@ function describeProgress(event){
     }
     return parts.join(' · ');
 }
-function showResult(r){$('overview').innerHTML=r.status==='ok'?`<p class="ok"><b>Diseño generado</b> en ${esc(r.seconds)} s</p><p>Modelo: ${esc(r.model)} · PostgreSQL: ${esc(r.postgres?.status)}</p><p class="muted">Archivo: ${esc(r.saved_as)}</p>`:`<p class="bad">${esc(r.error)}</p>`;$('trace').textContent=JSON.stringify(r.trace,null,2);if(r.status==='ok'){const a=r.artifact;$('tables').innerHTML='<h3>Tablas</h3>'+a.tables.map(t=>`<p><b>${esc(t.name)}</b><br>${t.columns.map(esc).join(', ')}<br><small>PK: ${t.primary_key.map(esc).join(', ')}</small></p>`).join('');$('audit').innerHTML=`<p class="${a.audit.valid_3nf?'ok':'bad'}">3FN: ${a.audit.valid_3nf?'Cumple':'No cumple'} · Atributos faltantes: ${a.audit.missing_attributes.length} · Dependencias no preservadas: ${a.audit.unpreserved_dependencies.length}</p><p class="muted">${esc(a.audit.note)}</p>`+a.audit.tables.map(t=>`<p>${esc(t.table)}: claves candidatas ${esc(JSON.stringify(t.candidate_keys))}; violaciones ${esc(JSON.stringify(t.violations))}</p>`).join('');$('dictionary').innerHTML='<table><tr><th>Atributo</th><th>Tipo</th><th>Nulo</th><th>Descripción</th></tr>'+a.dictionary.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.type)}</td><td>${c.nullable?'Sí':'No'}</td><td>${esc(c.description)}</td></tr>`).join('')+'</table>';$('ddl').textContent=a.ddl}else{$('tables').innerHTML='';$('audit').innerHTML='';$('dictionary').innerHTML='';$('ddl').textContent=''}}
-$('run').onclick=async()=>{const requirements=$('req').value.trim();if(!requirements){$('status').textContent='Escriba los requisitos.';return}$('run').disabled=true;$('status').textContent='Iniciando diseño...';try{const response=await fetch('/api/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirements,mode:$('mode').value})});const start=await response.json();if(!response.ok)throw Error(start.error||'No se pudo iniciar');while(true){await pause(1000);const job=await (await fetch('/api/jobs/'+start.job_id)).json();const last=job.events.at(-1);$('status').textContent=last?describeProgress(last):'Preparando consulta...';if(job.status==='finished'){showResult(job.result);break}}}catch(e){$('status').textContent='Error de conexión: '+e.message}finally{$('run').disabled=false}};
+function showResult(r){$('overview').innerHTML=r.status==='ok'?`<p class="ok"><b>Diseño generado</b> en ${esc(r.seconds)} s</p><p>Modelo: ${esc(r.model)} · PostgreSQL: ${esc(r.postgres?.status)}</p>${r.id?'<p><a href="/designs/'+encodeURIComponent(r.id)+'">Enlace al diseño</a></p>':'<p class="muted">Archivo: '+esc(r.saved_as)+'</p>'}`:`<p class="bad">${esc(r.error)}</p>`;$('trace').textContent=JSON.stringify(r.trace,null,2);if(r.status==='ok'){const a=r.artifact;$('tables').innerHTML='<h3>Tablas</h3>'+a.tables.map(t=>`<p><b>${esc(t.name)}</b><br>${t.columns.map(esc).join(', ')}<br><small>PK: ${t.primary_key.map(esc).join(', ')}</small></p>`).join('');$('audit').innerHTML=`<p class="${a.audit.valid_3nf?'ok':'bad'}">3FN: ${a.audit.valid_3nf?'Cumple':'No cumple'} · Atributos faltantes: ${a.audit.missing_attributes.length} · Dependencias no preservadas: ${a.audit.unpreserved_dependencies.length}</p><p class="muted">${esc(a.audit.note)}</p>`+a.audit.tables.map(t=>`<p>${esc(t.table)}: claves candidatas ${esc(JSON.stringify(t.candidate_keys))}; violaciones ${esc(JSON.stringify(t.violations))}</p>`).join('');$('dictionary').innerHTML='<table><tr><th>Atributo</th><th>Tipo</th><th>Nulo</th><th>Descripción</th></tr>'+a.dictionary.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.type)}</td><td>${c.nullable?'Sí':'No'}</td><td>${esc(c.description)}</td></tr>`).join('')+'</table>';$('ddl').textContent=a.ddl}else{$('tables').innerHTML='';$('audit').innerHTML='';$('dictionary').innerHTML='';$('ddl').textContent=''}}
+const persistent = document.body.dataset.storage === 'postgres';
+let activeId = null;
+
+async function requestJson(url, options) {
+    const response = await fetch(url, options);
+    const data = await response.json();
+    if (!response.ok) {
+        const detail = data.error || data.detail;
+        throw Error(typeof detail === 'string' ? detail : 'No se pudo completar la solicitud.');
+    }
+    return data;
+}
+
+async function refreshHistory() {
+    if (!persistent) return;
+    const designs = await requestJson('/api/designs');
+    $('history').hidden = designs.length === 0;
+    $('designs').replaceChildren(...designs.map(design => {
+        const listItem = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '/designs/' + encodeURIComponent(design.id);
+        link.textContent = new Date(design.created_at).toLocaleString() + ' · ' + design.mode + ' · ' + design.status;
+        listItem.append(link);
+        return listItem;
+    }));
+}
+
+async function follow(id) {
+    activeId = id;
+    $('run').disabled = true;
+    const url = persistent ? '/api/designs/' + id + '/status' : '/api/jobs/' + id;
+    try {
+        while (true) {
+            const job = await requestJson(url);
+            if (job.result) {
+                if (persistent) {
+                    $('req').value = job.result.requirements;
+                    $('mode').value = job.result.mode;
+                }
+                showResult(job.result);
+                $('status').textContent = '';
+                break;
+            }
+            $('cancel').hidden = !persistent;
+            $('cancel').disabled = Boolean(job.cancel_requested);
+            const last = job.events.at(-1);
+            $('status').textContent = job.cancel_requested ? 'Cancelación solicitada…'
+                : last ? describeProgress(last) : 'Preparando consulta…';
+            await pause(1000);
+        }
+    } finally {
+        activeId = null;
+        $('run').disabled = false;
+        $('cancel').hidden = true;
+    }
+}
+
+function showRequestError(error) {
+    $('status').textContent = error.message;
+}
+
+$('run').onclick = async () => {
+    const requirements = $('req').value.trim();
+    if (!requirements) {
+        $('status').textContent = 'Escriba los requisitos.';
+        return;
+    }
+    $('run').disabled = true;
+    $('status').textContent = 'Iniciando diseño…';
+    try {
+        const start = await requestJson(persistent ? '/designs' : '/api/design', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({requirements, mode: $('mode').value})
+        });
+        if (persistent) window.history.replaceState(null, '', '/designs/' + start.job_id);
+        await follow(start.job_id);
+        await refreshHistory();
+    } catch (error) {
+        showRequestError(error);
+    } finally {
+        $('run').disabled = false;
+    }
+};
+
+$('cancel').onclick = async () => {
+    $('cancel').disabled = true;
+    try {
+        await requestJson('/designs/' + activeId + '/cancel', {method: 'POST'});
+    } catch (error) {
+        showRequestError(error);
+        $('cancel').disabled = false;
+    }
+};
 const originalShowResult=showResult;
 showResult=function(r){originalShowResult(r);if(r.status==='ok'&&r.artifact?.coder_status==='fallback'){$('overview').insertAdjacentHTML('beforeend',`<p class="bad"><b>Advertencia:</b> el codificador falló. El DDL se generó con los tipos del diccionario. ${esc(r.artifact.coder_error)}</p>`)}};
+if (persistent) {
+    refreshHistory().catch(showRequestError);
+    const id = location.pathname.split('/').at(2);
+    if (id) follow(encodeURIComponent(id)).catch(showRequestError);
+}
 </script></body></html>'''
 
 

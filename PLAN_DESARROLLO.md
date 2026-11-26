@@ -274,6 +274,23 @@ La heurística actual de `render_ddl` puede producir claves foráneas espurias o
 
 ## Fase 3. Backend y persistencia (Días 5–6)
 
+**Persistencia local verificada.** Con `DATABASE_URL`, `modelador serve`
+arranca FastAPI y aplica las migraciones 001–003. Los diseños tienen un
+ID estable y guardan estado, requisitos, traza y opciones del proveedor.
+Los diseños completos guardan la versión 1, su artefacto y el resultado
+de validación de PostgreSQL en la misma transacción. La aplicación
+recupera los trabajos interrumpidos y admite cancelación entre consultas.
+
+En una prueba local con `qwen3.5:4b`, el diseño
+`3dc42084-2f5b-4b4f-b261-797be7446a97` terminó en 41,165 s. Su DDL pasó
+en la base de validación y el mismo ID devolvió la versión 1 tras
+reiniciar FastAPI. El libro de OpenRouter conservó sus siete filas. La
+suite pasó 59 pruebas y 22 subpruebas con PostgreSQL local.
+[Evidencia de la verificación](runs/fase3-fastapi-8hjfwmmk/verificacion.json)
+
+Quedan pendientes la edición manual de dependencias, las exportaciones,
+la pantalla de cuotas, la autenticación y la validación desde Render.
+
 ### 3.1 Estructura
 Crea el paquete `src/modelador/webapp/`:
 

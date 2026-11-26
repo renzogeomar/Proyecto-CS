@@ -99,6 +99,32 @@ configurable con `--timeout` después del subcomando. Al cancelar con `Ctrl+C`
 durante el diseño por CLI, el JSON registra la cancelación y las etapas ya
 completadas.
 
+### Web con diseños persistentes
+
+Para guardar los diseños, instala el extra `web` y arranca el servidor
+con `DATABASE_URL`. El servidor FastAPI aplica las migraciones al
+arrancar. Usa `VALIDATION_DATABASE_URL` para indicar la base de pruebas
+donde se ejecuta y revierte el DDL generado.
+
+```bash
+python -m pip install -e '.[web]'
+export DATABASE_URL='postgresql:///modelador_app_dev'
+export VALIDATION_DATABASE_URL='postgresql:///modelador_lab'
+modelador --provider ollama --model qwen3.5:4b serve
+```
+
+Cada diseño tiene un enlace que se puede volver a abrir tras un reinicio.
+La versión 1 guarda el artefacto y la validación del DDL. Los diseños
+fallidos y cancelados conservan su estado y su traza. La cancelación
+detiene las siguientes consultas después de que termine la llamada en
+curso. La conexión de la aplicación responde en `/healthz`. Puedes
+consultar las rutas JSON en `/docs` mientras el servidor está activo.
+Con `DATABASE_URL` sin definir, `modelador serve` conserva el servidor
+local con archivos JSON. El argumento `--output` se aplica a ese modo.
+
+Este avance usa la interfaz local. El acceso con contraseña y el
+despliegue se contemplan en la fase 4 del plan.
+
 Los resultados locales aparecen en `runs/`. Cada benchmark crea una
 subcarpeta para los JSON y el resumen CSV. La ruta se muestra al terminar.
 El benchmark compara dependencias y esquemas con el caso de referencia, y

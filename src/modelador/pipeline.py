@@ -1,6 +1,7 @@
 """Orquestación de los flujos de diseño relacional."""
 
 import time
+from concurrent.futures import CancelledError
 from copy import copy
 from datetime import datetime, timezone
 from functools import partial
@@ -21,7 +22,13 @@ from .core import ModelError, audit_model, parse_fds, synthesize_3nf
 from .sql import render_ddl
 
 
-def _agent(client, trace, role, system, prompt, schema):
+def _check_cancel(should_cancel):
+    if should_cancel is not None and should_cancel():
+        raise CancelledError
+
+
+def _agent(client, trace, role, system, prompt, schema, *, should_cancel=None):
+    _check_cancel(should_cancel)
     start = time.perf_counter()
     entry = {"agent": role, "status": "running"}
     trace.append(entry)
@@ -78,8 +85,8 @@ def _retry_stage(role, operation, trace, client, retries):
     raise failure
 
 
-def _design_multi(client, requirements, trace, retries):
-    call = partial(_agent, client, trace)
+def _design_multi(client, requirements, trace, retries, should_cancel):
+    call = partial(_agent, client, trace, should_cancel=should_cancel)
 
     def analyze_and_audit(feedback):
         analysis = analyst(call, requirements, feedback)
@@ -115,8 +122,8 @@ def _design_multi(client, requirements, trace, retries):
             "coder_error": coder_error, "audit": audit, "ddl": ddl}
 
 
-def _design_single(client, requirements, trace):
-    answer = single_agent(partial(_agent, client, trace), requirements)
+def _design_single(client, requirements, trace, should_cancel):
+    answer = single_agent(partial(_agent, client, trace, should_cancel=should_cancel), requirements)
     try:
         attrs = validate_single_response(answer)
         audit = audit_model(attrs, answer["functional_dependencies"], answer["tables"])
@@ -128,7 +135,7 @@ def _design_single(client, requirements, trace):
         raise
 
 
-def design(requirements, client=None, mode="multi", retries=2, progress=None):
+def design(requirements, client=None, mode="multi", retries=2, progress=None, *, should_cancel=None):
     if not isinstance(requirements, str) or not requirements.strip():
         raise ValueError("Los requisitos no pueden estar vacíos")
     if mode not in {"multi", "single"}:
@@ -146,16 +153,20 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None):
     if (options := getattr(client, "openrouter_options", None)) is not None:
         result["openrouter_options"] = options
     try:
+        _check_cancel(should_cancel)
         if hasattr(client, "start_run"):
             client.start_run(requirements)
-        result["artifact"] = _design_multi(client, requirements, trace, retries) if mode == "multi" else _design_single(client, requirements, trace)
+        artifact = (_design_multi(client, requirements, trace, retries, should_cancel) if mode == "multi"
+                    else _design_single(client, requirements, trace, should_cancel))
+        _check_cancel(should_cancel)
+        result["artifact"] = artifact
         result["status"] = "ok"
     except (LLMError, ModelError, KeyError, TypeError, ValueError) as exc:
         result["status"] = "error"
         result["error"] = str(exc)
         if getattr(exc, "code", None):
             result["error_code"] = exc.code
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, CancelledError):
         result["status"] = "cancelled"
         result["error"] = "Ejecución cancelada por el usuario"
     result["seconds"] = round(time.perf_counter() - start, 3)

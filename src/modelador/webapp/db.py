@@ -1,0 +1,117 @@
+"""Migraciones y transacciones de la base de la aplicación."""
+
+from importlib.metadata import files
+from pathlib import Path
+from uuid import uuid4
+
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+CANCELLED = "Ejecución cancelada por el usuario"
+
+
+def migration_paths():
+    source = Path(__file__).resolve().parents[3] / "migrations"
+    if (source / "001_init.sql").is_file():
+        return sorted(source.glob("[0-9][0-9][0-9]_*.sql"))
+    return sorted(
+        entry.locate()
+        for entry in files("modelador-3fn") or ()
+        if "share/modelador/migrations/" in entry.as_posix() and entry.suffix == ".sql"
+    )
+
+
+class DesignStore:
+    def __init__(self, dsn):
+        self.dsn = dsn
+
+    def connect(self, *, autocommit=False):
+        return psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=5, autocommit=autocommit)
+
+    def migrate(self):
+        paths = migration_paths()
+        if not paths:
+            raise RuntimeError("No se encontraron las migraciones de la aplicación")
+        with self.connect(autocommit=True) as db:
+            db.execute("SELECT pg_advisory_lock(hashtextextended('modelador/migrations/' || current_schema()::text, 0))")
+            db.execute("""CREATE TABLE IF NOT EXISTS schema_migrations (
+                name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )""")
+            for path in paths:
+                with db.transaction():
+                    if db.execute("SELECT 1 FROM schema_migrations WHERE name = %s", (path.name,)).fetchone():
+                        continue
+                    db.execute(path.read_text(encoding="utf-8"))
+                    db.execute("INSERT INTO schema_migrations (name) VALUES (%s)", (path.name,))
+
+    def recover_interrupted(self):
+        with self.connect() as db:
+            db.execute("""UPDATE designs
+                SET status = 'error', error = 'El servidor se reinició antes de terminar el diseño'
+                WHERE status IN ('queued', 'running')
+                  AND pg_try_advisory_xact_lock(hashtextextended(owner_id::text, 0))""")
+
+    def create(self, owner_id, requirements, mode, provider, model):
+        design_id = uuid4()
+        with self.connect() as db:
+            db.execute("""INSERT INTO designs (id, owner_id, requirements, mode, status, provider, model)
+                VALUES (%s, %s, %s, %s, 'queued', %s, %s)""",
+                       (design_id, owner_id, requirements, mode, provider, model))
+        return design_id
+
+    def start(self, design_id):
+        with self.connect() as db:
+            return db.execute("""UPDATE designs SET status = 'running'
+                WHERE id = %s AND status = 'queued' RETURNING id""", (design_id,)).fetchone() is not None
+
+    def request_cancel(self, design_id):
+        with self.connect() as db:
+            return db.execute("""UPDATE designs
+                SET cancel_requested = true,
+                    status = CASE WHEN status = 'queued' THEN 'cancelled' ELSE status END,
+                    error = CASE WHEN status = 'queued' THEN %s ELSE error END
+                WHERE id = %s AND status IN ('queued', 'running') RETURNING status""",
+                              (CANCELLED, design_id)).fetchone()
+
+    def is_cancelled(self, design_id):
+        with self.connect() as db:
+            row = db.execute("SELECT cancel_requested FROM designs WHERE id = %s", (design_id,)).fetchone()
+        return row is None or row["cancel_requested"]
+
+    def finish(self, design_id, result):
+        options = {key: result[key] for key in ("ollama_options", "openrouter_options") if key in result}
+        with self.connect() as db:
+            row = db.execute("""UPDATE designs
+                SET status = CASE WHEN cancel_requested THEN 'cancelled' ELSE %s END,
+                    seconds = %s, error = CASE WHEN cancel_requested THEN %s ELSE %s END,
+                    error_code = CASE WHEN cancel_requested THEN NULL ELSE %s END, trace = %s, run_options = %s
+                WHERE id = %s AND status IN ('queued', 'running') RETURNING status""",
+                             (result["status"], result.get("seconds"), CANCELLED, result.get("error"),
+                              result.get("error_code"), Jsonb(result.get("trace", [])), Jsonb(options), design_id)).fetchone()
+            if row and row["status"] == "ok":
+                db.execute("""INSERT INTO design_versions
+                    (id, design_id, version, source, artifact, postgres_validation)
+                    VALUES (%s, %s, 1, 'llm', %s, %s)""",
+                           (uuid4(), design_id, Jsonb(result["artifact"]), Jsonb(result["postgres"])))
+
+    def get(self, design_id):
+        with self.connect() as db:
+            return db.execute("""SELECT d.id, d.created_at, d.requirements, d.mode, d.status,
+                       d.provider, d.model, d.seconds, d.error, d.error_code, d.trace, d.run_options, d.cancel_requested,
+                       v.version, v.source, v.artifact, v.postgres_validation AS postgres
+                FROM designs d
+                LEFT JOIN LATERAL (
+                    SELECT version, source, artifact, postgres_validation FROM design_versions
+                    WHERE design_id = d.id ORDER BY version DESC LIMIT 1
+                ) v ON true
+                WHERE d.id = %s""", (design_id,)).fetchone()
+
+    def list_recent(self):
+        with self.connect() as db:
+            return db.execute("""SELECT id, status, mode, model, created_at FROM designs
+                ORDER BY created_at DESC, id DESC LIMIT 50""").fetchall()
+
+    def ping(self):
+        with self.connect() as db:
+            db.execute("SELECT 1")

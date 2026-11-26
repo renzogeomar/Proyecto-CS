@@ -104,8 +104,19 @@ def main(argv=None):
         rows, run_dir = run_benchmark(cases, args.output, client, args.postgres_dsn, progress, modes=modes)
         print(json.dumps({"cases": len({row['case_id'] for row in rows}), "runs": len(rows), "summary": str(run_dir / "summary.csv")}, ensure_ascii=False))
         return 130 if any(row.get("error") == "Ejecución cancelada por el usuario" for row in rows) else 0
-    from .web import serve
-    serve(args.host, args.port, args.output, client)
+    if database_url := os.getenv("DATABASE_URL"):
+        try:
+            import uvicorn
+
+            from .webapp.main import create_app
+        except ImportError:
+            parser.error("Instala el extra web para servir con PostgreSQL")
+        uvicorn.run(create_app(client, database_url, os.getenv("VALIDATION_DATABASE_URL"),
+                               max_requirements_chars=getattr(client, "max_requirements_chars", 6000)),
+                    host=args.host, port=args.port)
+    else:
+        from .web import serve
+        serve(args.host, args.port, args.output, client)
     return 0
 
 

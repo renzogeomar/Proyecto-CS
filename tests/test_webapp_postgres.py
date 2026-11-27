@@ -1,9 +1,11 @@
 """Pruebas de la aplicación persistente con PostgreSQL y un LLM simulado."""
 
+import json
 import os
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from threading import Event
 from uuid import UUID, uuid4
 
@@ -84,6 +86,7 @@ class WebAppTests(unittest.TestCase):
             self.assertIn("CREATE TABLE", result["artifact"]["ddl"])
             self.assertEqual(result["trace"][0]["agent"], "single")
             self.assertEqual(result["postgres"]["status"], "unavailable")
+            self.assertEqual(result["checks"], {"generation": "completed", "ddl": "unavailable", "normalization": "passed"})
 
         with self.client_for(FakeClient()) as restarted:
             self.assertEqual(restarted.get(f"/designs/{design_id}").status_code, 200)
@@ -93,6 +96,42 @@ class WebAppTests(unittest.TestCase):
             self.assertEqual(legacy["status"], "finished")
             self.assertEqual(legacy["result"]["version"], 1)
             self.assertEqual(restarted.post(f"/designs/{design_id}/cancel").status_code, 409)
+
+    def test_restaurant_historical_view_and_new_run_report_distinct_checks(self):
+        path = Path(__file__).parent / "fixtures/restaurante_fastapi_v1.json"
+        evidence = json.loads(path.read_text(encoding="utf-8"))
+        answer = evidence["agent_output"]
+        artifact = {key: answer[key] for key in ("tables", "dictionary")}
+        artifact.update({
+            "analysis": {key: answer[key] for key in ("attributes", "assumptions", "functional_dependencies")},
+            "audit": evidence["historical_audit"], "ddl": evidence["historical_ddl"],
+        })
+
+        class RecordedClient(FakeClient):
+            def ask(self, system, user, schema=None):
+                return answer, {}
+
+        with self.client_for(RecordedClient()) as app:
+            historical_id = self.store.create(uuid4(), evidence["requirements"], "single", "ollama", evidence["model"])
+            self.store.finish(historical_id, {"status": "ok", "seconds": evidence["seconds"], "artifact": artifact,
+                                              "postgres": evidence["postgres"], "trace": [{"output": answer}]})
+            before = self.store.get(historical_id)
+            historical = app.get(f"/api/designs/{historical_id}/versions/1").json()
+            self.assertEqual(historical["checks"], {"generation": "completed", "ddl": "passed", "normalization": "failed"})
+            self.assertIn("cardinalidades", historical["requirements_review"]["warnings"][0])
+            self.assertEqual(historical["requirements_review"]["assumptions"], answer["assumptions"])
+            self.assertEqual(app.get(f"/designs/{historical_id}/export/ddl?version=1").text, evidence["historical_ddl"])
+            self.assertEqual(self.store.get(historical_id), before)
+            page = app.get(f"/designs/{historical_id}").text
+            self.assertIn("<summary>Aclarar requisitos</summary>", page)
+            self.assertIn("DDL en PostgreSQL", page)
+            response = app.post("/designs", json={"requirements": evidence["requirements"], "mode": "single"})
+            new_id = response.json()["id"]
+            rejected = self.wait_for_result(app, new_id)
+            self.assertEqual(rejected["error_code"], "inconsistent_primary_key")
+            self.assertEqual(rejected["checks"], {"generation": "completed", "ddl": "not_run", "normalization": "failed"})
+            self.assertEqual(rejected["trace"][0]["output"], answer)
+            self.assertIsNone(rejected["version"])
 
     def test_recovers_orphans_without_marking_another_active_worker(self):
         entered, release = Event(), Event()
@@ -174,6 +213,10 @@ class WebAppTests(unittest.TestCase):
             self.assertIn("-v2.dictionary.csv", csv.headers["content-disposition"])
             self.assertEqual(app.get(f"{path}/export/json?version=2").json()["artifact"], second["artifact"])
             self.assertEqual(app.get(f"{path}/export/ddl?version=99").status_code, 404)
+            html = app.get(f"{path}?version=2").text
+            self.assertIn('id="stored-version"', html)
+            self.assertIn('id="save-version"', html)
+            self.assertIn("Mermaid ER", html)
             self.assertEqual(calls, [True])
         with self.client_for(FakeClient()) as restarted:
             versions = restarted.get(f"/api/designs/{design_id}/versions").json()

@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from ..core import ModelError
+from ..presentation import present_design
 from ..web import HTML
 from .db import DesignStore
 from .jobs import JobRunner, validate_artifact
@@ -66,7 +67,7 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
         result = get_design(design_id)
         status = result["status"]
         return {"id": design_id, "status": status, "cancel_requested": result["cancel_requested"],
-                "events": app.state.jobs.events(design_id), "result": result if status in TERMINAL else None}
+                "events": app.state.jobs.events(design_id), "result": present_design(result) if status in TERMINAL else None}
 
     @app.get("/healthz")
     def health():
@@ -122,7 +123,7 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
 
     @app.get("/api/designs/{design_id}/versions/{version}")
     def read_version(design_id: UUID, version: int):
-        return get_design(design_id, version)
+        return present_design(get_design(design_id, version))
 
     @app.post("/designs/{design_id}/versions", status_code=201)
     def save_version(design_id: UUID, body: VersionInput):
@@ -137,7 +138,7 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
         version = store.add_version(design_id, body.base_version, artifact, validation)
         if version is None:
             raise HTTPException(409, "Otra edición creó una versión más reciente")
-        return get_design(design_id, version)
+        return present_design(get_design(design_id, version))
 
     @app.get("/designs/{design_id}/export/{kind}")
     def download(

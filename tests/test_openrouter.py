@@ -217,6 +217,13 @@ class OpenRouterTests(unittest.TestCase):
         self.assertGreater(caught.exception.usage["retry_after_seconds"], 60)
         self.assertEqual(caught.exception.usage["http_attempts"][0]["retry_skipped"], "wait_limit")
 
+    def test_transport_timeout_has_specific_code_and_does_not_expose_details(self):
+        with patch("modelador.adapters.openrouter.request.urlopen", side_effect=TimeoutError("private url")) as send:
+            result = design("Un requisito", self.client, mode="single")
+        send.assert_called_once()
+        self.assertEqual(result["error_code"], "provider_timeout")
+        self.assertNotIn("private url", json.dumps(result))
+
     def test_non_transient_http_error_is_not_retried(self):
         failure = HTTPError("url", 401, "unauthorized", {}, None)
         with patch("modelador.adapters.openrouter.request.urlopen", side_effect=failure) as send:

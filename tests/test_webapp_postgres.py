@@ -1,5 +1,6 @@
 """Pruebas de la aplicación persistente con PostgreSQL y un LLM simulado."""
 
+import io
 import json
 import os
 import time
@@ -8,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from threading import Event
+from unittest.mock import patch
 from uuid import UUID, uuid4
 
 import _bootstrap  # noqa: F401
@@ -180,7 +182,7 @@ class WebAppTests(unittest.TestCase):
                 raise AssertionError("Consultar cuota no llama al modelo")
 
         with self.client_for(FakeClient()) as app:
-            self.assertEqual(app.get("/admin/usage").json(), {"enabled": False})
+            self.assertEqual(app.get("/admin/usage").json(), {"enabled": False, "active": {"provider": "mock", "model": "simulado"}})
         with self.client_for(RouterClient()) as app:
             now = datetime.now(timezone.utc)
             with self.store.connect() as db:
@@ -192,12 +194,89 @@ class WebAppTests(unittest.TestCase):
             response = app.get("/admin/usage")
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.json(), {
-                "enabled": True, "utc_day": now.date().isoformat(),
+                "enabled": True, "utc_day": now.date().isoformat(), "timezone": "UTC", "external_limits": "not_measured",
+                "renews_at": (now.date() + timedelta(days=1)).isoformat() + "T00:00:00+00:00",
+                "active": {"provider": "openrouter", "model": "simulado"},
                 "calls": {"used": 7, "limit": 40, "remaining": 33},
                 "designs": {"used": 2, "limit": 10, "remaining": 8},
                 "tokens": {"input_tokens": 75, "output_tokens": 250, "reasoning_tokens": 80},
             })
             self.assertIn('id="quota-panel"', app.get("/").text)
+
+    def test_profiles_use_server_allowlist_and_quota_is_global_and_live(self):
+        from fastapi.testclient import TestClient
+
+        from modelador.adapters.openrouter import OpenRouter
+        from modelador.webapp.main import create_app
+
+        class LocalClient(FakeClient):
+            provider = "ollama"
+            model = "local:4b"
+            timeout = 240
+            ollama_options = {"num_ctx": 8192, "num_predict": 2048}
+            url = "http://private:secret@test.internal"
+
+        local = LocalClient()
+        remote = OpenRouter("demo/test:free", "server-only-api-key", database_url=self.dsn, max_calls_per_day=1)
+        entered, release = Event(), Event()
+        valid, _ = FakeClient().ask("", "", {"properties": {}})
+
+        def send(*_args, **_kwargs):
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError("El test no liberó el proveedor simulado")
+            return io.BytesIO(json.dumps({"id": "gen-profile-test",
+                "choices": [{"message": {"content": json.dumps(valid)}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 50, "completion_tokens": 100,
+                          "completion_tokens_details": {"reasoning_tokens": 20}}}).encode())
+
+        with TestClient(create_app(local, self.dsn, clients=[remote])) as app, patch(
+            "modelador.adapters.openrouter.request.urlopen", side_effect=send
+        ) as transport:
+            options = app.get("/api/generation-options")
+            self.assertNotIn("server-only-api-key", options.text)
+            self.assertNotIn("test.internal", options.text)
+            self.assertEqual(options.json()["default"], {"provider": "ollama", "model": "local:4b"})
+            profiles = {item["provider"]: item for item in options.json()["profiles"]}
+            self.assertEqual(profiles["ollama"]["limits"]["context_tokens"], 8192)
+            self.assertEqual(profiles["openrouter"]["limits"]["output_tokens"], remote.max_output_tokens)
+            self.assertIsNone(profiles["openrouter"]["limits"]["context_tokens"])
+
+            payload = {"requirements": "Estudiantes", "mode": "single"}
+            for forged in ({"provider": "openrouter", "model": "demo/paid"},
+                           {"provider": "ollama", "model": "demo/test:free"},
+                           {"provider": "ollama"}, {"api_key": "never-reflect-this"}):
+                rejected = app.post("/designs", json=payload | forged)
+                self.assertEqual(rejected.status_code, 422)
+                self.assertNotIn("never-reflect-this", rejected.text)
+            transport.assert_not_called()
+            self.assertEqual(app.get("/api/designs").json(), [])
+
+            selection = {"provider": "openrouter", "model": "demo/test:free"}
+            design_id = app.post("/designs", json=payload | selection).json()["id"]
+            try:
+                self.assertTrue(entered.wait(5))
+                live = app.get("/admin/usage", params=selection).json()
+                self.assertEqual(live["active"], selection)
+                self.assertEqual(live["calls"], {"used": 1, "limit": 1, "remaining": 0})
+                self.assertEqual(live["tokens"]["output_tokens"], 0)
+            finally:
+                release.set()
+            result = self.wait_for_result(app, design_id)
+            self.assertEqual((result["status"], result["provider"], result["model"]), ("ok", "openrouter", "demo/test:free"))
+            after = app.get("/admin/usage").json()
+            self.assertEqual(after["tokens"], {"input_tokens": 50, "output_tokens": 100, "reasoning_tokens": 20})
+            self.assertTrue(after["renews_at"].endswith("T00:00:00+00:00"))
+
+            local_id = app.post("/designs", json=payload).json()["id"]
+            self.assertEqual(self.wait_for_result(app, local_id)["provider"], "ollama")
+            self.assertEqual(app.get("/admin/usage").json(), after)
+
+            blocked = app.post("/designs", json=payload | selection).json()["id"]
+            failure = self.wait_for_result(app, blocked)
+            self.assertEqual(failure["error_code"], "quota_exhausted")
+            self.assertEqual(app.get("/admin/usage").json()["calls"]["used"], 1)
+            transport.assert_called_once()
 
     def test_recovers_orphans_without_marking_another_active_worker(self):
         entered, release = Event(), Event()

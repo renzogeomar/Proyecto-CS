@@ -18,21 +18,20 @@ def validate_artifact(artifact, dsn):
 
 
 class JobRunner:
-    def __init__(self, store, owner_id, client, validation_dsn):
+    def __init__(self, store, owner_id, validation_dsn):
         self.store = store
         self.owner_id = owner_id
-        self.client = client
         self.validation_dsn = validation_dsn
         self.executor = ThreadPoolExecutor(max_workers=2)
         self.lock = Lock()
         self.progress = {}
 
-    def submit(self, requirements, mode):
-        provider = getattr(self.client, "provider", "unknown")
-        design_id = self.store.create(self.owner_id, requirements, mode, provider, self.client.model)
+    def submit(self, requirements, mode, client):
+        provider = getattr(client, "provider", "unknown")
+        design_id = self.store.create(self.owner_id, requirements, mode, provider, client.model)
         with self.lock:
             self.progress[design_id] = deque(maxlen=100)
-        self.executor.submit(self._run, design_id, requirements, mode)
+        self.executor.submit(self._run, design_id, requirements, mode, client)
         return design_id
 
     def events(self, design_id):
@@ -42,7 +41,7 @@ class JobRunner:
     def close(self):
         self.executor.shutdown(wait=True, cancel_futures=True)
 
-    def _run(self, design_id, requirements, mode):
+    def _run(self, design_id, requirements, mode, client):
         current_agent = None
 
         def on_progress(event):
@@ -56,7 +55,7 @@ class JobRunner:
             try:
                 if not self.store.start(design_id):
                     return
-                result = design(requirements, self.client, mode, progress=on_progress,
+                result = design(requirements, client, mode, progress=on_progress,
                                 should_cancel=lambda: self.store.is_cancelled(design_id))
                 if result["status"] == "ok" and not self.store.is_cancelled(design_id):
                     result["postgres"] = validate_artifact(result["artifact"], self.validation_dsn)

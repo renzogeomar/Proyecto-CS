@@ -112,10 +112,16 @@ def main(argv=None):
             import uvicorn
 
             from .webapp.main import create_app
+            from .webapp.providers import configured_clients
         except ImportError:
             parser.error("Instala el extra web para servir con PostgreSQL")
-        uvicorn.run(create_app(client, database_url, os.getenv("VALIDATION_DATABASE_URL"),
-                               max_requirements_chars=getattr(client, "max_requirements_chars", 6000)),
+        try:
+            profiles = configured_clients(client, database_url=database_url, timeout=args.timeout, ollama_url=args.ollama_url)
+            app = create_app(client, database_url, os.getenv("VALIDATION_DATABASE_URL"), clients=profiles,
+                             max_requirements_chars=int(os.getenv("MAX_REQUIREMENTS_CHARS", "6000")))
+        except (OpenRouterError, ValueError) as exc:
+            parser.error(str(exc))
+        uvicorn.run(app,
                     host=args.host, port=args.port)
     else:
         from .web import serve

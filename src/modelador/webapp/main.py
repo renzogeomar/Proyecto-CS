@@ -1,25 +1,32 @@
 """Rutas de la aplicación persistente."""
 
 from contextlib import asynccontextmanager
+from datetime import datetime, time, timedelta, timezone
 from typing import Literal
 from uuid import UUID, uuid4
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from ..core import ModelError, ModelLimitError
 from ..presentation import present_design
 from ..web import HTML
 from .db import DesignStore
 from .jobs import JobRunner, validate_artifact
+from .providers import profile_key, public_profile
 from .versions import export_version, regenerate
 
 TERMINAL = {"ok", "error", "cancelled"}
 
 
 class DesignInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    provider: str | None = Field(default=None, max_length=40)
+    model: str | None = Field(default=None, max_length=160)
     requirements: str
     mode: Literal["single", "multi"] = "multi"
 
@@ -34,7 +41,17 @@ class VersionInput(BaseModel):
     functional_dependencies: list[DependencyInput]
 
 
-def create_app(client, database_url, validation_dsn=None, *, max_requirements_chars=6000):
+def create_app(client, database_url, validation_dsn=None, *, max_requirements_chars=6000, clients=None):
+    if max_requirements_chars < 1:
+        raise ValueError("MAX_REQUIREMENTS_CHARS debe ser mayor que cero")
+    default = profile_key(client)
+    registry = {profile_key(profile): profile for profile in (clients or ())}
+    registry[default] = client
+    routers = [profile for (provider, _), profile in registry.items() if provider == "openrouter"]
+    if routers and (len({(item.max_calls_per_day, item.max_runs_per_day) for item in routers}) != 1
+                    or any(getattr(item, "database_url", database_url) != database_url for item in routers)):
+        raise ValueError("Los perfiles OpenRouter de FastAPI deben compartir la base y los límites diarios")
+    quota_profile = routers[0] if routers else None
     store = DesignStore(database_url)
     page = HTML.replace('data-storage="local"', 'data-storage="postgres"')
 
@@ -45,7 +62,7 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
         with store.connect(autocommit=True) as owner:
             owner.execute("SELECT pg_advisory_lock(hashtextextended(%s, 0))", (str(owner_id),))
             store.recover_interrupted()
-            app.state.jobs = JobRunner(store, owner_id, client, validation_dsn)
+            app.state.jobs = JobRunner(store, owner_id, validation_dsn)
             try:
                 yield
             finally:
@@ -57,6 +74,17 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
     async def database_unavailable(_request, _exc):
         return JSONResponse(status_code=503, content={"detail": "Base de la aplicación no disponible"})
 
+    @app.exception_handler(RequestValidationError)
+    async def invalid_input(_request, _exc):
+        return JSONResponse(status_code=422, content={"detail": "Revisa los campos de la solicitud.",
+                                                      "error_code": "invalid_request"})
+
+    def select_profile(provider, model):
+        key = default if provider is None and model is None else (provider, model)
+        if key not in registry:
+            raise HTTPException(422, "Selecciona un proveedor y modelo autorizados por el servidor.")
+        return registry[key]
+
     def get_design(design_id, version=None):
         row = store.get(design_id, version)
         if row is None or (version is not None and row["version"] is None):
@@ -67,6 +95,7 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
         result = get_design(design_id)
         status = result["status"]
         return {"id": design_id, "status": status, "cancel_requested": result["cancel_requested"],
+                "profile": {"provider": result["provider"], "model": result["model"]},
                 "events": app.state.jobs.events(design_id), "result": present_design(result) if status in TERMINAL else None}
 
     @app.get("/healthz")
@@ -74,12 +103,22 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
         store.ping()
         return {"status": "ok"}
 
+    @app.get("/api/generation-options")
+    def generation_options():
+        return {"default": {"provider": default[0], "model": default[1]}, "modes": ["multi", "single"],
+                "profiles": [public_profile(profile, max_requirements_chars) for profile in registry.values()]}
+
     @app.get("/admin/usage")
-    def usage():
-        if getattr(client, "provider", None) != "openrouter":
-            return {"enabled": False}
-        return store.quota_usage({"calls": ("llamadas", client.max_calls_per_day),
-                                  "designs": ("diseños", client.max_runs_per_day)})
+    def usage(provider: str | None = None, model: str | None = None):
+        active_provider, active_model = profile_key(select_profile(provider, model))
+        active = {"provider": active_provider, "model": active_model}
+        if quota_profile is None:
+            return {"enabled": False, "active": active}
+        balances = store.quota_usage({"calls": ("llamadas", quota_profile.max_calls_per_day),
+                                      "designs": ("diseños", quota_profile.max_runs_per_day)})
+        renews_at = datetime.combine(balances["utc_day"] + timedelta(days=1), time.min, tzinfo=timezone.utc)
+        return {**balances, "active": active, "timezone": "UTC", "renews_at": renews_at.isoformat(),
+                "external_limits": "not_measured"}
 
     @app.get("/", response_class=HTMLResponse)
     def index():
@@ -92,10 +131,12 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
     @app.post("/designs", status_code=202)
     @app.post("/api/design", status_code=202, include_in_schema=False)
     def submit(body: DesignInput, response: Response):
+        profile = select_profile(body.provider, body.model)
         requirements = body.requirements.strip()
-        if not requirements or len(requirements) > max_requirements_chars:
-            raise HTTPException(422, f"Los requisitos deben tener entre 1 y {max_requirements_chars} caracteres")
-        design_id = app.state.jobs.submit(requirements, body.mode)
+        limit = min(max_requirements_chars, getattr(profile, "max_requirements_chars", max_requirements_chars))
+        if not requirements or len(requirements) > limit:
+            raise HTTPException(422, f"Los requisitos deben tener entre 1 y {limit} caracteres")
+        design_id = app.state.jobs.submit(requirements, body.mode, profile)
         response.headers["Location"] = f"/designs/{design_id}"
         return {"id": design_id, "job_id": design_id}
 

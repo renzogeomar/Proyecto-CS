@@ -136,7 +136,7 @@ class OpenRouter:
                     (day, kind, limit),
                 ).fetchone()
                 if row is None:
-                    raise OpenRouterError(f"Se alcanzó el límite diario de {kind} ({limit})")
+                    raise OpenRouterError(f"Se alcanzó el límite diario de {kind} ({limit})", "quota_exhausted")
         except (psycopg.errors.UndefinedColumn, psycopg.errors.UndefinedTable):
             raise OpenRouterError("Aplica las migraciones 002 y 003 de cuotas y uso en PostgreSQL",
                                   "usage_ledger_migration_required") from None
@@ -156,7 +156,7 @@ class OpenRouter:
                 db.execute("BEGIN IMMEDIATE")
                 row = db.execute("SELECT count FROM quota WHERE day=? AND kind=?", (day, kind)).fetchone()
                 if row and row[0] >= limit:
-                    raise OpenRouterError(f"Se alcanzó el límite diario de {kind} ({limit})")
+                    raise OpenRouterError(f"Se alcanzó el límite diario de {kind} ({limit})", "quota_exhausted")
                 db.execute("INSERT INTO quota VALUES (?, ?, 1) ON CONFLICT(day, kind) DO UPDATE SET count=count+1", (day, kind))
                 db.execute("COMMIT")
         except (OSError, sqlite3.Error) as exc:
@@ -271,14 +271,19 @@ class OpenRouter:
             response = request.urlopen(req, timeout=self.timeout)
         except error.HTTPError as exc:
             raise self._http_failure(exc) from None
-        except (OSError, HTTPException):
+        except (OSError, HTTPException) as exc:
+            if isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError):
+                raise OpenRouterError("OpenRouter agotó el tiempo de espera", "provider_timeout") from None
             raise OpenRouterError("No se pudo conectar con OpenRouter", "transport_error") from None
 
         status = getattr(response, "status", 200)
         try:
             with response:
                 data = json.load(response, parse_constant=reject_constant)
-        except (OSError, HTTPException):
+        except (OSError, HTTPException) as exc:
+            if isinstance(exc, TimeoutError):
+                raise OpenRouterError("OpenRouter agotó el tiempo de espera durante la lectura", "provider_timeout",
+                                      {"http_status": status}) from None
             raise OpenRouterError("No se pudo leer el cuerpo HTTP de OpenRouter", "http_body_read_error",
                                   {"http_status": status}) from None
         except ValueError as exc:
@@ -349,7 +354,7 @@ class OpenRouter:
         for attempt in range(1, self.max_retries + 2):
             try:
                 if self._calls >= self.max_calls_per_run:
-                    raise OpenRouterError(f"Se alcanzó el límite de {self.max_calls_per_run} llamadas por diseño")
+                    raise OpenRouterError(f"Se alcanzó el límite de {self.max_calls_per_run} llamadas por diseño", "quota_exhausted")
                 self._reserve("llamadas", self.max_calls_per_day)
             except OpenRouterError as exc:
                 if history:

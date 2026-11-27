@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib import error, request
 
 from .base import LLMError, LLMSchemaError
+from .structured import looks_incomplete, reject_constant, schema_validator
 
 LEDGER_UPSERT = """
 INSERT INTO usage_ledger (ts, model, generation_id, input_tokens, output_tokens, total_tokens, reasoning_tokens)
@@ -56,35 +57,17 @@ def _retry_after_seconds(value):
             return None
 
 
-def _reject_constant(value):
-    raise ValueError(f"Constante fuera de JSON: {value}")
-
-
-def _looks_incomplete(source, failure):
-    tail = source[failure.pos:].strip()
-    return (
-        not tail or failure.msg.startswith("Unterminated string")
-        or (failure.msg == "Expecting value" and any(token.startswith(tail) for token in ("true", "false", "null")))
-    )
-
-
 def _object(value):
     return value if isinstance(value, dict) else {}
 
 
 def _schema_validator(schema):
-    if schema is None:
-        return None
+    from jsonschema.exceptions import SchemaError
+
     try:
-        from jsonschema import Draft202012Validator
-        from jsonschema.exceptions import SchemaError
-    except ImportError:
-        raise OpenRouterError("Instala el extra web para validar el JSON Schema de OpenRouter") from None
-    try:
-        Draft202012Validator.check_schema(schema)
+        return schema_validator(schema)
     except SchemaError:
         raise OpenRouterError("El JSON Schema de la solicitud no es válido", "request_schema_invalid") from None
-    return Draft202012Validator(schema)
 
 
 class OpenRouter:
@@ -294,7 +277,7 @@ class OpenRouter:
         status = getattr(response, "status", 200)
         try:
             with response:
-                data = json.load(response, parse_constant=_reject_constant)
+                data = json.load(response, parse_constant=reject_constant)
         except (OSError, HTTPException):
             raise OpenRouterError("No se pudo leer el cuerpo HTTP de OpenRouter", "http_body_read_error",
                                   {"http_status": status}) from None
@@ -330,9 +313,9 @@ class OpenRouter:
             raise OpenRouterError("La respuesta contenía datos sensibles", "sensitive_content", usage, partial)
 
         try:
-            answer = json.loads(content, parse_constant=_reject_constant)
+            answer = json.loads(content, parse_constant=reject_constant)
         except json.JSONDecodeError as exc:
-            if reason == "length" or _looks_incomplete(content, exc):
+            if reason == "length" or looks_incomplete(content, exc):
                 raise OpenRouterError("OpenRouter devolvió JSON incompleto", "content_truncated", usage, partial) from None
             raise OpenRouterError("OpenRouter devolvió JSON inválido en message.content", "content_invalid_json",
                                   usage, partial) from None

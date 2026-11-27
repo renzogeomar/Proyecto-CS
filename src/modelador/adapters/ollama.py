@@ -9,11 +9,74 @@ import time
 from contextlib import suppress
 from math import isfinite
 
+from jsonschema.exceptions import SchemaError
+
 from .base import LLMError
+from .structured import looks_incomplete, reject_constant, schema_validator
+
+OUTPUT_LIMIT = "ollama_output_limit"
+CONTEXT_LIMIT = "ollama_context_limit"
+LENGTH_LIMIT = "ollama_length_limit"
+JSON_INCOMPLETE = "ollama_json_incomplete"
+JSON_INVALID = "ollama_json_invalid"
+CONTENT_EMPTY = "ollama_content_empty"
+SCHEMA_MISMATCH = "ollama_schema_mismatch"
+CONTEXT_STOP_REASONS = {"context_length", "context_limit"}
+CONTEXT_ERRORS = ("input length exceeds the context length", "prompt is too long", "context length exceeded")
 
 
 class OllamaError(LLMError):
-    pass
+    def __init__(self, message, code="ollama_error"):
+        super().__init__(message)
+        self.code = code
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Propiedad JSON duplicada: {key}")
+        result[key] = value
+    return result
+
+
+def _length_failure(usage, options):
+    reason = usage.get("done_reason")
+    if reason in CONTEXT_STOP_REASONS:
+        return CONTEXT_LIMIT, "Ollama agotó el contexto (num_ctx)"
+    if reason != "length":
+        return None, None
+    cap, generated = options.get("num_predict"), usage.get("eval_count")
+    if cap is not None and type(generated) is int and generated >= cap:
+        return OUTPUT_LIMIT, f"Ollama agotó el límite de generación (num_predict={cap})"
+    return LENGTH_LIMIT, "Ollama informó un límite de longitud sin identificar el recurso agotado"
+
+
+def _decode_response(response, usage, options, validator):
+    if type(usage.get("prompt_eval_count")) is int and type(usage.get("eval_count")) is int:
+        observed = usage["prompt_eval_count"] + usage["eval_count"]
+        usage["observed_prompt_and_output_tokens"] = observed
+        usage["observed_context_budget_reached"] = observed >= options["num_ctx"]
+    code, limit = _length_failure(usage, options)
+    if not response.strip():
+        reason = usage.get("done_reason") or "desconocido"
+        empty = (f"Ollama terminó tras emitir razonamiento sin respuesta JSON (motivo: {reason})"
+                 if usage["thinking_chars"] else "Ollama devolvió una respuesta vacía")
+        raise OllamaError(f"{empty}. {limit}" if limit else empty, code or CONTENT_EMPTY)
+    try:
+        answer = json.loads(response, parse_constant=reject_constant, object_pairs_hook=_unique_object)
+    except json.JSONDecodeError as exc:
+        usage["response_json_error"] = {"line": exc.lineno, "column": exc.colno, "position": exc.pos}
+        message = f"Ollama no devolvió JSON válido: {exc}"
+        if looks_incomplete(response, exc):
+            raise OllamaError(f"{limit}. {message}" if limit else message, code or JSON_INCOMPLETE) from exc
+        raise OllamaError(message, JSON_INVALID) from exc
+    except ValueError as exc:
+        raise OllamaError(f"Ollama no devolvió JSON válido: {exc}", JSON_INVALID) from exc
+    if validator is not None and (failure := next(validator.iter_errors(answer), None)) is not None:
+        raise OllamaError(f"El JSON de Ollama incumple el esquema en {failure.json_path}: {failure.message[:500]}",
+                          SCHEMA_MISMATCH)
+    return answer
 
 
 def _generation_options(context_length):
@@ -65,6 +128,10 @@ class Ollama:
         return settings
 
     def ask(self, system, user, schema=None):
+        try:
+            validator = schema_validator(schema)
+        except SchemaError as exc:
+            raise OllamaError("El JSON Schema de la solicitud a Ollama no es válido", "request_schema_invalid") from exc
         payload = {
             "model": self.model, "stream": True, "format": schema or "json", "think": self.think,
             "options": self.options,
@@ -92,14 +159,8 @@ class Ollama:
             process.stdin.write((json.dumps(config, ensure_ascii=False) + "\n").encode("utf-8"))
             process.stdin.close()
             self._read_stream(process.stdout, started, content, thinking, usage)
-            response = "".join(content)
-            if thinking and not response.strip():
-                reason = usage.get("done_reason") or "desconocido"
-                raise OllamaError(f"Ollama terminó tras emitir razonamiento sin respuesta JSON (motivo: {reason})")
-            try:
-                return json.loads(response), usage
-            except ValueError as exc:
-                raise OllamaError(f"Ollama no devolvió JSON válido: {exc}") from exc
+            answer = _decode_response("".join(content), usage, self.options, validator)
+            return answer, usage
         except (OllamaError, KeyboardInterrupt) as exc:
             self._attach_stream(exc, content, thinking, usage)
             raise
@@ -134,11 +195,11 @@ class Ollama:
             while True:
                 remaining = self.timeout - (time.monotonic() - started)
                 if remaining <= 0:
-                    raise OllamaError(f"Ollama superó el límite de {self.timeout} s por consulta")
+                    raise OllamaError(f"Ollama superó el límite de {self.timeout} s por consulta", "ollama_timeout")
                 if selector.select(timeout=min(1.0, remaining)):
                     block = os.read(stdout.fileno(), 65536)
                     if not block:
-                        raise OllamaError("Ollama cerró la conexión sin respuesta completa")
+                        raise OllamaError("Ollama cerró la conexión sin respuesta completa", "ollama_stream_incomplete")
                     *lines, pending = (pending + block).split(b"\n")
                     for line in lines:
                         event = json.loads(line)
@@ -158,7 +219,9 @@ class Ollama:
                             case "error":
                                 if "http_status" in event:
                                     usage["http_status"] = event["http_status"]
-                                raise OllamaError(f"Error de Ollama: {event['detail']}")
+                                detail = str(event["detail"])
+                                code = CONTEXT_LIMIT if any(text in detail.lower() for text in CONTEXT_ERRORS) else "ollama_error"
+                                raise OllamaError(f"Error de Ollama: {detail}", code)
                 elapsed = time.monotonic() - started
                 if elapsed - last_progress >= 5:
                     self._report_progress(elapsed, usage)

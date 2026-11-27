@@ -31,8 +31,8 @@ assert data['payload']['format']['required']==['attributes','functional_dependen
 print(json.dumps({'event':'headers'}),flush=True)
 print(json.dumps({'event':'frame'}),flush=True)
 print(json.dumps({'event':'chunk','thinking':'razón'}),flush=True)
-print(json.dumps({'event':'chunk','content':'{"answer":'}),flush=True)
-print(json.dumps({'event':'chunk','content':'1}'}),flush=True)
+print(json.dumps({'event':'chunk','content':'{"attributes":'}),flush=True)
+print(json.dumps({'event':'chunk','content':'[],"functional_dependencies":[],"entities":[],"relationships":[],"assumptions":[]}'}),flush=True)
 print(json.dumps({'event':'done','usage':{'eval_count':2,'load_duration':500000000,
     'prompt_eval_duration':125000000,'eval_duration':250000000,'done_reason':'stop'}}),flush=True)
 """
@@ -40,7 +40,7 @@ print(json.dumps({'event':'done','usage':{'eval_count':2,'load_duration':5000000
         with patch.dict(os.environ, {}, clear=True):
             client = Ollama(timeout=2, progress=events.append, worker_command=[sys.executable, "-c", script])
         answer, usage = client.ask("system", "user", ANALYST_SCHEMA)
-        self.assertEqual(answer, {"answer": 1})
+        self.assertEqual(answer, {key: [] for key in ANALYST_SCHEMA["required"]})
         self.assertEqual(usage["eval_count"], 2)
         self.assertEqual(usage["input_tokens"], 0)
         self.assertEqual(usage["output_tokens"], 2)
@@ -49,13 +49,13 @@ print(json.dumps({'event':'done','usage':{'eval_count':2,'load_duration':5000000
         self.assertEqual(usage["generation_seconds"], 0.25)
         self.assertEqual(usage["done_reason"], "stop")
         self.assertEqual(usage["thinking_chars"], 5)
-        self.assertEqual(usage["response_chars"], len('{"answer":1}'))
+        self.assertEqual(usage["response_chars"], len(json.dumps(answer, separators=(",", ":"))))
         self.assertTrue(usage["thinking_with_think_disabled"])
         self.assertLessEqual(usage["headers_seconds"], usage["first_frame_seconds"])
         self.assertEqual(usage["first_chunk_seconds"], usage["first_thinking_seconds"])
         self.assertLessEqual(usage["first_thinking_seconds"], usage["first_response_seconds"])
         self.assertEqual((events[0]["thinking_chars"], events[0]["response_chars"]), (5, 0))
-        self.assertEqual((events[1]["thinking_chars"], events[1]["response_chars"]), (5, 10))
+        self.assertEqual((events[1]["thinking_chars"], events[1]["response_chars"]), (5, len('{"attributes":')))
 
     def test_configured_generation_options_are_sent_and_recorded(self):
         script = """import json,sys
@@ -84,7 +84,7 @@ assert payload['raw'] is True and payload['think'] is False
 assert 'messages' not in payload
 assert payload['prompt'] == '<｜User｜>system\\n\\nuser<｜Assistant｜><think>\\n\\n</think>\\n\\n'
 assert payload['format']['required'] == ['attributes', 'functional_dependencies', 'entities', 'relationships', 'assumptions']
-print(json.dumps({'event':'chunk','content':'{"answer":1}'}),flush=True)
+print(json.dumps({'event':'chunk','content':json.dumps({key:[] for key in payload['format']['required']})}),flush=True)
 print(json.dumps({'event':'done','usage':{}}),flush=True)
 """
         with patch.dict(os.environ, {"OLLAMA_DEEPSEEK_PROFILE": "raw-prefill"}, clear=True):
@@ -92,7 +92,7 @@ print(json.dumps({'event':'done','usage':{}}),flush=True)
             with self.assertRaisesRegex(ValueError, "requiere deepseek-r1:8b"):
                 Ollama(model="qwen3.5:4b")
         answer, _ = client.ask("system", "user", ANALYST_SCHEMA)
-        self.assertEqual(answer, {"answer": 1})
+        self.assertEqual(answer, {key: [] for key in ANALYST_SCHEMA["required"]})
         self.assertEqual(client.ollama_options["deepseek_profile"], "raw-prefill")
 
     def test_deadline_preserves_partial_response(self):

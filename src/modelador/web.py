@@ -47,6 +47,8 @@ HTML = r'''<!doctype html>
 const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function describeProgress(event){
+    if(event.event==='retrying') return `${event.agent}: reintentando la salida JSON · ${event.reason}`;
+    if(event.event==='started' && event.attempt>1) return `${event.agent}: intento ${event.attempt}`;
     const parts=[`${event.agent||'Modelo'}: ${event.event}`];
     if(event.event==='waiting'){
         parts.push(`${event.elapsed} s`, `Razonamiento: ${event.thinking_chars??0} caracteres`, `Respuesta: ${event.response_chars??event.characters??0} caracteres`);
@@ -68,7 +70,8 @@ function showResult(result) {
         $('overview').insertAdjacentHTML('beforeend', `<p>${esc(result.model)} · ${esc(result.seconds)} s</p>`);
     }
     if (result.error) {
-        $('overview').insertAdjacentHTML('beforeend', `<p class="bad">${esc(result.error)}</p>`);
+        const code = result.error_code ? ` <code>${esc(result.error_code)}</code>` : '';
+        $('overview').insertAdjacentHTML('beforeend', `<p class="bad">${esc(result.error)}${code}</p>`);
     }
     if (result.postgres?.detail && checks.ddl !== 'passed') {
         $('overview').insertAdjacentHTML('beforeend', `<p>${esc(result.postgres.detail)}</p>`);

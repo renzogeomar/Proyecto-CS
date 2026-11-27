@@ -27,13 +27,44 @@ def _check_cancel(should_cancel):
         raise CancelledError
 
 
-def _agent(client, trace, role, system, prompt, schema, *, should_cancel=None):
+COMPACT_JSON_RETRY = (
+    "\n\nLa generación anterior no produjo un JSON utilizable. Genera una respuesta nueva y completa. "
+    "Usa JSON compacto, sin Markdown ni sangrías, con descripciones breves y todos los campos del esquema."
+)
+
+
+def _agent(client, trace, role, system, prompt, schema, *, should_cancel=None, recovery=None):
+    try:
+        return _ask_attempt(client, trace, role, system, prompt, schema, should_cancel=should_cancel)
+    except LLMError as exc:
+        plan_retry = getattr(client, "retry_structured_output", None)
+        if plan_retry is None or recovery is None or role in recovery:
+            raise
+        retry_client = plan_retry(exc)
+        if retry_client is None:
+            raise
+        recovery.add(role)
+        trace[-1]["retry_scheduled"] = True
+        if getattr(client, "progress", None):
+            client.progress({"event": "retrying", "agent": role, "reason": str(exc)})
+        return _ask_attempt(
+            retry_client, trace, role, system, prompt + COMPACT_JSON_RETRY, schema,
+            should_cancel=should_cancel, retry_of=exc.code,
+        )
+
+
+def _ask_attempt(client, trace, role, system, prompt, schema, *, should_cancel, retry_of=None):
     _check_cancel(should_cancel)
     start = time.perf_counter()
-    entry = {"agent": role, "status": "running"}
+    entry = {"agent": role, "status": "running", "started_at": datetime.now(timezone.utc).isoformat(),
+             "attempt": 1 + sum(item.get("agent") == role for item in trace)}
+    if (options := getattr(client, "ollama_options", None)) is not None:
+        entry["ollama_options"] = options
+    if retry_of is not None:
+        entry["retry_of"] = retry_of
     trace.append(entry)
     if getattr(client, "progress", None):
-        client.progress({"event": "started", "agent": role})
+        client.progress({"event": "started", "agent": role, "attempt": entry["attempt"]})
     try:
         answer, usage = client.ask(system, prompt, schema=schema)
     except BaseException as exc:
@@ -85,8 +116,8 @@ def _retry_stage(role, operation, trace, client, retries):
     raise failure
 
 
-def _design_multi(client, requirements, trace, retries, should_cancel):
-    call = partial(_agent, client, trace, should_cancel=should_cancel)
+def _design_multi(client, requirements, trace, retries, should_cancel, recovery):
+    call = partial(_agent, client, trace, should_cancel=should_cancel, recovery=recovery)
 
     def analyze_and_audit(feedback):
         analysis = analyst(call, requirements, feedback)
@@ -126,8 +157,8 @@ def _design_multi(client, requirements, trace, retries, should_cancel):
             "coder_error": coder_error, "audit": audit, **sql_artifact}
 
 
-def _design_single(client, requirements, trace, should_cancel):
-    answer = single_agent(partial(_agent, client, trace, should_cancel=should_cancel), requirements)
+def _design_single(client, requirements, trace, should_cancel, recovery):
+    answer = single_agent(partial(_agent, client, trace, should_cancel=should_cancel, recovery=recovery), requirements)
     try:
         attrs = validate_single_response(answer)
         dictionary = validate_dictionary({"columns": answer["dictionary"]}, attrs)
@@ -142,7 +173,7 @@ def _design_single(client, requirements, trace, should_cancel):
         raise
 
 
-def design(requirements, client=None, mode="multi", retries=2, progress=None, *, should_cancel=None):
+def design(requirements, client=None, mode="multi", retries=2, progress=None, *, should_cancel=None, recover_ollama_json=True):
     if not isinstance(requirements, str) or not requirements.strip():
         raise ValueError("Los requisitos no pueden estar vacíos")
     if mode not in {"multi", "single"}:
@@ -153,6 +184,7 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None, *,
     if progress is not None:
         client.progress = progress
     trace = []
+    recovery = set() if recover_ollama_json else None
     start = time.perf_counter()
     result = {"requirements": requirements, "mode": mode, "model": client.model, "provider": getattr(client, "provider", "unknown"), "started_at": datetime.now(timezone.utc).isoformat(), "trace": trace}
     if (options := getattr(client, "ollama_options", None)) is not None:
@@ -163,8 +195,8 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None, *,
         _check_cancel(should_cancel)
         if hasattr(client, "start_run"):
             client.start_run(requirements)
-        artifact = (_design_multi(client, requirements, trace, retries, should_cancel) if mode == "multi"
-                    else _design_single(client, requirements, trace, should_cancel))
+        artifact = (_design_multi(client, requirements, trace, retries, should_cancel, recovery) if mode == "multi"
+                    else _design_single(client, requirements, trace, should_cancel, recovery))
         _check_cancel(should_cancel)
         result["artifact"] = artifact
         result["status"] = "ok"

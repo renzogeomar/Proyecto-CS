@@ -11,6 +11,7 @@ from threading import Event
 from uuid import UUID, uuid4
 
 import _bootstrap  # noqa: F401
+from test_ollama_recovery import client_for, response
 
 from modelador.adapters.base import LLMError
 
@@ -133,6 +134,25 @@ class WebAppTests(unittest.TestCase):
             self.assertEqual(rejected["checks"], {"generation": "completed", "ddl": "not_run", "normalization": "failed"})
             self.assertEqual(rejected["trace"][0]["output"], answer)
             self.assertIsNone(rejected["version"])
+
+    def test_ollama_retry_attempts_survive_a_fastapi_restart(self):
+        client = client_for(response('{"attributes": [', finish="length", cap=64, output=64),
+                            response('{"attributes": w}', cap=128),
+                            env={"OLLAMA_NUM_PREDICT": "64", "OLLAMA_RETRY_NUM_PREDICT": "128"})
+        with self.client_for(client) as app:
+            start = app.post("/designs", json={"requirements": "Caso para verificar intentos", "mode": "single"})
+            design_id = start.json()["id"]
+            failed = self.wait_for_result(app, design_id)
+            self.assertEqual(failed["error_code"], "ollama_json_invalid")
+            first, second = failed["trace"]
+            self.assertEqual((first["attempt"], second["attempt"]), (1, 2))
+            self.assertEqual(first["usage"]["done_reason"], "length")
+            self.assertEqual(second["retry_of"], "ollama_output_limit")
+            self.assertEqual((first["ollama_options"]["num_predict"], second["ollama_options"]["num_predict"]), (64, 128))
+            self.assertEqual(failed["run_options"]["ollama_options"]["num_predict"], 64)
+            self.assertEqual(failed["checks"]["ddl"], "not_run")
+        with self.client_for(FakeClient()) as restarted:
+            self.assertEqual(self.wait_for_result(restarted, design_id), failed)
 
     def test_openrouter_usage_reports_daily_balances_and_lifetime_tokens(self):
         class RouterClient(FakeClient):

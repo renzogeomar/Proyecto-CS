@@ -12,6 +12,7 @@ from scripts.analyze_benchmark import (
     aggregate,
     case_samples,
     collect,
+    failure_diagnostics,
     report,
     select_matrix,
 )
@@ -63,6 +64,21 @@ class AnalyzeBenchmarkTests(unittest.TestCase):
         path = benchmark / "reference_multi.json"
         path.write_text(json.dumps(design), encoding="utf-8")
         return path
+
+    def test_specific_error_codes_distinguish_failures_with_same_length_metadata(self):
+        trace = [{"agent": "single", "status": "error", "usage": {
+            "done_reason": "length", "eval_count": 1536, "response_chars": 100,
+        }}]
+        options = {"num_predict": 1536}
+        for code, kind in (("ollama_output_limit", "num_predict_truncated"),
+                           ("ollama_context_limit", "context_limit"),
+                           ("ollama_json_invalid", "invalid_json"),
+                           ("ollama_json_incomplete", "incomplete_json"),
+                           ("ollama_schema_mismatch", "schema_mismatch")):
+            with self.subTest(code=code):
+                self.assertEqual(failure_diagnostics("error", "not_run", False, trace, "", options, code)["failure_kind"], kind)
+        self.assertEqual(failure_diagnostics("error", "not_run", False, trace, "", options)["failure_kind"],
+                         "num_predict_truncated")
 
     def test_timing_success_timeout_quality_and_resource_peaks(self):
         self.measurement("a", seconds=10)

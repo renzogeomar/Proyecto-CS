@@ -25,6 +25,14 @@ SUCCESS_CRITERIA = ("generation_success", "structural_success", "ddl_success", "
 PROVENANCE_DIGESTS = ("code_sha256", "prompts_sha256", "cases_sha256")
 TIMING_FIELDS = ("n", "median", "mean", "stdev", "min", "max")
 TIMEOUT = re.compile(r"timeout|timed out|deadline exceeded|superó el límite de .* por consulta|tiempo de espera agotado", re.I)
+OLLAMA_FAILURE_KINDS = {
+    "ollama_content_empty": "empty_content",
+    "ollama_context_limit": "context_limit",
+    "ollama_json_incomplete": "incomplete_json",
+    "ollama_json_invalid": "invalid_json",
+    "ollama_length_limit": "length_unattributed",
+    "ollama_schema_mismatch": "schema_mismatch",
+}
 END_STATES = {"ok", "error", "cancelled"}
 MATRIX_MODELS = ("qwen3.5:4b", "qwen3.5:9b", "deepseek-r1:8b")
 MATRIX_CASES = ("matricula_universitaria", "pedidos_tienda", "citas_clinica")
@@ -145,7 +153,7 @@ def check_monitor(samples, run, seconds, measurement):
     return ""
 
 
-def failure_diagnostics(status, postgres, timed_out, trace, error, options):
+def failure_diagnostics(status, postgres, timed_out, trace, error, options, error_code=None):
     terminal = next((entry for entry in reversed(trace) if entry.get("status") == "error"), {})
     usage = terminal.get("usage") or {}
     output = number(usage.get("eval_count", usage.get("output_tokens")))
@@ -155,6 +163,10 @@ def failure_diagnostics(status, postgres, timed_out, trace, error, options):
     invalid = "json válido" in error.lower() or "json inválido" in error.lower()
     if timed_out:
         kind = "timeout"
+    elif status == "error" and error_code in OLLAMA_FAILURE_KINDS:
+        kind = OLLAMA_FAILURE_KINDS[error_code]
+    elif status == "error" and error_code == "ollama_output_limit":
+        kind = "num_predict_empty" if chars == 0 else "num_predict_truncated"
     elif status == "error" and reason == "length" and cap is not None and output == cap:
         kind = "num_predict_empty" if chars == 0 else "num_predict_truncated"
     elif status == "error" and reason == "length":
@@ -258,7 +270,7 @@ def profile_row(csv_row, record, metadata, samples, measurement, root, design_pa
                    else "unknown:" + measurement.relative_to(root).as_posix())
     success = (completed and quality["schema_success"] is True and quality["full_agent_success"] is True
                and postgres == "passed" and (mode == "single" or coder == "ok"))
-    failure = failure_diagnostics(status, postgres, timed_out, trace, run.get("error") or "", options)
+    failure = failure_diagnostics(status, postgres, timed_out, trace, run.get("error") or "", options, run.get("error_code"))
     residents = metadata.get("residents_before_benchmark")
     setup_verified = metadata.get("run_id") == measurement.name and (
         (thermal == "cold" and residents == []) or
@@ -278,7 +290,7 @@ def profile_row(csv_row, record, metadata, samples, measurement, root, design_pa
         "monitor_issue": check_monitor(samples, run, seconds, measurement) if single else "",
         "setup_verified": setup_verified, "postgres_detail": record.get("postgres", {}).get("detail"),
         "measurement": measurement.relative_to(root).as_posix(), "result_json": design_path.relative_to(root).as_posix(),
-        "error": run.get("error"), "configuration": config,
+        "error": run.get("error"), "error_code": run.get("error_code"), "configuration": config,
     }
 
 

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 from contextlib import suppress
+from copy import copy
 from math import isfinite
 
 from jsonschema.exceptions import SchemaError
@@ -23,6 +24,10 @@ CONTENT_EMPTY = "ollama_content_empty"
 SCHEMA_MISMATCH = "ollama_schema_mismatch"
 CONTEXT_STOP_REASONS = {"context_length", "context_limit"}
 CONTEXT_ERRORS = ("input length exceeds the context length", "prompt is too long", "context length exceeded")
+RECOVERABLE_JSON = {OUTPUT_LIMIT, LENGTH_LIMIT, JSON_INCOMPLETE, JSON_INVALID, CONTENT_EMPTY, SCHEMA_MISMATCH}
+
+# Espacio para las instrucciones de recuperación y el envoltorio del prompt.
+RETRY_CONTEXT_MARGIN = 128
 
 
 class OllamaError(LLMError):
@@ -109,6 +114,14 @@ class Ollama:
         self.worker_command = worker_command or [sys.executable, "-m", "modelador.adapters.ollama_worker"]
         self.options = _generation_options(context_length)
         self.context_length = self.options["num_ctx"]
+        retry = os.getenv("OLLAMA_JSON_RETRIES", "1")
+        if retry not in ("0", "1"):
+            raise ValueError("OLLAMA_JSON_RETRIES debe ser 0 o 1")
+        self.json_retry_enabled = retry == "1"
+        budget = os.getenv("OLLAMA_RETRY_NUM_PREDICT")
+        self.retry_num_predict = int(budget) if budget else None
+        if self.retry_num_predict is not None and self.retry_num_predict < 1:
+            raise ValueError("OLLAMA_RETRY_NUM_PREDICT debe ser mayor que cero")
         think = os.getenv("OLLAMA_THINK", "false").strip().lower()
         if think not in ("true", "false"):
             raise ValueError("OLLAMA_THINK debe ser true o false")
@@ -126,6 +139,23 @@ class Ollama:
         if self.deepseek_profile:
             settings["deepseek_profile"] = self.deepseek_profile
         return settings
+
+    def retry_structured_output(self, error):
+        if not self.json_retry_enabled or not isinstance(error, OllamaError) or error.code not in RECOVERABLE_JSON:
+            return None
+        client = self
+        if error.code == OUTPUT_LIMIT and self.retry_num_predict is not None:
+            prompt_tokens = error.usage.get("prompt_eval_count")
+            if type(prompt_tokens) is int:
+                cap = min(self.retry_num_predict, self.context_length - prompt_tokens - RETRY_CONTEXT_MARGIN)
+                if cap > self.options["num_predict"]:
+                    client = copy(self)
+                    client.options = {**self.options, "num_predict": cap}
+        if not error.partial.strip() and error.partial_thinking and client is self:
+            return None
+        if error.usage.get("observed_context_budget_reached"):
+            return None
+        return client
 
     def ask(self, system, user, schema=None):
         try:

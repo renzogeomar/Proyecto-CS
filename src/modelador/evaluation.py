@@ -93,7 +93,7 @@ def run_benchmark(cases, output_dir, client=None, postgres_dsn=None, progress=No
         for mode in modes:
             if progress:
                 progress({"event": "case", "case_id": case["id"], "mode": mode})
-            result = design(case["requirements"], client=client, mode=mode, progress=progress)
+            result = design(case["requirements"], client=client, mode=mode, progress=progress, recover_ollama_json=False)
             postgres = validate_postgres(result["artifact"]["ddl"], postgres_dsn) if result["status"] == "ok" else {"status": "not_run"}
             metrics = score(result, case["expected"], postgres)
             record = {"case_id": case["id"], "mode": mode, "model": result["model"], "provider": result["provider"], "status": result["status"],

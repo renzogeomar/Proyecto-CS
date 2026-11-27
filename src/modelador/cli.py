@@ -55,7 +55,8 @@ def main(argv=None):
     def progress(event):
         kind = event["event"]
         if kind == "started":
-            print(f"[{event['agent']}] iniciando consulta a {args.provider}...", file=sys.stderr, flush=True)
+            attempt = f" (intento {event['attempt']})" if event.get("attempt", 1) > 1 else ""
+            print(f"[{event['agent']}] iniciando consulta a {args.provider}{attempt}...", file=sys.stderr, flush=True)
         elif kind == "waiting":
             response = event.get("response_chars", event.get("characters", 0))
             thinking = event.get("thinking_chars", 0)
@@ -64,6 +65,8 @@ def main(argv=None):
             print(f"[{event['agent']}] completado en {event['seconds']:.1f} s", file=sys.stderr, flush=True)
         elif kind == "rejected":
             print(f"[{event['agent']}] respuesta rechazada: {event['reason']}", file=sys.stderr, flush=True)
+        elif kind == "retrying":
+            print(f"[{event['agent']}] reintentando la salida JSON: {event['reason']}", file=sys.stderr, flush=True)
         elif kind == "fallback":
             print(f"[{event['agent']}] DDL generado desde el diccionario; el agente no produjo una salida válida", file=sys.stderr, flush=True)
         elif kind == "case":

@@ -304,6 +304,7 @@ class WebAppTests(unittest.TestCase):
                     self.assertEqual(second.get(f"/api/designs/{design_id}/status").json()["status"], "running")
                     interrupted = self.wait_for_result(second, orphan)
                     self.assertEqual(interrupted["status"], "error")
+                    self.assertEqual(interrupted["error_code"], "server_interrupted")
                     self.assertIn("reinició", interrupted["error"])
                     self.assertEqual(second.post(f"/designs/{design_id}/cancel").status_code, 202)
                     release.set()
@@ -313,6 +314,20 @@ class WebAppTests(unittest.TestCase):
                     self.assertIsNone(stopped["version"])
             finally:
                 release.set()
+
+    def test_shutdown_marks_queued_designs_without_restarting_them(self):
+        from modelador.webapp.jobs import JobRunner
+
+        self.store.migrate()
+        owner = uuid4()
+        own = self.store.create(owner, "Pendiente", "single", "mock", "simulado")
+        other = self.store.create(uuid4(), "Otro proceso", "single", "mock", "simulado")
+        runner = JobRunner(self.store, owner, None)
+        runner.close()
+
+        self.assertEqual(self.store.get(own)["error_code"], "server_interrupted")
+        self.assertEqual(self.store.get(own)["status"], "error")
+        self.assertEqual(self.store.get(other)["status"], "queued")
 
     def test_rejects_invalid_input_and_persists_provider_failure(self):
         class ExhaustedClient(FakeClient):

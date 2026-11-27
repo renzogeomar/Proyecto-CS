@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: modelador-3fn
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeployTrigger: off
+    healthCheckPath: /healthz
+    maxShutdownDelaySeconds: 30
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_SECURE_COOKIES
+        value: "true"
+      - key: APP_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: VALIDATION_DATABASE_URL
+        sync: false
+      - key: LLM_PROVIDER
+        value: openrouter
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        sync: false
+      - key: WEB_OPENROUTER_MODELS
+        value: ""
+      - key: MAX_CALLS_PER_RUN
+        value: "12"
+      - key: MAX_CALLS_PER_DAY
+        value: "40"
+      - key: MAX_RUNS_PER_DAY
+        value: "10"
+      - key: MAX_REQUIREMENTS_CHARS
+        value: "6000"
+      - key: MAX_OUTPUT_TOKENS
+        value: "4096"
+      - key: OPENROUTER_MAX_RETRIES
+        value: "1"
+      - key: OPENROUTER_MAX_RETRY_WAIT_SECONDS
+        value: "10"
+      - key: LLM_TIMEOUT_SECONDS
+        value: "120"

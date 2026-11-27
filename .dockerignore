@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!README.md
+!pyproject.toml
+!requirements.txt
+!src/
+!src/**/
+!src/**/*.py
+!migrations/
+!migrations/[0-9][0-9][0-9]_*.sql
+
+**/.env*
+**/.venv/
+**/__pycache__/
+**/runs/
+**/credentials/

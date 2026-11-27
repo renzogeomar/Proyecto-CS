@@ -35,6 +35,8 @@ class DesignStore:
         if not paths:
             raise RuntimeError("No se encontraron las migraciones de la aplicación")
         with self.connect(autocommit=True) as db:
+            db.execute("SET statement_timeout = '20s'")
+            db.execute("SET lock_timeout = '5s'")
             db.execute("SELECT pg_advisory_lock(hashtextextended('modelador/migrations/' || current_schema()::text, 0))")
             db.execute("""CREATE TABLE IF NOT EXISTS schema_migrations (
                 name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -49,9 +51,16 @@ class DesignStore:
     def recover_interrupted(self):
         with self.connect() as db:
             db.execute("""UPDATE designs
-                SET status = 'error', error = 'El servidor se reinició antes de terminar el diseño'
+                SET status = 'error', error_code = 'server_interrupted',
+                    error = 'El servidor se reinició antes de terminar el diseño'
                 WHERE status IN ('queued', 'running')
                   AND pg_try_advisory_xact_lock(hashtextextended(owner_id::text, 0))""")
+
+    def interrupt_queued(self, owner_id):
+        with self.connect() as db:
+            db.execute("""UPDATE designs SET status = 'error', error_code = 'server_interrupted',
+                error = 'El servidor se detuvo antes de iniciar el diseño'
+                WHERE owner_id = %s AND status = 'queued'""", (owner_id,))
 
     def create(self, owner_id, requirements, mode, provider, model):
         design_id = uuid4()

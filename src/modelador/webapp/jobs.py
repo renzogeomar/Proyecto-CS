@@ -3,7 +3,7 @@
 import logging
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from threading import Lock
+from threading import Event, Lock
 
 from ..adapters.postgres import validate_postgres
 from ..pipeline import design
@@ -25,6 +25,7 @@ class JobRunner:
         self.executor = ThreadPoolExecutor(max_workers=2)
         self.lock = Lock()
         self.progress = {}
+        self.stopping = Event()
 
     def submit(self, requirements, mode, client):
         provider = getattr(client, "provider", "unknown")
@@ -39,7 +40,9 @@ class JobRunner:
             return list(self.progress.get(design_id, ()))
 
     def close(self):
+        self.stopping.set()
         self.executor.shutdown(wait=True, cancel_futures=True)
+        self.store.interrupt_queued(self.owner_id)
 
     def _run(self, design_id, requirements, mode, client):
         current_agent = None
@@ -53,10 +56,13 @@ class JobRunner:
 
         try:
             try:
-                if not self.store.start(design_id):
+                if self.stopping.is_set() or not self.store.start(design_id):
                     return
                 result = design(requirements, client, mode, progress=on_progress,
-                                should_cancel=lambda: self.store.is_cancelled(design_id))
+                                should_cancel=lambda: self.stopping.is_set() or self.store.is_cancelled(design_id))
+                if self.stopping.is_set() and result["status"] == "cancelled" and not self.store.is_cancelled(design_id):
+                    result.update(status="error", error_code="server_interrupted",
+                                  error="El servidor inició el apagado antes de terminar el diseño")
                 if result["status"] == "ok" and not self.store.is_cancelled(design_id):
                     result["postgres"] = validate_artifact(result["artifact"], self.validation_dsn)
             except Exception as exc:

@@ -18,7 +18,14 @@ from .agents import (
     validate_dictionary,
     validate_single_response,
 )
-from .core import ModelError, audit_model, parse_fds, require_coverage, synthesize_3nf
+from .core import (
+    ModelError,
+    ModelLimitError,
+    audit_model,
+    parse_fds,
+    require_coverage,
+    synthesize_3nf,
+)
 from .sql import compile_ddl
 
 
@@ -88,10 +95,14 @@ def _ask_attempt(client, trace, role, system, prompt, schema, *, should_cancel, 
     return answer
 
 
-def _reject(trace, role, reason):
+def _reject(trace, role, failure):
     for entry in reversed(trace):
         if entry.get("agent") == role and "output" in entry:
-            entry.update({"status": "rejected", "validation_error": reason})
+            entry.update({"status": "rejected", "validation_error": str(failure)})
+            if getattr(failure, "code", None):
+                entry["error_code"] = failure.code
+            if isinstance(failure, ModelLimitError):
+                entry["error_details"] = failure.details
             break
 
 
@@ -104,11 +115,20 @@ def _retry_stage(role, operation, trace, client, retries):
         except (ModelError, KeyError, TypeError, LLMSchemaError) as exc:
             reason = str(exc)
             if not isinstance(exc, LLMSchemaError):
-                _reject(trace, role, reason)
+                _reject(trace, role, exc)
             last_code = getattr(exc, "code", None)
-            trace.append({"agent": "auditor", "stage": role, "attempt": attempt + 1, "error": reason})
+            limit_hit = isinstance(exc, ModelLimitError)
+            rejection = {"agent": "auditor", "stage": role, "attempt": attempt + 1, "error": reason,
+                         "will_retry": not limit_hit and attempt < retries}
+            if last_code:
+                rejection["error_code"] = last_code
+            if limit_hit:
+                rejection["error_details"] = exc.details
+            trace.append(rejection)
             if getattr(client, "progress", None):
                 client.progress({"event": "rejected", "agent": role, "reason": reason})
+            if limit_hit:
+                raise
             feedback = reason
     failure = ModelError(f"{role}: no se obtuvo una respuesta válida tras {retries + 1} intentos; último error: {feedback}")
     if last_code:
@@ -169,7 +189,7 @@ def _design_single(client, requirements, trace, should_cancel, recovery):
         sql_artifact = compile_ddl(answer["tables"], dictionary, audit=audit)
         return {"analysis": {k: answer.get(k) for k in ("attributes", "functional_dependencies", "assumptions")}, "tables": answer["tables"], "dictionary": dictionary, "audit": audit, **sql_artifact}
     except (ModelError, KeyError, TypeError) as exc:
-        _reject(trace, "single", str(exc))
+        _reject(trace, "single", exc)
         raise
 
 
@@ -205,6 +225,8 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None, *,
         result["error"] = str(exc)
         if getattr(exc, "code", None):
             result["error_code"] = exc.code
+        if isinstance(exc, ModelLimitError):
+            result["error_details"] = exc.details
     except (KeyboardInterrupt, CancelledError):
         result["status"] = "cancelled"
         result["error"] = "Ejecución cancelada por el usuario"

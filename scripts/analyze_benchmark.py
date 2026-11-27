@@ -25,7 +25,9 @@ SUCCESS_CRITERIA = ("generation_success", "structural_success", "ddl_success", "
 PROVENANCE_DIGESTS = ("code_sha256", "prompts_sha256", "cases_sha256")
 TIMING_FIELDS = ("n", "median", "mean", "stdev", "min", "max")
 TIMEOUT = re.compile(r"timeout|timed out|deadline exceeded|superó el límite de .* por consulta|tiempo de espera agotado", re.I)
-OLLAMA_FAILURE_KINDS = {
+CODED_FAILURE_KINDS = {
+    "case_attribute_limit": "case_attribute_limit",
+    "table_attribute_limit": "table_attribute_limit",
     "ollama_content_empty": "empty_content",
     "ollama_context_limit": "context_limit",
     "ollama_json_incomplete": "incomplete_json",
@@ -154,7 +156,8 @@ def check_monitor(samples, run, seconds, measurement):
 
 
 def failure_diagnostics(status, postgres, timed_out, trace, error, options, error_code=None):
-    terminal = next((entry for entry in reversed(trace) if entry.get("status") == "error"), {})
+    terminal = next((entry for entry in reversed(trace) if entry.get("status") == "error"
+                     or (entry.get("status") == "rejected" and error_code and entry.get("error_code") == error_code)), {})
     usage = terminal.get("usage") or {}
     output = number(usage.get("eval_count", usage.get("output_tokens")))
     chars = number(usage.get("response_chars"))
@@ -163,8 +166,8 @@ def failure_diagnostics(status, postgres, timed_out, trace, error, options, erro
     invalid = "json válido" in error.lower() or "json inválido" in error.lower()
     if timed_out:
         kind = "timeout"
-    elif status == "error" and error_code in OLLAMA_FAILURE_KINDS:
-        kind = OLLAMA_FAILURE_KINDS[error_code]
+    elif status == "error" and error_code in CODED_FAILURE_KINDS:
+        kind = CODED_FAILURE_KINDS[error_code]
     elif status == "error" and error_code == "ollama_output_limit":
         kind = "num_predict_empty" if chars == 0 else "num_predict_truncated"
     elif status == "error" and reason == "length" and cap is not None and output == cap:
@@ -202,7 +205,7 @@ def profile_row(csv_row, record, metadata, samples, measurement, root, design_pa
 
     trace = run.get("trace", [])
     errors = [run.get("error") or "", *(step.get("error") or "" for step in trace if step.get("status") == "error")]
-    timed_out = any(TIMEOUT.search(error) for error in errors)
+    timed_out = run.get("error_code") == "ollama_timeout" or any(TIMEOUT.search(error) for error in errors)
     completed = status == "ok" and not timed_out
     postgres = record.get("postgres", {}).get("status") or csv_row.get("postgres_status") or "unknown"
     if mode == "single":

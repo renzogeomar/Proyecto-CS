@@ -250,6 +250,19 @@ class OpenRouterTests(unittest.TestCase):
             self.client.ask("system", "user", PROBE_SCHEMA)
         self.assertEqual(self.usage_rows(), [(None, 5, 6, None, None), ("gen-example", 12, 4, 16, 2)])
 
+    def test_structural_limit_spends_only_the_first_reserved_call(self):
+        attributes = [f"attr_{index}" for index in range(31)]
+        answer = {"attributes": attributes, "functional_dependencies": [
+            {"determinant": attributes[:1], "dependent": attributes[1:]},
+        ], "entities": [], "relationships": [], "assumptions": []}
+        with patch("modelador.adapters.openrouter.request.urlopen", return_value=reply(json.dumps(answer))) as send:
+            result = design("Caso amplio", self.client, mode="multi")
+        send.assert_called_once()
+        self.assertEqual(result["error_code"], "case_attribute_limit")
+        self.assertEqual(len(self.usage_rows()), 1)
+        with closing(sqlite3.connect(self.path)) as db:
+            self.assertEqual(dict(db.execute("SELECT kind, count FROM quota")), {"diseños": 1, "llamadas": 1})
+
     def test_multi_keeps_schema_rejections_in_trace(self):
         with patch("modelador.adapters.openrouter.request.urlopen", side_effect=lambda *_args, **_kwargs: reply()) as send:
             result = design("Un requisito", self.client, mode="multi")

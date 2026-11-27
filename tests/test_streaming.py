@@ -8,7 +8,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from io import BytesIO, StringIO
 from pathlib import Path
 from unittest.mock import patch
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 import _bootstrap  # noqa: F401
 
@@ -106,6 +106,7 @@ time.sleep(5)
         with self.assertRaises(OllamaError) as caught:
             client.ask("system", "user")
         self.assertIn("límite", str(caught.exception))
+        self.assertEqual(caught.exception.code, "ollama_timeout")
         self.assertEqual(caught.exception.partial, '{"unfinished":')
         self.assertEqual(caught.exception.partial_thinking, "paso previo")
         self.assertEqual(caught.exception.usage["thinking_chars"], 11)
@@ -170,6 +171,23 @@ print(json.dumps({'event':'done','usage':{'done_reason':'length','eval_count':5}
         self.assertEqual(json.loads(output.getvalue()), {
             "event": "error", "detail": "HTTP 500: model requires more system memory", "http_status": 500,
         })
+
+    def test_worker_timeout_keeps_its_code_instead_of_a_json_error(self):
+        config = StringIO(json.dumps({"url": "http://ollama", "timeout": 2, "payload": {}}))
+        output = StringIO()
+        with (
+            patch("sys.stdin", config),
+            patch("modelador.adapters.ollama_worker.request.urlopen", side_effect=URLError(TimeoutError("timed out"))),
+            redirect_stdout(output),
+        ):
+            self.assertEqual(worker_main(), 1)
+        event = json.loads(output.getvalue())
+        self.assertEqual(event["error_code"], "ollama_timeout")
+        script = f"import sys; sys.stdin.readline(); print({output.getvalue().strip()!r})"
+        client = Ollama(timeout=2, worker_command=[sys.executable, "-c", script])
+        result = design("Un requisito", client, mode="single")
+        self.assertEqual(result["error_code"], "ollama_timeout")
+        self.assertEqual(len(result["trace"]), 1)
 
     def test_generate_worker_keeps_thinking_and_response_separate(self):
         frame = {"thinking": "previo", "response": "{}", "done": True, "done_reason": "stop"}

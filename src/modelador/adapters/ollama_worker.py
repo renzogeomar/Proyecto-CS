@@ -69,8 +69,11 @@ def main():
             except OSError:
                 detail = str(exc)
         emit({"event": "error", "detail": detail, "http_status": exc.code})
-    except (error.URLError, TimeoutError, OSError, ValueError) as exc:
-        emit({"event": "error", "detail": str(exc)})
+    except (error.URLError, OSError, ValueError) as exc:
+        event = {"event": "error", "detail": str(exc)}
+        if isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError):
+            event["error_code"] = "ollama_timeout"
+        emit(event)
     return 1
 
 

@@ -135,6 +135,22 @@ class WebAppTests(unittest.TestCase):
             self.assertEqual(rejected["trace"][0]["output"], answer)
             self.assertIsNone(rejected["version"])
 
+    def test_manual_version_returns_typed_limit_and_preserves_existing_version(self):
+        with self.client_for(FakeClient()) as app:
+            start = app.post("/designs", json={"requirements": "Estudiantes", "mode": "single"})
+            design_id = start.json()["id"]
+            initial = self.wait_for_result(app, design_id)
+            attrs_added = [f"attr_{index}" for index in range(29)]
+            payload = {"base_version": 1, "functional_dependencies": [
+                {"determinant": ["student_id"], "dependent": ["student_name", *attrs_added]},
+            ]}
+            response = app.post(f"/designs/{design_id}/versions", json=payload)
+            self.assertEqual(response.status_code, 422)
+            error = response.json()
+            self.assertEqual(error["error_code"], "case_attribute_limit")
+            self.assertEqual(error["error_details"]["actual_attributes"], 31)
+            self.assertEqual(app.get(f"/api/designs/{design_id}/versions/1").json(), initial)
+
     def test_ollama_retry_attempts_survive_a_fastapi_restart(self):
         client = client_for(response('{"attributes": [', finish="length", cap=64, output=64),
                             response('{"attributes": w}', cap=128),

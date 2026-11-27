@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from ..core import ModelError
+from ..core import ModelError, ModelLimitError
 from ..presentation import present_design
 from ..web import HTML
 from .db import DesignStore
@@ -139,6 +139,8 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
             raise HTTPException(409, "Actualiza la versión base antes de guardar cambios")
         try:
             artifact = regenerate(design_row["artifact"], [fd.model_dump() for fd in body.functional_dependencies])
+        except ModelLimitError as exc:
+            return JSONResponse({"detail": str(exc), "error_code": exc.code, "error_details": exc.details}, status_code=422)
         except ModelError as exc:
             raise HTTPException(422, str(exc)) from exc
         validation = validate_artifact(artifact, validation_dsn)

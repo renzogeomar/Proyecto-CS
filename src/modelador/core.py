@@ -10,6 +10,7 @@ import re
 from itertools import combinations
 
 IDENT = re.compile(r"^[a-z][a-z0-9_]*$")
+MAX_CASE_ATTRIBUTES = 30
 MAX_TABLE_ATTRIBUTES = 14
 
 
@@ -19,6 +20,26 @@ class ModelError(ValueError):
 
 class PrimaryKeyError(ModelError):
     code = "inconsistent_primary_key"
+
+
+class ModelLimitError(ModelError):
+    """El núcleo se detuvo ante un límite de cálculo del esquema."""
+
+    def __init__(self, scope, actual, maximum, table=None):
+        self.code = f"{scope}_attribute_limit"
+        self.details = {"scope": scope, "actual_attributes": actual, "max_attributes": maximum}
+        if table is not None:
+            self.details["table"] = table
+        subject = "El caso de síntesis" if scope == "case" else (f"La tabla {table}" if table else "La tabla")
+        super().__init__(
+            f"{subject} tiene {actual} atributos y admite hasta {maximum}. "
+            "Divide el dominio en módulos acotados o aclara el alcance y las relaciones en los requisitos."
+        )
+
+
+def _check_table_width(attributes, table=None):
+    if len(attributes) > MAX_TABLE_ATTRIBUTES:
+        raise ModelLimitError("table", len(attributes), MAX_TABLE_ATTRIBUTES, table)
 
 
 def names(items):
@@ -80,8 +101,7 @@ def canonical_cover(fds):
 
 def candidate_keys(attributes, fds):
     attributes = frozenset(attributes)
-    if len(attributes) > MAX_TABLE_ATTRIBUTES:
-        raise ModelError(f"La tabla supera el límite de auditoría exacta de {MAX_TABLE_ATTRIBUTES} atributos")
+    _check_table_width(attributes)
     mandatory = attributes - {right for _, right in fds}
     optional = sorted(attributes - mandatory)
     keys = []
@@ -96,8 +116,7 @@ def candidate_keys(attributes, fds):
 def projected_fds(attributes, fds):
     """Proyección exacta, incluso para dependencias derivadas indirectamente."""
     attributes = frozenset(attributes)
-    if len(attributes) > MAX_TABLE_ATTRIBUTES:
-        raise ModelError(f"La tabla supera el límite de auditoría exacta de {MAX_TABLE_ATTRIBUTES} atributos")
+    _check_table_width(attributes)
     output = []
     ordered = sorted(attributes)
     for count in range(len(ordered) + 1):
@@ -110,6 +129,7 @@ def projected_fds(attributes, fds):
 
 def audit_3nf(table, fds):
     attributes = frozenset(names(table["columns"]))
+    _check_table_width(attributes, table["name"])
     try:
         primary = frozenset(names(table["primary_key"]))
     except (ModelError, TypeError) as exc:
@@ -142,8 +162,8 @@ def audit_3nf(table, fds):
 def synthesize_3nf(attributes, fds):
     """Síntesis clásica: cobertura mínima, una relación por determinante y clave."""
     attributes = names(attributes)
-    if len(attributes) > 30:
-        raise ModelError("Máximo 30 atributos por caso; divida el dominio en módulos")
+    if len(attributes) > MAX_CASE_ATTRIBUTES:
+        raise ModelLimitError("case", len(attributes), MAX_CASE_ATTRIBUTES)
     cover = canonical_cover(fds)
     groups = {}
     for left, right in cover:
@@ -171,6 +191,7 @@ def synthesize_3nf(attributes, fds):
         if name in used:
             name = f"{name}_{index}"
         used.add(name)
+        _check_table_width(columns, name)
         local = projected_fds(columns, fds)
         local_keys = candidate_keys(columns, local)
         primary_key = min(local_keys, key=lambda x: (len(x), sorted(x)))

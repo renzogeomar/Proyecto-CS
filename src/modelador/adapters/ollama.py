@@ -250,7 +250,9 @@ class Ollama:
                                 if "http_status" in event:
                                     usage["http_status"] = event["http_status"]
                                 detail = str(event["detail"])
-                                code = CONTEXT_LIMIT if any(text in detail.lower() for text in CONTEXT_ERRORS) else "ollama_error"
+                                code = event.get("error_code", "ollama_error")
+                                if any(text in detail.lower() for text in CONTEXT_ERRORS):
+                                    code = CONTEXT_LIMIT
                                 raise OllamaError(f"Error de Ollama: {detail}", code)
                 elapsed = time.monotonic() - started
                 if elapsed - last_progress >= 5:

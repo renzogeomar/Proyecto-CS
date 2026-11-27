@@ -80,6 +80,14 @@ class AnalyzeBenchmarkTests(unittest.TestCase):
         self.assertEqual(failure_diagnostics("error", "not_run", False, trace, "", options)["failure_kind"],
                          "num_predict_truncated")
 
+    def test_structural_limit_has_its_own_failure_kind_and_agent(self):
+        trace = [{"agent": "analyst", "status": "rejected", "error_code": "case_attribute_limit",
+                  "usage": {"done_reason": "stop", "eval_count": 1791}},
+                 {"agent": "auditor", "error_code": "case_attribute_limit"}]
+        summary = failure_diagnostics("error", "not_run", False, trace, "", {}, "case_attribute_limit")
+        self.assertEqual((summary["failure_kind"], summary["failed_agent"], summary["failed_output_tokens"]),
+                         ("case_attribute_limit", "analyst", 1791))
+
     def test_timing_success_timeout_quality_and_resource_peaks(self):
         self.measurement("a", seconds=10)
         self.measurement("b", seconds=20)

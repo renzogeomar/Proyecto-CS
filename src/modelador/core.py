@@ -7,6 +7,7 @@ puede demostrar que las dependencias inferidas de lenguaje natural son ciertas.
 from __future__ import annotations
 
 import re
+from collections import defaultdict
 from itertools import combinations
 
 IDENT = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -67,30 +68,51 @@ def parse_fds(raw, universe):
     return sorted(set(result), key=lambda x: (tuple(sorted(x[0])), x[1]))
 
 
-def closure(seed, fds):
-    found = set(seed)
-    while True:
-        previous = len(found)
+class _Closure:
+    """Índice de reglas reutilizable para expandir distintos determinantes."""
+
+    def __init__(self, fds):
+        self.dependents = []
+        self.lengths = []
+        self.by_attribute = defaultdict(list)
+        self.from_empty = set()
         for left, right in fds:
-            if left <= found:
-                found.add(right)
-        if len(found) == previous:
-            return frozenset(found)
+            index = len(self.dependents)
+            self.dependents.append(right)
+            self.lengths.append(len(left))
+            for attr in left:
+                self.by_attribute[attr].append(index)
+            if not left:
+                self.from_empty.add(right)
+
+    def __call__(self, seed):
+        found = set(seed) | self.from_empty
+        pending = list(found)
+        remaining = self.lengths.copy()
+        while pending:
+            for index in self.by_attribute.get(pending.pop(), ()):
+                remaining[index] -= 1
+                if remaining[index] == 0:
+                    right = self.dependents[index]
+                    if right not in found:
+                        found.add(right)
+                        pending.append(right)
+        return frozenset(found)
+
+
+def closure(seed, fds):
+    return _Closure(fds)(seed)
 
 
 def canonical_cover(fds):
     cover = list(dict.fromkeys(fds))
-    changed = True
-    while changed:
-        changed = False
-        for index, (left, right) in enumerate(cover):
-            for attr in sorted(left):
-                if len(left) > 1 and right in closure(left - {attr}, cover):
-                    cover[index] = (left - {attr}, right)
-                    changed = True
-                    break
-            if changed:
-                break
+    expand = _Closure(cover)
+    for index, (left, right) in enumerate(cover):
+        for attr in sorted(left):
+            if len(left) > 1 and right in expand(left - {attr}):
+                left = left - {attr}
+        # Cada reducción conserva la teoría, por lo que el índice inicial sigue siendo válido.
+        cover[index] = (left, right)
     for fd in list(cover):
         trial = cover.copy()
         trial.remove(fd)
@@ -102,61 +124,86 @@ def canonical_cover(fds):
 def candidate_keys(attributes, fds):
     attributes = frozenset(attributes)
     _check_table_width(attributes)
+    fds = tuple(fds)
+    return _candidate_keys(attributes, fds, _Closure(fds))
+
+
+def _candidate_keys(attributes, fds, expand):
     mandatory = attributes - {right for _, right in fds}
     optional = sorted(attributes - mandatory)
     keys = []
     for count in range(len(optional) + 1):
         for extra in combinations(optional, count):
             trial = mandatory | set(extra)
-            if not any(key <= trial for key in keys) and attributes <= closure(trial, fds):
+            if not any(key <= trial for key in keys) and attributes <= expand(trial):
                 keys.append(frozenset(trial))
     return keys
 
 
 def projected_fds(attributes, fds):
-    """Proyección exacta, incluso para dependencias derivadas indirectamente."""
+    """Base exacta de la proyección sobre una tabla."""
     attributes = frozenset(attributes)
     _check_table_width(attributes)
-    output = []
-    ordered = sorted(attributes)
-    for count in range(len(ordered) + 1):
-        for subset in combinations(ordered, count):
+    return _projected_basis(attributes, _Closure(fds))
+
+
+def _projected_basis(attributes, expand):
+    # Los atributos ajenos a todos los lados izquierdos no disparan reglas.
+    active = sorted(attributes & expand.by_attribute.keys())
+    local_closures = {}
+    basis = []
+    for count in range(len(active) + 1):
+        for subset in combinations(active, count):
             left = frozenset(subset)
-            for right in (closure(left, fds) & attributes) - left:
-                output.append((left, right))
-    return output
+            inherited = set(left)
+            for attr in subset:
+                inherited.update(local_closures[left - {attr}])
+            # Toda consecuencia de un subconjunto ya tiene un determinante menor.
+            if inherited == attributes:
+                local_closures[left] = attributes
+                continue
+            found = expand(inherited) & attributes
+            local_closures[left] = found
+            basis.extend((left, right) for right in sorted(found - inherited))
+    return basis
 
 
 def audit_3nf(table, fds):
     attributes = frozenset(names(table["columns"]))
     _check_table_width(attributes, table["name"])
+    expand = _Closure(fds)
+    audit, _ = _audit_table(table, attributes, expand)
+    return audit
+
+
+def _audit_table(table, attributes, expand):
     try:
         primary = frozenset(names(table["primary_key"]))
     except (ModelError, TypeError) as exc:
         raise PrimaryKeyError(f"Clave primaria vacía o inválida en {table['name']}") from exc
     if not primary <= attributes:
         raise PrimaryKeyError(f"Clave primaria con atributos ajenos a la tabla {table['name']}")
-    projected = projected_fds(attributes, fds)
-    keys = candidate_keys(attributes, projected)
-    prime = set().union(*keys) if keys else set()
+    projected = _projected_basis(attributes, expand)
+    keys = _candidate_keys(attributes, projected, expand)
+    prime = set().union(*keys)
+    superkeys = {}
     violations = []
     for left, right in projected:
-        if right not in left and not attributes <= closure(left, projected) and right not in prime:
+        if right in prime:
+            continue
+        if left not in superkeys:
+            superkeys[left] = attributes <= expand(left)
+        if not superkeys[left]:
             violations.append({"determinant": sorted(left), "dependent": right})
-    # Solo se muestran las violaciones mínimas para evitar listas exponenciales.
-    minimal = []
-    for item in sorted(violations, key=lambda x: (len(x["determinant"]), x["determinant"], x["dependent"])):
-        if not any(old["dependent"] == item["dependent"] and set(old["determinant"]) <= set(item["determinant"]) for old in minimal):
-            minimal.append(item)
-    determined = closure(primary, projected)
+    determined = expand(primary) & attributes
     missing = sorted(attributes - determined)
     return {
-        "table": table["name"], "columns": sorted(attributes), "valid": not minimal,
+        "table": table["name"], "columns": sorted(attributes), "valid": not violations,
         "primary_key": list(table["primary_key"]), "primary_key_closure": sorted(determined),
         "primary_key_missing_attributes": missing,
-        "candidate_keys": [sorted(key) for key in keys], "violations": minimal,
+        "candidate_keys": [sorted(key) for key in keys], "violations": violations,
         "primary_key_is_candidate": primary in keys,
-    }
+    }, projected
 
 
 def synthesize_3nf(attributes, fds):
@@ -164,18 +211,22 @@ def synthesize_3nf(attributes, fds):
     attributes = names(attributes)
     if len(attributes) > MAX_CASE_ATTRIBUTES:
         raise ModelLimitError("case", len(attributes), MAX_CASE_ATTRIBUTES)
+    fds = tuple(fds)
+    expand = _Closure(fds)
+    universe = set(attributes)
     cover = canonical_cover(fds)
     groups = {}
     for left, right in cover:
         groups.setdefault(left, set(left)).add(right)
     relations = [(key, frozenset(value)) for key, value in groups.items()]
     relations = [(key, value) for key, value in relations if not any(value < other for _, other in relations)]
-    all_keys = candidate_keys(attributes, fds) if len(attributes) <= MAX_TABLE_ATTRIBUTES else None
-    if all_keys is None:
+    if len(attributes) <= MAX_TABLE_ATTRIBUTES:
+        all_keys = _candidate_keys(universe, fds, expand)
+    else:
         # Para universos grandes, buscar una clave mediante reducción codiciosa.
-        key = set(attributes)
-        for attr in sorted(attributes):
-            if set(attributes) <= closure(key - {attr}, fds):
+        key = universe.copy()
+        for attr in sorted(universe):
+            if universe <= expand(key - {attr}):
                 key.remove(attr)
         all_keys = [frozenset(key)]
     key = min(all_keys, key=lambda x: (len(x), sorted(x)))
@@ -192,8 +243,8 @@ def synthesize_3nf(attributes, fds):
             name = f"{name}_{index}"
         used.add(name)
         _check_table_width(columns, name)
-        local = projected_fds(columns, fds)
-        local_keys = candidate_keys(columns, local)
+        local = _projected_basis(columns, expand)
+        local_keys = _candidate_keys(columns, local, expand)
         primary_key = min(local_keys, key=lambda x: (len(x), sorted(x)))
         tables.append({"name": name, "columns": sorted(columns), "primary_key": sorted(primary_key)})
     return tables
@@ -202,23 +253,28 @@ def synthesize_3nf(attributes, fds):
 def audit_model(attributes, raw_fds, tables):
     attributes = names(attributes)
     fds = parse_fds(raw_fds, attributes)
-    table_names = names([table["name"] for table in tables])
-    if not table_names:
-        raise ModelError("El esquema no tiene tablas")
-    for table in tables:
-        if not set(table["columns"]) <= set(attributes):
-            raise ModelError(f"La tabla {table['name']} contiene atributos desconocidos")
-    checks = [audit_3nf(table, fds) for table in tables]
-    covered = set().union(*(set(t["columns"]) for t in tables))
-    missing = sorted(set(attributes) - covered)
-    # Comprobar preservación de cada FD mediante las dependencias proyectadas.
-    union = []
-    for table in tables:
-        union.extend(projected_fds(table["columns"], fds))
-    unpreserved = [{"determinant": sorted(left), "dependent": right} for left, right in fds if right not in closure(left, union)]
-    # Toda superclave contiene una clave candidata. El cierre evita enumerar las claves del universo.
+    names(table["name"] for table in tables)
     universe = set(attributes)
-    key_relation = any(universe <= closure(table["columns"], fds) for table in tables)
+    relations = []
+    for table in tables:
+        columns = frozenset(names(table["columns"]))
+        _check_table_width(columns, table["name"])
+        if not columns <= universe:
+            raise ModelError(f"La tabla {table['name']} contiene atributos desconocidos")
+        relations.append((table, columns))
+
+    expand = _Closure(fds)
+    checks, union, covered = [], set(), set()
+    for table, columns in relations:
+        check, projected = _audit_table(table, columns, expand)
+        checks.append(check)
+        union.update(projected)
+        covered.update(columns)
+    missing = sorted(universe - covered)
+    preservation = _Closure(union)
+    unpreserved = [{"determinant": sorted(left), "dependent": right} for left, right in fds if right not in preservation(left)]
+    # Toda superclave contiene una clave candidata.
+    key_relation = any(universe <= expand(columns) for _, columns in relations)
     return {
         "valid_3nf": all(t["valid"] and t["primary_key_is_candidate"] for t in checks),
         "tables": checks, "missing_attributes": missing,

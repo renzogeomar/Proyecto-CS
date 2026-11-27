@@ -138,55 +138,75 @@ las que se obtuvieron.
 
 ## Generar tablas y figuras
 
-Desde la raíz del repositorio, puedes generar solo las tablas con la
-biblioteca estándar. Las corridas aún en curso aparecen en
-`incidencias.csv` hasta que se escriba su `summary.csv`.
+Desde la raíz del repositorio, usa los intervalos inclusivos de las 36
+corridas estándar y las 12 raw-prefill de la primera repetición. Los
+identificadores usan la fecha UTC del monitor.
 
 ```bash
-salida="runs/informes-benchmark/$(date +%Y%m%d_%H%M%S)_tablas"
 python scripts/analyze_benchmark.py \
-  --input runs/fase1-mediciones --output "$salida" --no-plots
+  --matrix-profile standard \
+  --matrix-start run_20261126T032258_773518Z_t6kgs9g9 \
+  --matrix-end run_20261126T041928_992765Z_pha_msat \
+  --output runs/informes-benchmark/primera-serie-estandar --no-plots
+
+python scripts/analyze_benchmark.py \
+  --matrix-profile raw-prefill \
+  --matrix-start run_20261127T021501_845345Z_q3tlmzu8 \
+  --matrix-end run_20261127T022608_639279Z_upwv_h_n \
+  --output runs/informes-benchmark/primera-serie-raw-prefill --no-plots
 ```
 
-Para generar PDF y SVG vectoriales, instala Matplotlib en un entorno
-separado y usa otro directorio de salida:
+Las tablas usan solo la biblioteca estándar. Para generar también PDF y SVG,
+instala `python -m pip install -e '.[analysis]'` en tu entorno virtual y repite
+ambos comandos sin `--no-plots`. `--input` permite indicar otro directorio de
+evidencias. El modo sin límites de matriz sirve para inventariar todas las
+corridas, incluidas las preliminares.
 
-```bash
-entorno_informe=$(mktemp -d /tmp/modelador-informe.XXXXXX)
-python -m venv "$entorno_informe"
-"$entorno_informe/bin/python" -m pip install '.[analysis]'
-salida="runs/informes-benchmark/$(date +%Y%m%d_%H%M%S)_figuras"
-"$entorno_informe/bin/python" scripts/analyze_benchmark.py \
-  --input runs/fase1-mediciones --output "$salida"
-```
+- `disenos.csv` guarda las rutas de evidencia, el estado, la calidad y los
+  picos por caso. `criterios_exito.csv` presenta los criterios de éxito
+  en las mismas filas. `comparacion_modelos.csv` los resume por modelo
+  y perfil dentro de la matriz seleccionada.
+- `grupos.csv` separa modelo, perfil, caso, modo, residencia cold/warm y
+  configuración. `configuraciones.csv` incluye las opciones, el digest del
+  modelo, la versión de Ollama, el hardware y las huellas de procedencia.
+- `repeticiones.csv` cuenta las corridas por celda e indica las pendientes
+  para el objetivo de `--target-repetitions`, que por defecto es 3.
+  `fuera_de_matriz.csv` indica por qué se excluyó cada corrida.
+  `incidencias.csv` recoge archivos incompletos o inconsistentes.
+- `completed_seconds_*` mide diseños terminados con `status=ok` y sin
+  timeout. `attempt_seconds_*` incluye todos los intentos seleccionados.
+  La desviación estándar es muestral y se deja vacía cuando hay menos
+  de dos observaciones.
+- Los picos corresponden al sistema y a la GPU enumerada por el monitor.
+  CPU y utilización de GPU se expresan en porcentaje. RAM y VRAM usadas
+  se expresan en MiB. Una medición de un diseño usa toda la ventana del
+  monitor y un lote usa las muestras en el intervalo de cada diseño.
 
-- `disenos.csv` conserva una fila por caso y modo, con las rutas de
-  origen, el estado, la calidad y los picos medidos.
-- `grupos.csv` separa modelo, perfil, caso, modo, estado de residencia y
-  configuración. Los cambios en el texto del caso generan grupos
-  separados. `configuraciones.csv` permite consultar las opciones, la
-  versión de Ollama, el digest y las capacidades del equipo registradas.
-  Las corridas sin metadatos suficientes quedan aisladas. El estado
-  térmico ausente se registra como `unknown`.
-- `completed_seconds_*` resume diseños que terminaron con `status=ok`
-  y sin timeout. `attempt_seconds_*` resume el tiempo observado de
-  todos los intentos incluidos, incluso errores y cancelaciones. La
-  desviación estándar es muestral y queda vacía con menos de dos
-  observaciones.
-- `success_rate` usa todos los intentos incluidos como denominador. El
-  numerador exige esquema de referencia correcto, agentes completos y
-  PostgreSQL aprobado. Los timeouts reciben estado fallido. La precisión
-  y cobertura de dependencias y las auditorías de 3FN incluyen el número
-  de observaciones disponibles. `inferred_3nf` se evalúa respecto de las
-  dependencias inferidas y `gold_3nf` respecto de las de referencia.
-- Los picos son lecturas del equipo. Cuando el monitor acompaña un solo
-  diseño se usa la ventana de medición completa. En un lote, el script
-  atribuye muestras al intervalo entre el inicio y el final del diseño.
-  Las métricas sin muestras quedan vacías.
+| Columna | Criterio |
+|---|---|
+| `generation_success` | Se obtuvo un diseño o una respuesta single validada que alcanzó la auditoría o compilación y allí fue rechazada. El estado del codificador se informa aparte. |
+| `structural_success` | La auditoría cumple 3FN, cubre los atributos y preserva las dependencias declaradas. También exige una relación que contenga una clave candidata cuando dicha comprobación aplica. |
+| `ddl_success` | PostgreSQL ejecutó y revirtió el DDL con `postgres_status=passed`. |
+| `integral_success` | `schema_success`, precisión y cobertura de DF iguales a 1, `inferred_3nf=true` y PostgreSQL aprobado. |
+| `historical_success` | Valor original del campo `success` escrito por el benchmark. |
+| `success` | Criterio anterior del analizador. Exige `schema_success`, agentes completos, PostgreSQL aprobado y codificador válido en modo multi. |
 
-Las figuras de tiempo muestran la mediana y el intervalo observado
-entre mínimo y máximo. La otra columna muestra el número de éxitos y
-su denominador. Las figuras de recursos muestran el pico de cada
-métrica. Cada gráfico conserva separadas las series de configuración
-y cada barra lleva el ID de su configuración. Las tablas y las figuras
-describen los datos disponibles en el corte del informe.
+Los timeouts no cuentan como éxito. Una auditoría estructural histórica
+ausente queda vacía cuando el diseño sí se completó. Los gráficos muestran
+mediana y rango de tiempo, proporción de éxito integral y picos por recurso.
+
+### Separar revisiones en futuras mediciones
+
+Cada benchmark nuevo guarda `provenance.json` junto a `summary.csv` y copia
+la procedencia en los JSON de los diseños. Registra el commit disponible,
+una huella del código Python de ejecución, una de los prompts de agente
+y sus esquemas base, y otra del archivo de casos. La huella de código
+también incorpora cambios locales sin commit. El analizador separa las
+huellas distintas y deja vacías las de las evidencias antiguas.
+
+Para una matriz posterior a la fase 2, usa un directorio de informe nuevo
+y el primer identificador de esa serie en `--matrix-start`. Usa el mismo
+perfil y límites de inferencia para las repeticiones de una serie. Las dos
+repeticiones pendientes por celda del corte histórico deben verificarse
+con la revisión original para poder agregarse a ella. Las corridas de la
+fase 2 constituyen otra serie experimental.

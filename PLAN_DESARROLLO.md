@@ -240,35 +240,90 @@ En `cli.py` y en la aplicación web: `LLM_PROVIDER=openai|ollama` (por defecto `
 
 ## Fase 2. Modelo relacional más fiable (Días 3–4)
 
-### 2.1 Palabras reservadas e identificadores  [P0]
-Problema real: `IDENT` acepta `user`, `order`, `table`, `group`, `primary`, etc., y el DDL fallaría en PostgreSQL o, peor, cambiaría de significado.
-- Añade en `core.py` o en `sql.py` una lista de palabras reservadas de PostgreSQL y rechaza (o renombra con sufijo, de forma determinista y registrada en la traza) los atributos y tablas que coincidan. Alternativa válida: entrecomillar siempre los identificadores con `"` en `render_ddl`. Elige una y documéntala en un ADR.
-- **Seguridad:** confirma por prueba que en el DDL **solo** aparecen identificadores validados, tipos de `ALLOWED_TYPES` y nada de texto libre (por ejemplo, las descripciones del diccionario no deben ir al SQL salvo como `COMMENT ON` correctamente escapado, y esto último es P2).
-- **Prueba:** un caso con atributos `order`, `user` y `group` genera un DDL que se ejecuta en PostgreSQL.
+### 2.1 Palabras reservadas e identificadores [P0]
 
-### 2.2 Claves foráneas con fundamento  [P0]
-La heurística actual de `render_ddl` puede producir claves foráneas espurias o ciclos.
-- Mantén la derivación determinista, pero hazla **más estricta y explicable**: genera la FK solo si la PK completa de la tabla destino aparece en las columnas de la tabla origen **y** no es la propia PK de la origen. Registra para cada FK de dónde sale (`fk_origin`) y expónlo en el resultado.
-- Detecta ciclos de referencias y repórtalos como advertencia, no como error.
-- **P1:** pide al analista las cardinalidades (1:N, N:M) como dato opcional adicional (`relationships`) y úsalas para validar las FKs derivadas. Si no coinciden, advierte.
-- **Prueba:** los 3 casos de `experiments/cases/reference.json` producen exactamente las FKs esperadas (añade `expected_foreign_keys` a cada caso).
+Implementado. El compilador valida y entrecomilla identificadores y restringe
+los tipos a `ALLOWED_TYPES`. Los cuatro DDL históricos con `CREATE TABLE order`
+conservan el error original. La recompilación de los mismos artefactos se
+prueba en PostgreSQL con `"order"`. El ADR recoge la decisión y las pruebas
+también cubren `user` y `group`.
+[ADR 006](docs/architecture/adr/006-ddl-relacional.md).
 
-### 2.3 Restricciones en el DDL  [P1]
-- `UNIQUE` para cada clave candidata que no sea la PK (el auditor ya las calcula).
-- Índices sobre columnas de claves foráneas que no sean prefijo de la PK.
-- `ON DELETE` fijo y documentado (`RESTRICT`), configurable más adelante.
-- **Prueba:** el DDL generado se ejecuta en PostgreSQL con un servicio de CI.
+### 2.2 Claves foráneas con fundamento [P0]
 
-### 2.4 Nombres de tabla  [P1]
-`name_tables` cae a `algo_data` si el LLM no devuelve un conjunto de columnas idéntico. Mejora el emparejamiento (mayor coincidencia por solapamiento, de forma determinista) y deja el nombre automático solo como último recurso, marcado como `auto_named: true` para que la interfaz lo señale.
+Implementado. Cada FK registra `fk_origin` y requiere la clave primaria
+completa del destino y una PK de origen distinta. Los ciclos y las
+cardinalidades declaradas por el analista sin respaldo en las FK aparecen en
+`ddl_warnings`. Las cardinalidades se expresan como una lista en el esquema
+estricto del analista y se usa una lista vacía cuando faltan en los requisitos.
+La síntesis de los tres casos produce las FK registradas en
+`expected_foreign_keys`.
 
-### 2.5 Diagrama ER y exportaciones  [P1, Día 4]
-- `src/modelador/export.py`: funciones puras que reciben el artefacto y devuelven
-  - texto **Mermaid `erDiagram`** (tablas, columnas, PK, FK),
-  - **diccionario de datos** en CSV y en Markdown,
-  - **DDL** como `.sql`,
-  - el **JSON completo** del resultado.
-- **Criterio:** pruebas con el caso de matrícula universitaria; el Mermaid generado es sintácticamente válido (comprueba con un parser sencillo o con una verificación manual documentada).
+### 2.3 Restricciones en el DDL [P1]
+
+Implementado. Se generan restricciones `UNIQUE` con `NOT NULL` para claves
+candidatas alternativas e índices para las FK que carecen de un prefijo de
+índice de clave. La política de borrado es `ON DELETE RESTRICT`. La suite
+local ejecuta el DDL en una transacción que revierte los cambios y CI
+configura PostgreSQL para ejecutar esas pruebas en cada revisión.
+
+### 2.4 Nombres de tabla y auditoría de cobertura [P1]
+
+Implementado. La síntesis asigna primero los nombres de coincidencia exacta
+y luego usa el mayor solapamiento con desempate determinista. Si necesita
+conservar el nombre de respaldo, resuelve colisiones y marca
+`auto_named: true` para la interfaz. La validación comprueba atributos y
+dependencias que el modelo declaró. En las dos trazas single de DeepSeek
+raw-prefill, `customer_name` y su dependencia sí estaban declarados por el
+modelo, pero faltaban en las tablas. La regeneración en modo single rechaza
+ese caso y conserva la respuesta y la auditoría en la traza. Las omisiones
+fuera del universo declarado se pueden comparar con la referencia solo en
+el benchmark.
+
+### 2.5 Diagrama ER y exportaciones [P1]
+
+Implementado. `src/modelador/export.py` produce Mermaid `erDiagram`, CSV y
+Markdown para el diccionario, SQL y JSON. FastAPI añade la descarga
+`/designs/{id}/export/er?version=1` con extensión `.mmd`. La prueba de
+matrícula comprueba la sintaxis de las entidades, columnas, PK, FK y
+relaciones emitidas. Las versiones guardadas siguen disponibles.
+
+### 2.6 Primera repetición y criterios de éxito
+
+Se verificaron 36 corridas estándar y 12 de DeepSeek raw-prefill, agrupadas
+en dos matrices. Ambas usaron contexto 4096, temperatura 0, semilla 42,
+`think=false`, `num_predict=1536` y 300 s por consulta. Se excluyeron las
+corridas preliminares, incluida una cancelada fuera de los intervalos de las
+matrices, y `qwen3:4b`. Cada celda seleccionada tiene una ejecución y
+muestras válidas de CPU y RAM del sistema, VRAM y utilización de GPU.
+
+| Modelo y perfil | Generación | Estructura declarada | DDL en PostgreSQL | Éxito integral |
+|---|---:|---:|---:|---:|
+| Qwen 3.5 4B estándar | 12/12 | 12/12 | 12/12 | 12/12 |
+| Qwen 3.5 9B estándar | 12/12 | 10/12 | 10/12 | 8/12 |
+| DeepSeek R1 8B estándar | 0/12 | 0/12 | 0/12 | 0/12 |
+| DeepSeek R1 8B raw-prefill | 12/12 | 10/12 | 10/12 | 8/12 |
+
+- En DeepSeek estándar las 12 consultas agotaron `num_predict` con
+  `done_reason=length` y dejaron cero caracteres de respuesta. Ninguna
+  registró un timeout.
+- En `pedidos_tienda` multi, Qwen 9B y DeepSeek raw-prefill generaron una
+  tabla `order` sin comillas en frío y en caliente. PostgreSQL rechazó el
+  DDL de los cuatro artefactos.
+- En `pedidos_tienda` single, Qwen 9B conserva `success=True` en ambos JSON.
+  Su precisión fue 0.8, su cobertura 0.667 y `inferred_3nf=false`. DeepSeek
+  raw-prefill aprobó PostgreSQL en ambos diseños single y omitió
+  `customer_name` de las tablas, por lo que no preservó
+  `customer_id → customer_name`.
+
+El nuevo `integral_success` exige `schema_success`, precisión y cobertura
+de DF iguales a 1, `inferred_3nf=true` y `postgres_status=passed`. Es una
+columna adicional. Las evidencias históricas y sus campos `success`
+permanecen disponibles. Para cada matriz histórica faltan dos repeticiones
+por celda. Una corrida posterior a estas correcciones pertenece a una
+serie nueva. El benchmark guarda el commit y las huellas SHA-256 del
+código, los prompts y el archivo de casos para distinguirlas.
+[Comandos del informe](docs/experiments/ollama.md#generar-tablas-y-figuras).
 
 ---
 

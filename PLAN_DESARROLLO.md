@@ -451,6 +451,18 @@ La suite pasó 113 pruebas y 100 subpruebas con PostgreSQL local.
 
 [Complejidad, arquitectura y comandos manuales](docs/architecture/limites-y-modulos.md).
 
+### 2.10 Verificación formal de unión sin pérdida
+
+La síntesis de cobertura canónica añade una relación clave cuando
+ninguna relación contiene una clave candidata del universo. La auditoría
+comprueba el resultado con un chase acotado de DF y registra evidencia
+positiva, pérdida o verificación pendiente. La presencia de clave queda
+como dato independiente. El restaurante acotado tiene pérdida como
+descomposición de una relación universal bajo sus DF declaradas, aunque
+tenga 3FN por tabla y preserve las dependencias. La interfaz muestra
+ambas comprobaciones. La integración modular permanece pendiente.
+[Verificación, alcance y regresiones](docs/architecture/interfaz-web.md#resultados-y-versiones).
+
 ---
 
 ## Fase 3. Backend y persistencia (Días 5–6)
@@ -480,8 +492,8 @@ cliente simulado.
 La página permite editar DF, elegir una versión, consultar los cambios
 por versión, copiar DDL y descargar Mermaid ER. Con OpenRouter, muestra
 la cuota diaria UTC restante y los tokens acumulados en PostgreSQL.
-La vista ER embebida, la autenticación y la validación desde Render
-siguen pendientes.
+El ER está integrado en la página. La autenticación y la validación
+desde Render siguen pendientes.
 
 ### 3.1 Estructura
 Crea el paquete `src/modelador/webapp/`:
@@ -551,11 +563,16 @@ Un ejecutor de ~40 líneas: crea la tabla `schema_migrations`, aplica en orden l
 | `GET /admin/usage` | Gasto acumulado y restante |
 | `GET /healthz` | Para Render (sin autenticación, sin tocar la base de datos de validación) |
 
-### 3.6 Frontend (Jinja2 + HTMX o JS simple)
-- Una sola hoja de estilos. Reutiliza la paleta actual (`#123b42`, `#087b72`).
-- La página de un diseño muestra: estado por agente, tablas, auditoría de 3FN con una explicación legible de cada violación, diccionario, diagrama ER (Mermaid), DDL con botón de copiar, resultado de la validación en PostgreSQL y las advertencias (respaldo del codificador, nombres automáticos, ciclos de FK).
-- Escapa siempre el contenido que viene del LLM o del usuario (Jinja2 lo hace por defecto: no uses `|safe` salvo en Mermaid, y sanea ese texto).
-- Mantén el aviso visible: «La 3FN se verifica respecto de las DF declaradas, no de toda la semántica del negocio».
+### 3.6 Frontend de demostración
+
+La página integra la selección de perfiles autorizados, el modo y los
+límites efectivos. FastAPI autoriza cada par proveedor-modelo y entrega
+los indicadores de consumo de PostgreSQL con renovación UTC. La página
+diferencia ocho estados, muestra el ER, relaciones, PK, FK y DF, y conserva
+las descargas por versión. Se verificó el flujo en Chromium en escritorio
+y móvil con proveedores simulados. La suite pasó 123 pruebas y 114
+subpruebas con PostgreSQL local. Ruff pasó.
+[Procedimiento manual y checklist](docs/architecture/interfaz-web.md#validación-manual-del-prompt-4).
 
 ### 3.7 Edición de DF y regeneración **sin LLM**  [P1, valor alto]
 Es lo que convierte el prototipo en una herramienta: si el LLM se equivoca en una DF, el usuario la corrige.

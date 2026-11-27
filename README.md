@@ -137,6 +137,17 @@ termina en el primer análisis que lo alcanza. La integración global
 de módulos requiere una auditoría propia.
 [Límites del núcleo y comandos manuales](docs/architecture/limites-y-modulos.md).
 
+## Interfaz FastAPI
+
+Con `DATABASE_URL`, usa `modelador serve` para abrir el historial
+persistente. La página permite elegir perfiles autorizados, consultar
+cuotas de PostgreSQL, ver la auditoría y el ER, y editar dependencias
+como una versión nueva. Los estados de la auditoría incluyen el
+resultado del chase de unión sin pérdida cuando hay evidencia.
+Configura `WEB_OLLAMA_MODELS` y `WEB_OPENROUTER_MODELS` para añadir
+modelos al perfil de arranque.
+[Comandos, comprobaciones y checklist](docs/architecture/interfaz-web.md).
+
 ## Uso
 
 Ejecuta estos comandos desde la raíz. Sustituye `modelador_lab` por el nombre

@@ -60,7 +60,8 @@ summary{cursor:pointer;color:var(--teal);font-weight:650}
 #diagram{display:block;background:#f4f8f7;border:1px solid var(--line);border-radius:9px}
 #designs li,#relations li{margin:.25rem 0;overflow-wrap:anywhere}
 @media(max-width:780px){main{grid-template-columns:1fr;padding:0 .85rem}.card{padding:1rem}.wide{grid-column:auto}.profile-grid{grid-template-columns:1fr}}
-</style></head><body data-storage="local"><header><h1>Modelador autónomo 3FN</h1><p>Requisitos → agentes → dependencias → diccionario → PostgreSQL</p></header><main>
+</style></head><body data-storage="local"><header><h1>Modelador autónomo 3FN</h1><p>Requisitos → agentes → dependencias → diccionario → PostgreSQL</p>
+<button id="logout" class="secondary" hidden>Cerrar sesión</button></header><main>
 <section id="quota-panel" class="card wide" hidden aria-labelledby="quota-title">
 <h2 id="quota-title">Consumo de OpenRouter</h2>
 <p id="quota-active" class="muted"></p>
@@ -117,7 +118,7 @@ summary{cursor:pointer;color:var(--teal);font-weight:650}
 const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function describeProgress(event){
-    if(event.event==='retrying') return `${event.agent}: reintentando la salida JSON · ${event.reason}`;
+    if(event.event==='retrying') return `${event.agent}: reintentando la salida JSON${event.reason ? " · " + event.reason : ""}`;
     if(event.event==='started' && event.attempt>1) return `${event.agent}: intento ${event.attempt}`;
     const parts=[`${event.agent||'Modelo'}: ${event.event}`];
     if(event.event==='waiting'){
@@ -301,8 +302,12 @@ const persistent = document.body.dataset.storage === 'postgres';
 let activeId = null;
 let currentVersion = null;
 
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 async function requestJson(url, options) {
-    const response = await fetch(url, options);
+    const headers = new Headers(options?.headers);
+    if (csrfToken && options?.method === 'POST') headers.set('X-CSRF-Token', csrfToken);
+    const response = await fetch(url, {...options, headers, referrerPolicy: 'same-origin'});
+    if (response.status === 401 && csrfToken) location.assign('/login');
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
         const detail = data.error || data.detail;
@@ -586,6 +591,14 @@ $('cancel').onclick = async () => {
     } catch (error) {
         showRequestError(error);
         $('cancel').disabled = false;
+    }
+};
+$('logout').onclick = async () => {
+    try {
+        await requestJson('/logout', {method: 'POST'});
+        location.assign('/login');
+    } catch (error) {
+        showRequestError(error);
     }
 };
 async function initialize() {

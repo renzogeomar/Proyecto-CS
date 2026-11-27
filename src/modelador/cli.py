@@ -107,10 +107,22 @@ def main(argv=None):
         rows, run_dir = run_benchmark(cases, args.output, client, args.postgres_dsn, progress, modes=modes, cases_path=args.cases)
         print(json.dumps({"cases": len({row['case_id'] for row in rows}), "runs": len(rows), "summary": str(run_dir / "summary.csv")}, ensure_ascii=False))
         return 130 if any(row.get("error") == "Ejecución cancelada por el usuario" for row in rows) else 0
-    if database_url := os.getenv("DATABASE_URL"):
+    database_url = os.getenv("DATABASE_URL")
+    if os.getenv("APP_ENV", "development") not in ("development", "production"):
+        parser.error("APP_ENV debe ser development o production")
+    served_securely = (os.getenv("APP_ENV") == "production" or os.getenv("RENDER") == "true"
+                       or bool(os.getenv("APP_PASSWORD") or os.getenv("SESSION_SECRET")))
+    if served_securely and not database_url:
+        parser.error("El servidor con autenticación requiere DATABASE_URL y FastAPI")
+    if not served_securely and args.host not in ("127.0.0.1", "::1", "localhost"):
+        parser.error("Configura autenticación para escuchar fuera de loopback")
+    if not 1 <= args.port <= 65535:
+        parser.error("El puerto debe estar entre 1 y 65535")
+    if database_url:
         try:
             import uvicorn
 
+            from .webapp.auth import production_mode
             from .webapp.main import create_app
             from .webapp.providers import configured_clients
         except ImportError:
@@ -122,7 +134,8 @@ def main(argv=None):
         except (OpenRouterError, ValueError) as exc:
             parser.error(str(exc))
         uvicorn.run(app,
-                    host=args.host, port=args.port)
+                    host=args.host, port=args.port, proxy_headers=not production_mode(),
+                    workers=1, timeout_graceful_shutdown=25)
     else:
         from .web import serve
         serve(args.host, args.port, args.output, client)

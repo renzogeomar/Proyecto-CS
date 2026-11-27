@@ -6,7 +6,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,9 +14,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..core import ModelError, ModelLimitError
 from ..presentation import present_design
 from ..web import HTML
+from .auth import DemoAuth, install_security, production_mode, secure_page
 from .db import DesignStore
+from .isolation import verify_database_isolation
 from .jobs import JobRunner, validate_artifact
 from .providers import profile_key, public_profile
+from .public_results import public_event, public_result
 from .versions import export_version, regenerate
 
 TERMINAL = {"ok", "error", "cancelled"}
@@ -44,6 +47,8 @@ class VersionInput(BaseModel):
 def create_app(client, database_url, validation_dsn=None, *, max_requirements_chars=6000, clients=None):
     if max_requirements_chars < 1:
         raise ValueError("MAX_REQUIREMENTS_CHARS debe ser mayor que cero")
+    production = production_mode()
+    auth = DemoAuth.from_env(production)
     default = profile_key(client)
     registry = {profile_key(profile): profile for profile in (clients or ())}
     registry[default] = client
@@ -51,6 +56,11 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
     if routers and (len({(item.max_calls_per_day, item.max_runs_per_day) for item in routers}) != 1
                     or any(getattr(item, "database_url", database_url) != database_url for item in routers)):
         raise ValueError("Los perfiles OpenRouter de FastAPI deben compartir la base y los límites diarios")
+    if production:
+        if any(provider != "openrouter" for provider, _ in registry):
+            raise ValueError("Producción solo admite perfiles autorizados de OpenRouter")
+        if not database_url or not validation_dsn or database_url == validation_dsn:
+            raise ValueError("Producción requiere DATABASE_URL y VALIDATION_DATABASE_URL separados")
     quota_profile = routers[0] if routers else None
     store = DesignStore(database_url)
     page = HTML.replace('data-storage="local"', 'data-storage="postgres"')
@@ -58,17 +68,29 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
     @asynccontextmanager
     async def lifespan(app):
         owner_id = uuid4()
-        store.migrate()
-        with store.connect(autocommit=True) as owner:
-            owner.execute("SELECT pg_advisory_lock(hashtextextended(%s, 0))", (str(owner_id),))
-            store.recover_interrupted()
-            app.state.jobs = JobRunner(store, owner_id, validation_dsn)
-            try:
-                yield
-            finally:
-                app.state.jobs.close()
+        if production:
+            verify_database_isolation(database_url, validation_dsn)
+        try:
+            store.migrate()
+        except psycopg.Error:
+            raise RuntimeError("No se pudieron aplicar las migraciones de PostgreSQL.") from None
+        try:
+            with store.connect(autocommit=True) as owner:
+                owner.execute("SELECT pg_advisory_lock(hashtextextended(%s, 0))", (str(owner_id),))
+                store.recover_interrupted()
+                app.state.jobs = JobRunner(store, owner_id, validation_dsn)
+                try:
+                    yield
+                finally:
+                    app.state.jobs.close()
+        except psycopg.Error:
+            raise RuntimeError("La aplicación perdió la disponibilidad de PostgreSQL.") from None
 
-    app = FastAPI(title="Modelador 3FN", lifespan=lifespan)
+    app = FastAPI(title="Modelador 3FN", lifespan=lifespan, openapi_url=None if auth else "/openapi.json")
+    install_security(app, auth)
+
+    def visible(row):
+        return public_result(row) if production else row
 
     @app.exception_handler(psycopg.Error)
     async def database_unavailable(_request, _exc):
@@ -94,9 +116,11 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
     def snapshot(design_id):
         result = get_design(design_id)
         status = result["status"]
+        events = app.state.jobs.events(design_id)
         return {"id": design_id, "status": status, "cancel_requested": result["cancel_requested"],
                 "profile": {"provider": result["provider"], "model": result["model"]},
-                "events": app.state.jobs.events(design_id), "result": present_design(result) if status in TERMINAL else None}
+                "events": [public_event(event) for event in events] if production else events,
+                "result": present_design(visible(result)) if status in TERMINAL else None}
 
     @app.get("/healthz")
     def health():
@@ -121,8 +145,8 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
                 "external_limits": "not_measured"}
 
     @app.get("/", response_class=HTMLResponse)
-    def index():
-        return page
+    def index(request: Request):
+        return secure_page(page, request)
 
     @app.get("/api/designs")
     def recent_designs():
@@ -141,9 +165,9 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
         return {"id": design_id, "job_id": design_id}
 
     @app.get("/designs/{design_id}", response_class=HTMLResponse)
-    def design_page(design_id: UUID):
+    def design_page(request: Request, design_id: UUID):
         get_design(design_id)
-        return page
+        return secure_page(page, request)
 
     @app.get("/api/designs/{design_id}/status")
     def design_status(design_id: UUID):
@@ -171,7 +195,7 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
 
     @app.get("/api/designs/{design_id}/versions/{version}")
     def read_version(design_id: UUID, version: int):
-        return present_design(get_design(design_id, version))
+        return present_design(visible(get_design(design_id, version)))
 
     @app.post("/designs/{design_id}/versions", status_code=201)
     def save_version(design_id: UUID, body: VersionInput):
@@ -188,7 +212,7 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
         version = store.add_version(design_id, body.base_version, artifact, validation)
         if version is None:
             raise HTTPException(409, "Otra edición creó una versión más reciente")
-        return present_design(get_design(design_id, version))
+        return present_design(visible(get_design(design_id, version)))
 
     @app.get("/designs/{design_id}/export/{kind}")
     def download(
@@ -198,7 +222,7 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
         row = get_design(design_id, version)
         if row["artifact"] is None:
             raise HTTPException(409, "El diseño todavía carece de un artefacto")
-        content, media_type = export_version(row, kind)
+        content, media_type = export_version(visible(row), kind)
         extension = {"ddl": "sql", "er": "mmd"}.get(kind, kind)
         name = f"{design_id}-v{row['version']}.{extension}"
         return Response(content, media_type=media_type, headers={"Content-Disposition": f'attachment; filename="{name}"'})

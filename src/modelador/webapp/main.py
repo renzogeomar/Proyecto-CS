@@ -74,6 +74,13 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
         store.ping()
         return {"status": "ok"}
 
+    @app.get("/admin/usage")
+    def usage():
+        if getattr(client, "provider", None) != "openrouter":
+            return {"enabled": False}
+        return store.quota_usage({"calls": ("llamadas", client.max_calls_per_day),
+                                  "designs": ("diseños", client.max_runs_per_day)})
+
     @app.get("/", response_class=HTMLResponse)
     def index():
         return page

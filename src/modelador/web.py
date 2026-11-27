@@ -16,6 +16,8 @@ HTML = r'''<!doctype html>
 <title>Modelador 3FN</title><style>
 :root{font-family:system-ui,sans-serif;color:#192b32;background:#f4f6f5}*{box-sizing:border-box}body{margin:0}header{background:#123b42;color:white;padding:2rem max(2rem,calc((100vw - 1120px)/2))}header h1{margin:0 0 .4rem;font-size:2rem}header p{margin:0;color:#cce3e1}main{max-width:1120px;margin:2rem auto;padding:0 1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}.card{background:white;border:1px solid #d7e1df;border-radius:14px;padding:1.4rem;box-shadow:0 3px 15px #173b4010}.wide{grid-column:1/-1}label{font-weight:700;display:block;margin-bottom:.5rem}textarea{width:100%;min-height:320px;border:1px solid #adc1bd;border-radius:8px;padding:1rem;font:inherit;resize:vertical}button,select{font:inherit}button{background:#087b72;color:white;border:0;border-radius:8px;padding:.8rem 1.2rem;font-weight:700;cursor:pointer}button:disabled{opacity:.5}select{padding:.7rem;border:1px solid #adc1bd;border-radius:8px;margin-right:.6rem}.row{display:flex;align-items:center;gap:.5rem;margin-top:1rem;flex-wrap:wrap}.muted{color:#58706f}pre{white-space:pre-wrap;overflow:auto;background:#eef4f3;padding:1rem;border-radius:8px;font-size:.86rem}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;padding:.55rem;border-bottom:1px solid #dbe5e3}h2{margin-top:0;font-size:1.25rem}.ok{color:#087b72}.bad{color:#a33}details{border-top:1px solid #dbe5e3;padding:.7rem 0}@media(max-width:750px){main{grid-template-columns:1fr}.wide{grid-column:auto}}
 </style></head><body data-storage="local"><header><h1>Modelador autónomo 3FN</h1><p>Requisitos → agentes → dependencias → diccionario → PostgreSQL</p></header><main>
+<section id="quota-panel" class="card wide" hidden aria-live="polite">
+<h2>Cuota de OpenRouter</h2><p id="quota-today"></p><p id="quota-tokens" class="muted"></p></section>
 <section class="card"><h2>Nuevo diseño</h2><label for="req">Requisitos de negocio</label><textarea id="req" placeholder="Describa entidades, relaciones y reglas de negocio..."></textarea>
 <details><summary>Aclarar requisitos</summary>
 <p>Agrega al texto las reglas que puedas confirmar antes de diseñar.</p>
@@ -133,6 +135,23 @@ async function refreshHistory() {
     }));
 }
 
+async function refreshUsage() {
+    if (!persistent) return;
+    try {
+        const quota = await requestJson('/admin/usage');
+        $('quota-panel').hidden = !quota.enabled;
+        if (!quota.enabled) return;
+        const format = new Intl.NumberFormat('es-PE');
+        const counts = (name, data) => name + ' ' + data.used + '/' + data.limit + ' (' + data.remaining + ' disponibles)';
+        $('quota-today').textContent = quota.utc_day + ' UTC · ' + counts('Llamadas', quota.calls) + ' · ' + counts('Diseños', quota.designs);
+        $('quota-tokens').textContent = 'Tokens acumulados · Entrada ' + format.format(quota.tokens.input_tokens)
+            + ' · Salida ' + format.format(quota.tokens.output_tokens)
+            + ' · Razonamiento reportado ' + format.format(quota.tokens.reasoning_tokens);
+    } catch (_error) {
+        if (!$('quota-panel').hidden) $('quota-today').textContent = 'Cuota temporalmente no disponible.';
+    }
+}
+
 function addDependency(determinant = [], dependent = []) {
     const row = document.createElement('div');
     row.className = 'row';
@@ -229,7 +248,7 @@ async function follow(id) {
                     $('mode').value = job.result.mode;
                 }
                 await presentResult(job.result);
-
+                await refreshUsage();
                 $('status').textContent = '';
                 break;
             }
@@ -285,7 +304,7 @@ $('cancel').onclick = async () => {
 };
 if (persistent) {
     refreshHistory().catch(showRequestError);
-
+    refreshUsage();
     const id = location.pathname.split('/').at(2);
     const version = new URLSearchParams(location.search).get('version');
     if (id && version) {

@@ -5,6 +5,7 @@ import os
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from threading import Event
 from uuid import UUID, uuid4
@@ -132,6 +133,35 @@ class WebAppTests(unittest.TestCase):
             self.assertEqual(rejected["checks"], {"generation": "completed", "ddl": "not_run", "normalization": "failed"})
             self.assertEqual(rejected["trace"][0]["output"], answer)
             self.assertIsNone(rejected["version"])
+
+    def test_openrouter_usage_reports_daily_balances_and_lifetime_tokens(self):
+        class RouterClient(FakeClient):
+            provider = "openrouter"
+            max_calls_per_day = 40
+            max_runs_per_day = 10
+
+            def ask(self, system, user, schema=None):
+                raise AssertionError("Consultar cuota no llama al modelo")
+
+        with self.client_for(FakeClient()) as app:
+            self.assertEqual(app.get("/admin/usage").json(), {"enabled": False})
+        with self.client_for(RouterClient()) as app:
+            now = datetime.now(timezone.utc)
+            with self.store.connect() as db:
+                db.execute("INSERT INTO quota VALUES (%s, 'llamadas', 7), (%s, 'diseños', 2), (%s, 'llamadas', 35)",
+                           (now.date(), now.date(), (now - timedelta(days=1)).date()))
+                db.execute("""INSERT INTO usage_ledger (ts, model, input_tokens, output_tokens, reasoning_tokens)
+                    VALUES (%s, 'simulado', 50, 100, 80), (%s, 'simulado', 25, 150, NULL)""",
+                           (now, now - timedelta(days=1)))
+            response = app.get("/admin/usage")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), {
+                "enabled": True, "utc_day": now.date().isoformat(),
+                "calls": {"used": 7, "limit": 40, "remaining": 33},
+                "designs": {"used": 2, "limit": 10, "remaining": 8},
+                "tokens": {"input_tokens": 75, "output_tokens": 250, "reasoning_tokens": 80},
+            })
+            self.assertIn('id="quota-panel"', app.get("/").text)
 
     def test_recovers_orphans_without_marking_another_active_worker(self):
         entered, release = Event(), Event()

@@ -1,5 +1,6 @@
 """Migraciones y transacciones de la base de la aplicación."""
 
+from datetime import datetime, timezone
 from importlib.metadata import files
 from pathlib import Path
 from uuid import uuid4
@@ -134,6 +135,23 @@ class DesignStore:
         with self.connect() as db:
             return db.execute("""SELECT id, status, mode, model, created_at FROM designs
                 ORDER BY created_at DESC, id DESC LIMIT 50""").fetchall()
+
+    def quota_usage(self, limits):
+        day = datetime.now(timezone.utc).date()
+        with self.connect() as db:
+            counts = {
+                row["kind"]: row["count"]
+                for row in db.execute("SELECT kind, count FROM quota WHERE day = %s", (day,))
+            }
+            tokens = db.execute("""SELECT coalesce(sum(input_tokens), 0) AS input_tokens,
+                coalesce(sum(output_tokens), 0) AS output_tokens,
+                coalesce(sum(reasoning_tokens), 0) AS reasoning_tokens
+                FROM usage_ledger""").fetchone()
+        balances = {
+            key: {"used": counts.get(kind, 0), "limit": limit, "remaining": max(0, limit - counts.get(kind, 0))}
+            for key, (kind, limit) in limits.items()
+        }
+        return {"enabled": True, "utc_day": day, **balances, "tokens": tokens}
 
     def ping(self):
         with self.connect() as db:

@@ -17,17 +17,25 @@ class ModelError(ValueError):
     pass
 
 
+class PrimaryKeyError(ModelError):
+    code = "inconsistent_primary_key"
+
+
 def names(items):
-    result = list(items)
-    if not result or len(result) != len(set(result)) or any(not isinstance(x, str) or not IDENT.fullmatch(x) for x in result):
+    result = [] if isinstance(items, str) else list(items)
+    if not result or any(not isinstance(x, str) or not IDENT.fullmatch(x) for x in result) or len(result) != len(set(result)):
         raise ModelError("Los atributos deben ser identificadores snake_case únicos y no vacíos")
     return result
 
 
 def parse_fds(raw, universe):
     universe = set(universe)
+    if not isinstance(raw, list):
+        raise ModelError("Las dependencias funcionales deben ser una lista")
     result = []
     for item in raw:
+        if not isinstance(item, dict) or any(not isinstance(item.get(side), list) for side in ("determinant", "dependent")):
+            raise ModelError("Cada dependencia funcional requiere listas determinant y dependent")
         left = frozenset(names(item["determinant"]))
         right = names(item["dependent"])
         if not left <= universe or not set(right) <= universe:
@@ -102,8 +110,12 @@ def projected_fds(attributes, fds):
 
 def audit_3nf(table, fds):
     attributes = frozenset(names(table["columns"]))
-    if not table["primary_key"] or len(table["primary_key"]) != len(set(table["primary_key"])) or not set(table["primary_key"]) <= attributes:
-        raise ModelError(f"Clave primaria inválida en {table['name']}")
+    try:
+        primary = frozenset(names(table["primary_key"]))
+    except (ModelError, TypeError) as exc:
+        raise PrimaryKeyError(f"Clave primaria vacía o inválida en {table['name']}") from exc
+    if not primary <= attributes:
+        raise PrimaryKeyError(f"Clave primaria con atributos ajenos a la tabla {table['name']}")
     projected = projected_fds(attributes, fds)
     keys = candidate_keys(attributes, projected)
     prime = set().union(*keys) if keys else set()
@@ -116,10 +128,14 @@ def audit_3nf(table, fds):
     for item in sorted(violations, key=lambda x: (len(x["determinant"]), x["determinant"], x["dependent"])):
         if not any(old["dependent"] == item["dependent"] and set(old["determinant"]) <= set(item["determinant"]) for old in minimal):
             minimal.append(item)
+    determined = closure(primary, projected)
+    missing = sorted(attributes - determined)
     return {
-        "table": table["name"], "valid": not minimal,
+        "table": table["name"], "columns": sorted(attributes), "valid": not minimal,
+        "primary_key": list(table["primary_key"]), "primary_key_closure": sorted(determined),
+        "primary_key_missing_attributes": missing,
         "candidate_keys": [sorted(key) for key in keys], "violations": minimal,
-        "primary_key_is_candidate": frozenset(table["primary_key"]) in keys,
+        "primary_key_is_candidate": primary in keys,
     }
 
 
@@ -179,12 +195,9 @@ def audit_model(attributes, raw_fds, tables):
     for table in tables:
         union.extend(projected_fds(table["columns"], fds))
     unpreserved = [{"determinant": sorted(left), "dependent": right} for left, right in fds if right not in closure(left, union)]
-    # La síntesis con una relación que contiene una clave conserva unión sin pérdida.
-    if len(attributes) <= MAX_TABLE_ATTRIBUTES:
-        keys = candidate_keys(attributes, fds)
-        key_relation = any(any(key <= set(t["columns"]) for key in keys) for t in tables)
-    else:
-        key_relation = None
+    # Toda superclave contiene una clave candidata. El cierre evita enumerar las claves del universo.
+    universe = set(attributes)
+    key_relation = any(universe <= closure(table["columns"], fds) for table in tables)
     return {
         "valid_3nf": all(t["valid"] and t["primary_key_is_candidate"] for t in checks),
         "tables": checks, "missing_attributes": missing,
@@ -200,3 +213,25 @@ def require_coverage(audit):
             f"Atributos declarados ausentes: {audit['missing_attributes']}. "
             f"Dependencias declaradas no preservadas: {audit['unpreserved_dependencies']}"
         )
+
+
+def audited_candidate_keys(tables, audit):
+    """Vincula la auditoría con las tablas que van a convertirse en SQL."""
+    checks = {item["table"]: item for item in audit["tables"]}
+    if checks.keys() != {table["name"] for table in tables} or len(checks) != len(audit["tables"]):
+        raise PrimaryKeyError("Las tablas a compilar no coinciden con las auditadas")
+    for table in tables:
+        name = table["name"]
+        check = checks[name]
+        columns, primary = set(table["columns"]), set(table["primary_key"])
+        keys = [set(names(key)) for key in check["candidate_keys"]]
+        if ("columns" in check and set(check["columns"]) != columns) or not keys or any(not key <= columns for key in keys):
+            raise PrimaryKeyError(f"La auditoría de claves no corresponde a las columnas de {name}")
+        if primary not in keys:
+            missing = check.get("primary_key_missing_attributes") if set(check.get("primary_key", ())) == primary else None
+            reason = f" no determina {', '.join(missing)}" if missing else " no es una clave candidata"
+            candidates = "; ".join(f"({', '.join(key)})" for key in check["candidate_keys"])
+            raise PrimaryKeyError(
+                f"La PK ({', '.join(table['primary_key'])}) de {name}{reason}. Claves candidatas: {candidates}"
+            )
+    return {name: check["candidate_keys"] for name, check in checks.items()}

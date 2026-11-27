@@ -79,7 +79,12 @@ class RelationalDDLTests(unittest.TestCase):
         tables = [table("order", "order user group", "order user"),
                   table("group", "user group order", "user group"),
                   table("keyword", "user", "user")]
-        audit = {"tables": [{"table": "order", "candidate_keys": [["order", "user"], ["group", "order"]]}]}
+        attributes = ["order", "user", "group"]
+        audit = audit_model(attributes, [
+            {"determinant": ["order", "user"], "dependent": ["group"]},
+            {"determinant": ["user", "group"], "dependent": ["order"]},
+            {"determinant": ["group", "order"], "dependent": ["user"]},
+        ], tables)
         result = compile_ddl(tables, dictionary(["order", "user", "group"]), audit=audit,
                              relationships=[{"from_entity": "keyword", "to_entity": "order", "cardinality": "1:N"},
                                             {"from_entity": "group", "to_entity": "keyword", "cardinality": "1:N"}])
@@ -94,7 +99,10 @@ class RelationalDDLTests(unittest.TestCase):
     @unittest.skipUnless(DSN, "Configura TEST_QUOTA_DATABASE_URL")
     def test_candidate_keys_and_reserved_columns_execute_in_postgres(self):
         tables = [table("order", "order user group", "order"), table("user", "user", "user")]
-        audit = {"tables": [{"table": "order", "candidate_keys": [["order"], ["group"]]}]}
+        audit = audit_model(["order", "user", "group"], [
+            {"determinant": ["order"], "dependent": ["user", "group"]},
+            {"determinant": ["group"], "dependent": ["order"]},
+        ], tables)
         result = compile_ddl(tables, dictionary(["order", "user", "group"]), audit=audit)
         postgres = validate_postgres(result["ddl"], DSN)
         self.assertEqual(postgres["status"], "passed", postgres)

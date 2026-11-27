@@ -1,0 +1,347 @@
+{
+  "id": "f813ed37-ffa3-4fdf-b984-f7046523f536",
+  "requirements": "quiero realizar una base de datos de un restaurante, donde hay meseros, comensales, cocineros, platillos, mesas y más cosas",
+  "mode": "single",
+  "status": "ok",
+  "provider": "ollama",
+  "model": "qwen3.5:4b",
+  "seconds": 59.295,
+  "version": 1,
+  "postgres": {
+    "detail": "DDL ejecutado y revertido en PostgreSQL",
+    "status": "passed"
+  },
+  "agent_output": {
+    "tables": [
+      {
+        "name": "meseros",
+        "columns": [
+          "mesero_id",
+          "mesero_nombre",
+          "mesero_dni"
+        ],
+        "primary_key": [
+          "mesero_id"
+        ]
+      },
+      {
+        "name": "comensales",
+        "columns": [
+          "comensal_id",
+          "comensal_nombre",
+          "comensal_dni"
+        ],
+        "primary_key": [
+          "comensal_id"
+        ]
+      },
+      {
+        "name": "cocineros",
+        "columns": [
+          "cocinero_id",
+          "cocinero_nombre"
+        ],
+        "primary_key": [
+          "cocinero_id"
+        ]
+      },
+      {
+        "name": "platillos",
+        "columns": [
+          "platillo_id",
+          "platillo_nombre"
+        ],
+        "primary_key": [
+          "platillo_id"
+        ]
+      },
+      {
+        "name": "mesas",
+        "columns": [
+          "mesa_id",
+          "mesa_numero"
+        ],
+        "primary_key": [
+          "mesa_id"
+        ]
+      },
+      {
+        "name": "ordenes",
+        "columns": [
+          "orden_id",
+          "orden_hora_creacion",
+          "estado_orden",
+          "mesero_id",
+          "comensal_id",
+          "platillo_id",
+          "mesa_id"
+        ],
+        "primary_key": [
+          "orden_id"
+        ]
+      }
+    ],
+    "attributes": [
+      "mesero_id",
+      "mesero_nombre",
+      "mesero_dni",
+      "comensal_id",
+      "comensal_nombre",
+      "comensal_dni",
+      "cocinero_id",
+      "cocinero_nombre",
+      "platillo_id",
+      "platillo_nombre",
+      "mesa_id",
+      "mesa_numero",
+      "orden_id",
+      "orden_hora_creacion",
+      "estado_orden"
+    ],
+    "dictionary": [
+      {
+        "name": "mesero_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "description": "Identificador único del mesero"
+      },
+      {
+        "name": "mesero_nombre",
+        "type": "TEXT",
+        "nullable": false,
+        "description": "Nombre completo del mesero"
+      },
+      {
+        "name": "mesero_dni",
+        "type": "TEXT",
+        "nullable": true,
+        "description": "Documento de identidad del mesero"
+      },
+      {
+        "name": "comensal_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "description": "Identificador único del comensal"
+      },
+      {
+        "name": "comensal_nombre",
+        "type": "TEXT",
+        "nullable": false,
+        "description": "Nombre completo del comensal"
+      },
+      {
+        "name": "comensal_dni",
+        "type": "TEXT",
+        "nullable": true,
+        "description": "Documento de identidad del comensal"
+      },
+      {
+        "name": "cocinero_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "description": "Identificador único del cocinero"
+      },
+      {
+        "name": "cocinero_nombre",
+        "type": "TEXT",
+        "nullable": false,
+        "description": "Nombre completo del cocinero"
+      },
+      {
+        "name": "platillo_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "description": "Identificador único del platillo"
+      },
+      {
+        "name": "platillo_nombre",
+        "type": "TEXT",
+        "nullable": false,
+        "description": "Nombre del platillo"
+      },
+      {
+        "name": "mesa_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "description": "Identificador único de la mesa"
+      },
+      {
+        "name": "mesa_numero",
+        "type": "INTEGER",
+        "nullable": false,
+        "description": "Número físico de la mesa"
+      },
+      {
+        "name": "orden_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "description": "Identificador único de la orden"
+      },
+      {
+        "name": "orden_hora_creacion",
+        "type": "TIMESTAMP",
+        "nullable": false,
+        "description": "Hora en la que se creó la orden"
+      },
+      {
+        "name": "estado_orden",
+        "type": "TEXT",
+        "nullable": false,
+        "description": "Estado actual de la orden (ej: pendiente, preparada, servida)"
+      }
+    ],
+    "assumptions": [
+      "Se asume que cada mesero, comensal y cocinero tiene un único identificador único.",
+      "Se asume que una mesa tiene un número único.",
+      "Se asume que el estado de la orden es textual (categoría abierta).",
+      "No se modelan relaciones complejas como múltiples platillos por orden o múltiples comensales por mesa en esta línea base simple.",
+      "Los datos sensibles como DNI se almacenan como texto para evitar problemas de codificación y permitir formatos variables."
+    ],
+    "functional_dependencies": [
+      {
+        "dependent": [
+          "mesero_nombre",
+          "mesero_dni"
+        ],
+        "determinant": [
+          "mesero_id"
+        ]
+      },
+      {
+        "dependent": [
+          "comensal_nombre",
+          "comensal_dni"
+        ],
+        "determinant": [
+          "comensal_id"
+        ]
+      },
+      {
+        "dependent": [
+          "cocinero_nombre"
+        ],
+        "determinant": [
+          "cocinero_id"
+        ]
+      },
+      {
+        "dependent": [
+          "platillo_nombre"
+        ],
+        "determinant": [
+          "platillo_id"
+        ]
+      },
+      {
+        "dependent": [
+          "mesa_numero"
+        ],
+        "determinant": [
+          "mesa_id"
+        ]
+      },
+      {
+        "dependent": [
+          "orden_hora_creacion",
+          "estado_orden"
+        ],
+        "determinant": [
+          "orden_id"
+        ]
+      }
+    ]
+  },
+  "historical_audit": {
+    "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio.",
+    "tables": [
+      {
+        "table": "meseros",
+        "valid": true,
+        "violations": [],
+        "candidate_keys": [
+          [
+            "mesero_id"
+          ]
+        ],
+        "primary_key_is_candidate": true
+      },
+      {
+        "table": "comensales",
+        "valid": true,
+        "violations": [],
+        "candidate_keys": [
+          [
+            "comensal_id"
+          ]
+        ],
+        "primary_key_is_candidate": true
+      },
+      {
+        "table": "cocineros",
+        "valid": true,
+        "violations": [],
+        "candidate_keys": [
+          [
+            "cocinero_id"
+          ]
+        ],
+        "primary_key_is_candidate": true
+      },
+      {
+        "table": "platillos",
+        "valid": true,
+        "violations": [],
+        "candidate_keys": [
+          [
+            "platillo_id"
+          ]
+        ],
+        "primary_key_is_candidate": true
+      },
+      {
+        "table": "mesas",
+        "valid": true,
+        "violations": [],
+        "candidate_keys": [
+          [
+            "mesa_id"
+          ]
+        ],
+        "primary_key_is_candidate": true
+      },
+      {
+        "table": "ordenes",
+        "valid": false,
+        "violations": [
+          {
+            "dependent": "estado_orden",
+            "determinant": [
+              "orden_id"
+            ]
+          },
+          {
+            "dependent": "orden_hora_creacion",
+            "determinant": [
+              "orden_id"
+            ]
+          }
+        ],
+        "candidate_keys": [
+          [
+            "comensal_id",
+            "mesa_id",
+            "mesero_id",
+            "orden_id",
+            "platillo_id"
+          ]
+        ],
+        "primary_key_is_candidate": false
+      }
+    ],
+    "valid_3nf": false,
+    "missing_attributes": [],
+    "contains_candidate_key": null,
+    "unpreserved_dependencies": []
+  },
+  "historical_ddl": "CREATE TABLE meseros (\n    mesero_id BIGINT NOT NULL,\n    mesero_nombre TEXT NOT NULL,\n    mesero_dni TEXT,\n    PRIMARY KEY (mesero_id)\n);\n\nCREATE TABLE comensales (\n    comensal_id BIGINT NOT NULL,\n    comensal_nombre TEXT NOT NULL,\n    comensal_dni TEXT,\n    PRIMARY KEY (comensal_id)\n);\n\nCREATE TABLE cocineros (\n    cocinero_id BIGINT NOT NULL,\n    cocinero_nombre TEXT NOT NULL,\n    PRIMARY KEY (cocinero_id)\n);\n\nCREATE TABLE platillos (\n    platillo_id BIGINT NOT NULL,\n    platillo_nombre TEXT NOT NULL,\n    PRIMARY KEY (platillo_id)\n);\n\nCREATE TABLE mesas (\n    mesa_id BIGINT NOT NULL,\n    mesa_numero INTEGER NOT NULL,\n    PRIMARY KEY (mesa_id)\n);\n\nCREATE TABLE ordenes (\n    orden_id BIGINT NOT NULL,\n    orden_hora_creacion TIMESTAMP NOT NULL,\n    estado_orden TEXT NOT NULL,\n    mesero_id BIGINT NOT NULL,\n    comensal_id BIGINT NOT NULL,\n    platillo_id BIGINT NOT NULL,\n    mesa_id BIGINT NOT NULL,\n    PRIMARY KEY (orden_id)\n);\n\nALTER TABLE ordenes ADD FOREIGN KEY (mesero_id) REFERENCES meseros (mesero_id);\n\nALTER TABLE ordenes ADD FOREIGN KEY (comensal_id) REFERENCES comensales (comensal_id);\n\nALTER TABLE ordenes ADD FOREIGN KEY (platillo_id) REFERENCES platillos (platillo_id);\n\nALTER TABLE ordenes ADD FOREIGN KEY (mesa_id) REFERENCES mesas (mesa_id);\n"
+}

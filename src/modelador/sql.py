@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 
-from .core import IDENT, ModelError, names
+from .core import IDENT, ModelError, audited_candidate_keys, names
 
 ALLOWED_TYPES = {"TEXT", "INTEGER", "BIGINT", "NUMERIC", "BOOLEAN", "DATE", "TIMESTAMP", "UUID"}
 MAX_IDENTIFIER_LENGTH = 63
@@ -100,10 +100,10 @@ def compile_ddl(tables, dictionary, coder=None, *, audit=None, relationships=())
         if column["type"] not in ALLOWED_TYPES:
             raise ModelError(f"Tipo de diccionario no permitido: {name}={column['type']}")
 
+    candidate_keys = audited_candidate_keys(tables, audit) if audit is not None else {}
     references = derive_foreign_keys(tables)
     cycles = _reference_cycles(references)
     warnings = [f"Ciclo de claves foráneas entre: {', '.join(cycle)}" for cycle in cycles]
-    candidate_keys = {check["table"]: check["candidate_keys"] for check in (audit or {}).get("tables", [])}
 
     statements = []
     primary_keys = {}

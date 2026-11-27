@@ -90,7 +90,9 @@ class WebAppTests(unittest.TestCase):
             self.assertIn("CREATE TABLE", result["artifact"]["ddl"])
             self.assertEqual(result["trace"][0]["agent"], "single")
             self.assertEqual(result["postgres"]["status"], "unavailable")
-            self.assertEqual(result["checks"], {"generation": "completed", "ddl": "unavailable", "normalization": "passed"})
+            self.assertEqual(result["checks"], {"generation": "completed", "json": "passed", "structure": "passed",
+                                                "ddl": "unavailable", "normalization": "passed", "attributes": "passed",
+                                                "dependencies": "passed", "lossless_join": "passed"})
 
         with self.client_for(FakeClient()) as restarted:
             self.assertEqual(restarted.get(f"/designs/{design_id}").status_code, 200)
@@ -121,7 +123,9 @@ class WebAppTests(unittest.TestCase):
                                               "postgres": evidence["postgres"], "trace": [{"output": answer}]})
             before = self.store.get(historical_id)
             historical = app.get(f"/api/designs/{historical_id}/versions/1").json()
-            self.assertEqual(historical["checks"], {"generation": "completed", "ddl": "passed", "normalization": "failed"})
+            self.assertEqual(historical["checks"], {"generation": "completed", "json": "passed", "structure": "failed",
+                                                    "ddl": "passed", "normalization": "failed", "attributes": "passed",
+                                                    "dependencies": "passed", "lossless_join": "unverified"})
             self.assertIn("cardinalidades", historical["requirements_review"]["warnings"][0])
             self.assertEqual(historical["requirements_review"]["assumptions"], answer["assumptions"])
             self.assertEqual(app.get(f"/designs/{historical_id}/export/ddl?version=1").text, evidence["historical_ddl"])
@@ -133,7 +137,9 @@ class WebAppTests(unittest.TestCase):
             new_id = response.json()["id"]
             rejected = self.wait_for_result(app, new_id)
             self.assertEqual(rejected["error_code"], "inconsistent_primary_key")
-            self.assertEqual(rejected["checks"], {"generation": "completed", "ddl": "not_run", "normalization": "failed"})
+            self.assertEqual(rejected["checks"], {"generation": "completed", "json": "passed", "structure": "failed",
+                                                  "ddl": "not_run", "normalization": "failed", "attributes": "passed",
+                                                  "dependencies": "passed", "lossless_join": "failed"})
             self.assertEqual(rejected["trace"][0]["output"], answer)
             self.assertIsNone(rejected["version"])
 

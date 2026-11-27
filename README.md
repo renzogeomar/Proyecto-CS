@@ -131,7 +131,11 @@ modelador --provider ollama --model qwen3.5:4b serve --timeout 240
 
 Para un diseño complejo, el modo multi reparte el análisis, el
 diccionario y la codificación. Si el caso supera los 30 atributos
-admitidos por la síntesis, divide los requisitos en módulos.
+admitidos por la síntesis, divide los requisitos en módulos. Un límite
+interno produce `case_attribute_limit` o `table_attribute_limit` y
+termina en el primer análisis que lo alcanza. La integración global
+de módulos requiere una auditoría propia.
+[Límites del núcleo y comandos manuales](docs/architecture/limites-y-modulos.md).
 
 ## Uso
 

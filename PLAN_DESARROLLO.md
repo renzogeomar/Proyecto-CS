@@ -91,7 +91,7 @@ validar de extremo a extremo desde la web desplegada.
 
 | Archivo | Qué hace | Observación relevante |
 |---|---|---|
-| `src/modelador/core.py` | DF, cierre, cobertura canónica, claves candidatas, proyección, síntesis 3FN, `audit_model` | Es la parte más sólida. Solo biblioteca estándar. `projected_fds` es O(2^n) (límite 14 atributos por tabla, 30 en total) |
+| `src/modelador/core.py` | DF, cierre, cobertura canónica, claves candidatas, proyección, síntesis 3FN, `audit_model` | Es la parte más sólida. Solo biblioteca estándar. La proyección exacta puede ser exponencial. Se mantienen 14 atributos por tabla y 30 por caso de síntesis. |
 | `src/modelador/agents.py` | Prompts, esquemas JSON, validación de respuestas | Los esquemas ya usan `additionalProperties: false` y todas las claves en `required` |
 | `src/modelador/pipeline.py` | `design()`, reintentos con retroalimentación, respaldo del `coder` | **Acoplado a Ollama:** `_agent` y `design()` hacen `isinstance(client, Ollama)` para pasar el esquema y el progreso |
 | `src/modelador/sql.py` | `render_ddl` | Las claves foráneas se deducen con una heurística (la PK de otra tabla está contenida en las columnas de esta). No genera UNIQUE, CHECK ni índices. No protege contra palabras reservadas |
@@ -413,16 +413,43 @@ guardada con un proceso simulado. La suite pasó 98 pruebas y
 74 subpruebas con PostgreSQL local.
 [Regresión de Ollama](tests/test_ollama_recovery.py).
 
-La siguiente prueba manual usa contexto 8192 y
-`num_predict=4096`. Esa configuración da margen para los 574
-tokens de entrada observados y la nueva salida máxima. La
-suficiencia del presupuesto y el resultado del diseño se
-verificarán en la prueba real. El fragmento ya contiene 39
-atributos. El modo multi reparte las etapas y la síntesis
-actual admite hasta 30 atributos por caso, por lo que una
-prueba multi de alcance similar requiere dividir los requisitos
-en módulos con identificadores compartidos.
-[Procedimiento y códigos de error](README.md#recuperación-de-json-en-ollama).
+La prueba real posterior `3901f9e6-9fdd-461b-9eed-1fa107cd82c9`
+usó **modo multi** con `num_ctx=8192` y `num_predict=4096`.
+El analista produjo tres objetos con `done_reason=stop`, 37, 39 y 39
+atributos, y 1791, 1752 y 1752 tokens de salida. El auditor
+determinista rechazó los tres en la síntesis por superar el límite
+del caso. No llegaron al diccionario, codificador ni PostgreSQL.
+[Traza de la prueba multi](runs/prueba-restaurante/restaurante_ampliado.json).
+
+### 2.9 Límites del núcleo y dominios complejos [P0]
+
+Los límites se conservan. `MAX_CASE_ATTRIBUTES=30` se aplica en
+`synthesize_3nf` y `MAX_TABLE_ATTRIBUTES=14` en la proyección y
+auditoría exactas. Las ejecuciones nuevas devuelven el código
+`case_attribute_limit` o `table_attribute_limit` con el tamaño
+observado y el máximo. El pipeline conserva el análisis y termina
+al primer rechazo de este tipo. Los errores de generación tienen
+sus códigos y conservan la recuperación configurable existente
+fuera del benchmark. Las cuotas del proveedor se aplican a
+cada llamada.
+
+La auditoría reutiliza una base proyectada equivalente por tabla
+y el cierre usa un índice de reglas. La búsqueda exacta de claves
+y la proyección todavía pueden ser exponenciales. Las pruebas
+comparan cierres, cobertura, claves y 3FN con un oráculo exhaustivo
+y prueban los bordes de 14 y 30 atributos. Se conservan los resultados
+históricos y se guardan las pruebas nuevas por revisión de código.
+
+La integración modular automática queda pendiente de verificar
+la teoría global, las referencias entre módulos y la unión sin
+pérdida de las descomposiciones. Mientras tanto, los casos fuera
+de límite deben acotarse o aclararse. La regresión de restaurante
+acotado verifica PK, FK, 3FN de las tablas, preservación de DF y
+ejecución del DDL en PostgreSQL. La prueba identifica por separado
+la ausencia de una relación que contenga una clave del universo.
+La suite pasó 113 pruebas y 100 subpruebas con PostgreSQL local.
+
+[Complejidad, arquitectura y comandos manuales](docs/architecture/limites-y-modulos.md).
 
 ---
 

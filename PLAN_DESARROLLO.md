@@ -325,6 +325,62 @@ serie nueva. El benchmark guarda el commit y las huellas SHA-256 del
 código, los prompts y el archivo de casos para distinguirlas.
 [Comandos del informe](docs/experiments/ollama.md#generar-tablas-y-figuras).
 
+### 2.7 Regresión de claves primarias en FastAPI
+
+La versión 1 del diseño de restaurante
+`f813ed37-ffa3-4fdf-b984-f7046523f536` se recuperó de PostgreSQL.
+La prueba real usó Ollama `qwen3.5:4b` en modo single y tardó 59,295 s.
+PostgreSQL aceptó el DDL. La auditoría conservó `valid_3nf=false` con cero
+atributos faltantes y cero dependencias declaradas sin preservar.
+[Exportación local de la versión original](runs/evidencias-fastapi/restaurante_f813ed37-ffa3-4fdf-b984-f7046523f536_v1.json).
+
+El agente propuso `PRIMARY KEY (orden_id)` y declaró
+`orden_id → {estado_orden, orden_hora_creacion}`. El cierre de `orden_id`
+en `ordenes` contiene esos dos atributos y el propio identificador.
+Quedan fuera `comensal_id`, `mesa_id`, `mesero_id` y `platillo_id`.
+La única clave candidata calculada contiene estos cuatro atributos
+junto con `orden_id`. Las dos dependencias de `orden_id` violan 3FN
+en esa tabla porque su determinante es una parte propia de la clave
+y sus dependientes no pertenecen a una clave candidata. El DDL
+histórico tomó la PK propuesta del agente y PostgreSQL pudo crear
+esa restricción de unicidad.
+
+En diseños nuevos, el compilador comprueba que toda PK esté en la
+auditoría como candidata de su tabla. Rechaza superclaves no mínimas
+y atributos que no determinan la tabla. El modo single conserva la
+respuesta y el cierre de la PK en la traza si la salida se rechaza.
+La síntesis multiagente deriva claves de las dependencias declaradas.
+Las pruebas reproducen el caso con un cliente simulado y ejecutan
+el DDL histórico en la base de pruebas. La suite pasó 88 pruebas y 54
+subpruebas con PostgreSQL local.
+[Regresión independiente](tests/test_restaurant_regression.py).
+
+FastAPI presenta tres estados independientes. **Generación completada**
+indica que el modelo produjo una respuesta evaluable. **DDL válido**
+requiere ejecución en la base de validación. **Normalización aprobada**
+requiere que el resultado supere la auditoría de los atributos y
+dependencias declarados. La página presenta los supuestos del agente,
+advierte cuando faltan cardinalidades explícitas y ofrece **Aclarar
+requisitos** antes de enviar el texto. El usuario puede seguir
+generando directamente.
+
+#### Lectura del informe estándar existente
+
+`runs/informe-estandar-repeticion1` incluye las 36 corridas válidas.
+La incidencia es una preparación preliminar warm de DeepSeek raw-prefill
+para `pedidos_tienda` single. Solo quedó `experiment.json`, donde Ollama
+confirmó que liberó el modelo de memoria. Carece de `resources.csv` y `summary.csv`. El
+registro no identifica por qué se detuvo, y la corrida queda fuera de
+la matriz estándar.
+
+En orden Qwen 4B, Qwen 9B y DeepSeek estándar, la columna `success` del
+analizador entrega **12, 10 y 0**, y `integral_success` entrega
+**12, 8 y 0**. El `success` original de los JSON se presenta como
+`historical_success` y entrega **12, 12 y 0**. La diferencia entre 10
+y 8 en Qwen 9B corresponde a los dos diseños single de
+`pedidos_tienda` con dependencias inexactas y `inferred_3nf=false`.
+[Definiciones y comandos](docs/experiments/ollama.md#generar-tablas-y-figuras).
+
 ---
 
 ## Fase 3. Backend y persistencia (Días 5–6)
@@ -349,9 +405,11 @@ versión. La escritura rechaza una edición cuya versión base quedó
 desactualizada. Las pruebas de integración usan PostgreSQL local y un
 cliente simulado.
 
-Quedan pendientes el editor de dependencias en la página, la exportación
-del diagrama ER, la pantalla de cuotas, la autenticación y la validación
-desde Render.
+La página permite editar DF, elegir una versión, consultar los cambios
+por versión, copiar DDL y descargar Mermaid ER. Con OpenRouter, muestra
+la cuota diaria UTC restante y los tokens acumulados en PostgreSQL.
+La vista ER embebida, la autenticación y la validación desde Render
+siguen pendientes.
 
 ### 3.1 Estructura
 Crea el paquete `src/modelador/webapp/`:
@@ -430,7 +488,7 @@ Un ejecutor de ~40 líneas: crea la tabla `schema_migrations`, aplica en orden l
 ### 3.7 Edición de DF y regeneración **sin LLM**  [P1, valor alto]
 Es lo que convierte el prototipo en una herramienta: si el LLM se equivoca en una DF, el usuario la corrige.
 - La página muestra las DF inferidas como filas editables (determinante → dependiente): añadir, borrar, modificar.
-- `POST /designs/{id}/versions` recibe la lista de DF, reutiliza los atributos y el diccionario de la última versión, vuelve a ejecutar de forma determinista `parse_fds` → `synthesize_3nf` → `audit_model` → `render_ddl` → validación en PostgreSQL, y guarda una nueva versión con `source = 'manual_edit'`. Si aparecen atributos nuevos sin definición, asígnales `TEXT` y `nullable = true`, y avísalo.
+- `POST /designs/{id}/versions` recibe la lista de DF, reutiliza los atributos y el diccionario de la última versión, vuelve a ejecutar de forma determinista `parse_fds` → `synthesize_3nf` → `audit_model` → `compile_ddl` → validación en PostgreSQL, y guarda una nueva versión con `source = 'manual_edit'`. Si aparecen atributos nuevos sin definición, asígnales `TEXT` y `nullable = true`, y avísalo.
 - No llama al LLM, así que **no consume presupuesto**.
 - Muestra un resumen de cambios respecto a la versión anterior (tablas añadidas, eliminadas y modificadas).
 - **Criterio:** en el caso de matrícula, borrar la DF `professor_id → professor_name` produce una versión nueva coherente y el DDL valida.

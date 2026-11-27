@@ -381,11 +381,56 @@ y 8 en Qwen 9B corresponde a los dos diseños single de
 `pedidos_tienda` con dependencias inexactas y `inferred_3nf=false`.
 [Definiciones y comandos](docs/experiments/ollama.md#generar-tablas-y-figuras).
 
+### 2.8 Restaurante detallado y recuperación de JSON de Ollama [P0]
+
+El diseño single `2cfe9561-ebbe-4b68-aa6f-3f36bc4357f2` con
+`qwen3.5:4b` terminó en error después de 61,119 s y quedó guardado
+con su traza y sin versión. La ejecución configuró contexto 4096,
+`num_predict=1536`, semilla 42, temperatura 0, `think=false`
+y un plazo de 240 s por consulta.
+[Exportación local de la ejecución](runs/evidencias-fastapi/restaurante_2cfe9561-ebbe-4b68-aa6f-3f36bc4357f2_fallo.json).
+
+Ollama registró `done_reason=length`, 574 tokens de entrada,
+1536 de salida y cero caracteres de razonamiento. La carga tomó
+14,225 s, el primer fragmento llegó a los 14,829 s y la generación
+duró 46,279 s. El fragmento tiene 4766 caracteres y termina después
+de la coma que sigue a `"name": "mesero_telefono"` dentro del
+diccionario. La posición del error es el fin del fragmento
+(línea 196, columna 33). La evidencia confirma truncamiento por
+`num_predict`. Los 2110 tokens reportados quedan por debajo de los
+4096 configurados y el servidor no informó un error de contexto.
+
+En diseños nuevos, el adaptador distingue JSON malformado,
+JSON incompleto, presupuesto de salida agotado, contexto
+reportado como agotado, longitud sin causa identificada,
+respuesta vacía e incumplimiento de JSON Schema. Conserva
+fragmentos, posición del parser y telemetría por intento.
+La aplicación puede pedir una generación nueva y compacta una
+vez por rol. Conserva el esquema y aplica después las validaciones
+relacionales. El benchmark ejecuta su intento original sin esta
+recuperación. La prueba del restaurante reproduce la salida
+guardada con un proceso simulado. La suite pasó 98 pruebas y
+74 subpruebas con PostgreSQL local.
+[Regresión de Ollama](tests/test_ollama_recovery.py).
+
+La siguiente prueba manual usa contexto 8192 y
+`num_predict=4096`. Esa configuración da margen para los 574
+tokens de entrada observados y la nueva salida máxima. La
+suficiencia del presupuesto y el resultado del diseño se
+verificarán en la prueba real. El fragmento ya contiene 39
+atributos. El modo multi reparte las etapas y la síntesis
+actual admite hasta 30 atributos por caso, por lo que una
+prueba multi de alcance similar requiere dividir los requisitos
+en módulos con identificadores compartidos.
+[Procedimiento y códigos de error](README.md#recuperación-de-json-en-ollama).
+
 ---
 
 ## Fase 3. Backend y persistencia (Días 5–6)
 
-**Persistencia local verificada.** Con `DATABASE_URL`, `modelador serve`
+**Persistencia local aprobada.** El usuario verificó personalmente que
+los diseños siguen disponibles al reiniciar FastAPI. Con
+`DATABASE_URL`, `modelador serve`
 arranca FastAPI y aplica las migraciones 001–003. Los diseños tienen un
 ID estable y guardan estado, requisitos, traza y opciones del proveedor.
 Los diseños completos guardan la versión 1, su artefacto y el resultado

@@ -80,6 +80,59 @@ dentro de una transacción y ejecuta `ROLLBACK`. Si no configuras PostgreSQL, el
 programa sigue generando y auditando el diseño e informa si pudo ejecutar el
 DDL. Puedes usar `--postgres-dsn` o las variables de conexión que lee `psql`.
 
+## Recuperación de JSON en Ollama
+
+En la web y en `modelador design`, el adaptador envía el JSON Schema
+a Ollama y también lo valida localmente. Ante un fallo recuperable,
+la aplicación solicita una generación completa y compacta con el
+mismo esquema. Cada rol dispone de un reintento de recuperación.
+`OLLAMA_JSON_RETRIES=0` lo desactiva. El comando `benchmark` deja
+esta recuperación desactivada y conserva las reglas de cada etapa.
+
+Si Ollama agota un `OLLAMA_NUM_PREDICT` explícito, el reintento
+puede usar un límite superior autorizado por
+`OLLAMA_RETRY_NUM_PREDICT`. La aplicación acota ese valor con el
+contexto solicitado, los tokens de entrada reportados y un
+margen de 128 tokens. Si faltan los datos para calcular el margen,
+se conserva el presupuesto original. La aplicación conserva el
+contexto y el plazo por consulta. Un límite de contexto confirmado
+requiere ajustar la configuración o acotar los requisitos antes de
+reintentar.
+[Parámetros de generación de Ollama](https://github.com/ollama/ollama/blob/main/docs/modelfile.mdx#parameter) y [contexto en Ollama](https://docs.ollama.com/context-length).
+
+| Código | Evidencia |
+|---|---|
+| `ollama_output_limit` | JSON incompleto o vacío, `done_reason=length` y se alcanzó el `num_predict` de ese intento. |
+| `ollama_context_limit` | Ollama informó explícitamente un límite de contexto. |
+| `ollama_length_limit` | Ollama informó `length` sin datos concluyentes sobre qué límite se alcanzó. |
+| `ollama_json_incomplete` | El fragmento termina antes de que el JSON se complete. |
+| `ollama_json_invalid` | La salida tiene sintaxis JSON incorrecta. |
+| `ollama_content_empty` | El canal de respuesta está vacío sin evidencia de un límite. |
+| `ollama_schema_mismatch` | El JSON se pudo decodificar y falla el esquema. |
+
+La traza registra `attempt`, `started_at`, `seconds`, las opciones
+efectivas de Ollama y `retry_of`. En un fallo registra también
+`partial_response`, `error_code` y la telemetría disponible, incluidos
+tokens, `done_reason` y posición del parser.
+
+Para probar solo el cambio de presupuesto del restaurante desde la web,
+arranca FastAPI con los valores siguientes y repite el mismo texto en
+modo single. El primer intento usa el nuevo límite de 4096.
+
+```bash
+export DATABASE_URL=postgresql:///modelador_app_dev
+export VALIDATION_DATABASE_URL=postgresql:///modelador_lab
+export OLLAMA_CONTEXT_LENGTH=8192 OLLAMA_NUM_PREDICT=4096
+export OLLAMA_THINK=false OLLAMA_TEMPERATURE=0 OLLAMA_SEED=42
+export OLLAMA_JSON_RETRIES=0
+unset OLLAMA_RETRY_NUM_PREDICT
+modelador --provider ollama --model qwen3.5:4b serve --timeout 240
+```
+
+Para un diseño complejo, el modo multi reparte el análisis, el
+diccionario y la codificación. Si el caso supera los 30 atributos
+admitidos por la síntesis, divide los requisitos en módulos.
+
 ## Uso
 
 Ejecuta estos comandos desde la raíz. Sustituye `modelador_lab` por el nombre

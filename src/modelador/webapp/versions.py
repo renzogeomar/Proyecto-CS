@@ -1,7 +1,7 @@
 """Reconstrucción determinista y exportación de versiones guardadas."""
 
 from ..agents import name_tables, validate_dictionary
-from ..core import audit_model, parse_fds, synthesize_3nf
+from ..core import audit_model, parse_fds, require_synthesis_audit, synthesize_3nf
 from ..export import export_design
 from ..sql import compile_ddl
 
@@ -22,6 +22,7 @@ def regenerate(previous, dependencies):
     before = {table["name"]: table for table in previous["tables"]}
     after = {table["name"]: table for table in tables}
     audit = audit_model(attributes, dependencies, tables)
+    require_synthesis_audit(audit)
     return {
         "analysis": {**analysis, "attributes": attributes, "functional_dependencies": dependencies},
         "tables": tables,

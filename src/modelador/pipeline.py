@@ -24,6 +24,7 @@ from .core import (
     audit_model,
     parse_fds,
     require_coverage,
+    require_synthesis_audit,
     synthesize_3nf,
 )
 from .sql import compile_ddl
@@ -145,9 +146,7 @@ def _design_multi(client, requirements, trace, retries, should_cancel, recovery)
         fds = parse_fds(analysis["functional_dependencies"], attrs)
         tables = name_tables(synthesize_3nf(attrs, fds), analysis["entities"])
         audit = audit_model(attrs, analysis["functional_dependencies"], tables)
-        require_coverage(audit)
-        if not audit["valid_3nf"] or audit["contains_candidate_key"] is False:
-            raise ModelError(f"Auditoría de 3FN fallida: {audit}")
+        require_synthesis_audit(audit)
         return analysis, tables, audit
 
     analysis, tables, audit = _retry_stage("analyst", analyze_and_audit, trace, client, retries)

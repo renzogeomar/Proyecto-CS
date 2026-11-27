@@ -13,6 +13,7 @@ from itertools import combinations
 IDENT = re.compile(r"^[a-z][a-z0-9_]*$")
 MAX_CASE_ATTRIBUTES = 30
 MAX_TABLE_ATTRIBUTES = 14
+MAX_CHASE_WORK = 250_000
 
 
 class ModelError(ValueError):
@@ -220,20 +221,18 @@ def synthesize_3nf(attributes, fds):
         groups.setdefault(left, set(left)).add(right)
     relations = [(key, frozenset(value)) for key, value in groups.items()]
     relations = [(key, value) for key, value in relations if not any(value < other for _, other in relations)]
-    if len(attributes) <= MAX_TABLE_ATTRIBUTES:
-        all_keys = _candidate_keys(universe, fds, expand)
-    else:
-        # Para universos grandes, buscar una clave mediante reducción codiciosa.
-        key = universe.copy()
-        for attr in sorted(universe):
-            if universe <= expand(key - {attr}):
-                key.remove(attr)
-        all_keys = [frozenset(key)]
-    key = min(all_keys, key=lambda x: (len(x), sorted(x)))
-    if not any(key <= value for _, value in relations):
+    # La síntesis clásica solo necesita añadir una relación si ninguna contiene una clave.
+    if not any(universe <= expand(columns) for _, columns in relations):
+        if len(attributes) <= MAX_TABLE_ATTRIBUTES:
+            key = min(_candidate_keys(universe, fds, expand), key=lambda x: (len(x), sorted(x)))
+        else:
+            # Para universos grandes, reducir una superclave hasta hacerla mínima.
+            key = universe.copy()
+            for attr in sorted(universe):
+                if universe <= expand(key - {attr}):
+                    key.remove(attr)
+            key = frozenset(key)
         relations.append((key, key))
-    if not relations:
-        relations = [(key, frozenset(attributes))]
     tables = []
     used = set()
     for index, (determinant, columns) in enumerate(relations, 1):
@@ -248,6 +247,44 @@ def synthesize_3nf(attributes, fds):
         primary_key = min(local_keys, key=lambda x: (len(x), sorted(x)))
         tables.append({"name": name, "columns": sorted(columns), "primary_key": sorted(primary_key)})
     return tables
+
+
+def _lossless_join(attributes, relations, fds):
+    """Chase de DF: un cero en una columna representa su símbolo distinguido."""
+    column_index = {name: index for index, name in enumerate(attributes)}
+    rules = [(tuple(column_index[name] for name in sorted(left)), column_index[right]) for left, right in fds]
+    work_per_pass = len(relations) * (len(attributes) + sum(len(left) + 1 for left, _ in rules))
+    if work_per_pass > MAX_CHASE_WORK:
+        return None, "work_limit"
+    rows = [tuple(0 if name in columns else index for name in attributes)
+            for index, columns in enumerate(relations, 1)]
+    parents = [list(range(len(rows) + 1)) for _ in attributes]
+
+    def root(column, symbol):
+        tree = parents[column]
+        while tree[symbol] != symbol:
+            tree[symbol] = tree[tree[symbol]]
+            symbol = tree[symbol]
+        return symbol
+
+    work = 0
+    while work + work_per_pass <= MAX_CHASE_WORK:
+        work += work_per_pass
+        if any(all(root(column, symbol) == 0 for column, symbol in enumerate(row)) for row in rows):
+            return True, "distinguished_row"
+        changed = False
+        for left, right in rules:
+            groups = {}
+            for row in rows:
+                signature = tuple(root(column, row[column]) for column in left)
+                symbol = root(right, row[right])
+                other = root(right, groups.setdefault(signature, symbol))
+                if symbol != other:
+                    parents[right][max(symbol, other)] = min(symbol, other)
+                    changed = True
+        if not changed:
+            return False, "fixed_point"
+    return None, "work_limit"
 
 
 def audit_model(attributes, raw_fds, tables):
@@ -275,7 +312,11 @@ def audit_model(attributes, raw_fds, tables):
     unpreserved = [{"determinant": sorted(left), "dependent": right} for left, right in fds if right not in preservation(left)]
     # Toda superclave contiene una clave candidata.
     key_relation = any(universe <= expand(columns) for _, columns in relations)
+    lossless, reason = (None, "missing_attributes") if missing else _lossless_join(
+        attributes, [columns for _, columns in relations], fds,
+    )
     return {
+        "lossless_join": lossless, "lossless_join_reason": reason,
         "valid_3nf": all(t["valid"] and t["primary_key_is_candidate"] for t in checks),
         "tables": checks, "missing_attributes": missing,
         "unpreserved_dependencies": unpreserved,
@@ -290,6 +331,12 @@ def require_coverage(audit):
             f"Atributos declarados ausentes: {audit['missing_attributes']}. "
             f"Dependencias declaradas no preservadas: {audit['unpreserved_dependencies']}"
         )
+
+
+def require_synthesis_audit(audit):
+    require_coverage(audit)
+    if not audit["valid_3nf"] or audit["lossless_join"] is False:
+        raise ModelError(f"Auditoría de la síntesis fallida: {audit}")
 
 
 def audited_candidate_keys(tables, audit):

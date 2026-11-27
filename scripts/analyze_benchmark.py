@@ -20,7 +20,7 @@ PEAKS = {
     "vram_used_mib": "VRAM (MiB)",
     "gpu_percent": "GPU (%)",
 }
-QUALITY = ("fd_precision", "fd_recall", "inferred_3nf", "gold_3nf", "schema_success", "full_agent_success")
+QUALITY = ("fd_precision", "fd_recall", "inferred_3nf", "lossless_join", "gold_3nf", "schema_success", "full_agent_success")
 SUCCESS_CRITERIA = ("generation_success", "structural_success", "ddl_success", "integral_success")
 PROVENANCE_DIGESTS = ("code_sha256", "prompts_sha256", "cases_sha256")
 TIMING_FIELDS = ("n", "median", "mean", "stdev", "min", "max")
@@ -205,7 +205,7 @@ def profile_row(csv_row, record, metadata, samples, measurement, root, design_pa
 
     trace = run.get("trace", [])
     errors = [run.get("error") or "", *(step.get("error") or "" for step in trace if step.get("status") == "error")]
-    timed_out = run.get("error_code") == "ollama_timeout" or any(TIMEOUT.search(error) for error in errors)
+    timed_out = run.get("error_code") in ("ollama_timeout", "provider_timeout") or any(TIMEOUT.search(error) for error in errors)
     completed = status == "ok" and not timed_out
     postgres = record.get("postgres", {}).get("status") or csv_row.get("postgres_status") or "unknown"
     if mode == "single":
@@ -256,7 +256,7 @@ def profile_row(csv_row, record, metadata, samples, measurement, root, design_pa
         structural = None
     else:
         structural = (audit["valid_3nf"] is True and not audit["missing_attributes"] and not audit["unpreserved_dependencies"]
-                      and audit.get("contains_candidate_key") is not False)
+                      and (audit["lossless_join"] is True if "lossless_join" in audit else audit.get("contains_candidate_key") is not False))
     outcome = {
         "generation_success": completed,
         "structural_success": structural,

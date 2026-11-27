@@ -67,7 +67,7 @@ def score(result, expected, postgres=None):
     agents_completed = result["mode"] == "single" or artifact.get("coder_status") == "ok"
     outcomes["structural_success"] = (
         local["valid_3nf"] and not local["missing_attributes"] and not local["unpreserved_dependencies"]
-        and local["contains_candidate_key"] is not False
+        and (local["lossless_join"] is True if "lossless_join" in local else local["contains_candidate_key"] is not False)
     )
     outcomes["integral_success"] = (
         passed and precision == 1 and recall == 1 and local["valid_3nf"] and outcomes["ddl_success"]
@@ -76,7 +76,7 @@ def score(result, expected, postgres=None):
             "reference_unpreserved_dependencies": reference_audit["unpreserved_dependencies"] if reference_audit else None,
             "success": passed, "schema_success": passed, "ddl_generated": bool(artifact["ddl"]), "agents_completed": agents_completed,
             "full_agent_success": passed and agents_completed, "fd_precision": round(precision, 3), "fd_recall": round(recall, 3),
-            "inferred_3nf": local["valid_3nf"], "gold_3nf": gold_audit["valid_3nf"] if gold_audit else False, "gold_audit": gold_audit}
+            "inferred_3nf": local["valid_3nf"], "lossless_join": local.get("lossless_join"), "gold_3nf": gold_audit["valid_3nf"] if gold_audit else False, "gold_audit": gold_audit}
 
 
 def run_benchmark(cases, output_dir, client=None, postgres_dsn=None, progress=None, *, modes=("multi", "single"), cases_path=None):
@@ -114,7 +114,7 @@ def run_benchmark(cases, output_dir, client=None, postgres_dsn=None, progress=No
         fields = ["case_id", "mode", "model", "provider", *OLLAMA_OPTIONS, "status", "coder_status", "seconds",
                   "success", "schema_success", "ddl_generated", "agents_completed", "full_agent_success",
                   "generation_success", "structural_success", "ddl_success", "integral_success",
-                  "fd_precision", "fd_recall", "inferred_3nf", "gold_3nf", "postgres_status", "error",
+                  "fd_precision", "fd_recall", "inferred_3nf", "lossless_join", "gold_3nf", "postgres_status", "error",
                   "first_chunk_seconds", "thinking_with_think_disabled", *OLLAMA_SUMS]
         writer = csv.DictWriter(handle, fields)
         writer.writeheader()

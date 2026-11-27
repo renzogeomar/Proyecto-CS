@@ -96,6 +96,7 @@ class RestaurantLimitTests(unittest.TestCase):
         self.assertTrue(audit["valid_3nf"])
         require_coverage(audit)
         self.assertFalse(audit["contains_candidate_key"])
+        self.assertFalse(audit["lossless_join"])
         self.assertTrue(all(item["primary_key_is_candidate"] for item in audit["tables"]))
         actual = {(fk["source_table"], fk["target_table"], tuple(fk["columns"])) for fk in compiled["foreign_keys"]}
         self.assertEqual(actual, {("detalles", "ordenes", ("orden_id",)), ("detalles", "platillos", ("platillo_id",)),

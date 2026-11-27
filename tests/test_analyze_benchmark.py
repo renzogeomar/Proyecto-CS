@@ -7,7 +7,14 @@ from pathlib import Path
 
 import _bootstrap  # noqa: F401
 
-from scripts.analyze_benchmark import aggregate, case_samples, collect, report
+from scripts.analyze_benchmark import (
+    MATRIX_OPTIONS,
+    aggregate,
+    case_samples,
+    collect,
+    report,
+    select_matrix,
+)
 
 
 class AnalyzeBenchmarkTests(unittest.TestCase):
@@ -81,6 +88,12 @@ class AnalyzeBenchmarkTests(unittest.TestCase):
         report(self.output, rows, issues, plots=False)
         self.assertTrue((self.output / "grupos.csv").exists())
         self.assertTrue((self.output / "configuraciones.csv").exists())
+        with (self.output / "criterios_exito.csv").open(newline="") as stream:
+            by_run = list(csv.DictReader(stream))
+        self.assertEqual(by_run[0]["generation_success"], "True")
+        self.assertEqual(by_run[0]["ddl_success"], "True")
+        self.assertEqual(by_run[0]["integral_success"], "False")
+        self.assertEqual(by_run[-1]["ddl_success"], "False")
 
     def test_configurations_and_unverified_experiments_never_share_groups(self):
         self.measurement("standard")
@@ -96,6 +109,46 @@ class AnalyzeBenchmarkTests(unittest.TestCase):
         self.assertEqual(sum(row["thermal"] == "unknown" for row in groups), 2)
         self.assertEqual(sum(row["profile"] == "raw-prefill" for row in groups), 1)
         self.assertTrue(all(row["completed_seconds_stdev"] is None for row in groups))
+
+    def test_raw_selection_fences_preliminary_runs_and_provenance_changes(self):
+        rows = []
+        for name, profile, series in (("a", "raw-prefill", "old"), ("b", "standard", "old"),
+                                      ("c", "raw-prefill", "old"), ("d", "raw-prefill", "new")):
+            options = MATRIX_OPTIONS if profile == "standard" else {**MATRIX_OPTIONS, "deepseek_profile": profile}
+            rows.append({
+                "model": "deepseek-r1:8b", "profile": profile, "case_id": "pedidos_tienda",
+                "mode": "multi", "thermal": "cold", "measurement": f"deepseek/{name}",
+                "result_json": name, "series_id": series, "config_id": f"{profile}-{series}", "case_sha256": "case",
+                "configuration": json.dumps({"options": options}), "setup_verified": True, "monitor_issue": "",
+            })
+        selected, excluded, pending = select_matrix(rows, "b", None, 3, profile="raw-prefill")
+        self.assertEqual([item["result_json"] for item in selected], ["c"])
+        self.assertEqual(len(pending), 12)
+        self.assertEqual(sum(item["pending"] for item in pending), 35)
+        self.assertIn("procedencia", next(item for item in excluded if item["result_json"] == "d")["reason"])
+        selected, _, pending = select_matrix(rows, "b", "d", 3)
+        self.assertEqual([item["result_json"] for item in selected], ["b"])
+        self.assertEqual(len(pending), 36)
+
+    def test_source_and_prompt_digests_are_used_for_grouping(self):
+        for key, mark in (("before", "1"), ("after", "2")):
+            path = self.measurement(key)
+            data = json.loads(path.read_text())
+            provenance = {"git_commit": "commit", "code_sha256": mark * 64, "prompts_sha256": mark * 64,
+                          "cases_sha256": "3" * 64}
+            data["provenance"] = provenance
+            path.write_text(json.dumps(data))
+            (path.parent / "provenance.json").write_text(json.dumps(provenance))
+        rows, issues = collect(self.root)
+        self.assertEqual(issues, [])
+        self.assertEqual(len(aggregate(rows)), 2)
+        self.assertEqual({row["prompts_sha256"] for row in rows}, {"1" * 64, "2" * 64})
+        path = next(self.root.rglob("provenance.json"))
+        data = json.loads(path.read_text())
+        path.write_text(json.dumps({**data, "prompts_sha256": "a" * 64}))
+        rows, issues = collect(self.root)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("procedencia", issues[0]["detail"])
 
     def test_skips_unfinished_and_inconsistent_artifacts(self):
         first = self.measurement("not-finished")

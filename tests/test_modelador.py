@@ -1,4 +1,5 @@
 import csv
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -112,8 +113,12 @@ class NormalizationTests(unittest.TestCase):
             self.assertEqual(len(second_rows), 6)
             self.assertTrue((first_dir / "summary.csv").exists())
             self.assertTrue((second_dir / "summary.csv").exists())
-            self.assertEqual(len(list(first_dir.glob("*.json"))), 6)
-            self.assertEqual(len(list(second_dir.glob("*.json"))), 6)
+            for run_dir in (first_dir, second_dir):
+                designs = list(run_dir.glob("*_single.json")) + list(run_dir.glob("*_multi.json"))
+                self.assertEqual(len(designs), 6)
+                provenance = json.loads((run_dir / "provenance.json").read_text())
+                self.assertTrue(all(len(provenance[key]) == 64 for key in ("code_sha256", "prompts_sha256", "cases_sha256")))
+                self.assertEqual(json.loads(designs[0].read_text())["provenance"], provenance)
             self.assertFalse((Path(path) / "summary.csv").exists())
 
     def test_echoed_input_is_rejected_then_corrected(self):

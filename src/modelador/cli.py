@@ -101,7 +101,7 @@ def main(argv=None):
             if not cases:
                 parser.error(f"No se encontró el caso {args.case_id!r} en {args.cases}")
         modes = ("multi", "single") if args.mode == "both" else (args.mode,)
-        rows, run_dir = run_benchmark(cases, args.output, client, args.postgres_dsn, progress, modes=modes)
+        rows, run_dir = run_benchmark(cases, args.output, client, args.postgres_dsn, progress, modes=modes, cases_path=args.cases)
         print(json.dumps({"cases": len({row['case_id'] for row in rows}), "runs": len(rows), "summary": str(run_dir / "summary.csv")}, ensure_ascii=False))
         return 130 if any(row.get("error") == "Ejecución cancelada por el usuario" for row in rows) else 0
     if database_url := os.getenv("DATABASE_URL"):

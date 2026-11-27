@@ -229,6 +229,7 @@ class WebAppTests(unittest.TestCase):
             second = edited.json()
             self.assertEqual((second["version"], second["source"]), (2, "manual_edit"))
             self.assertEqual(second["artifact"]["manual_edit"]["attributes_with_default_type"], ["student_email"])
+            self.assertEqual(second["artifact"]["manual_edit"]["tables_changed"], ["students"])
             self.assertTrue(second["artifact"]["audit"]["valid_3nf"])
             self.assertEqual(app.post(f"{path}/versions", json=payload).status_code, 409)
             self.assertEqual(app.get(f"/api/designs/{design_id}/versions/1").json(), original)
@@ -246,6 +247,8 @@ class WebAppTests(unittest.TestCase):
             html = app.get(f"{path}?version=2").text
             self.assertIn('id="stored-version"', html)
             self.assertIn('id="save-version"', html)
+            self.assertIn('id="version-changes"', html)
+            self.assertIn("Copiar DDL", html)
             self.assertIn("Mermaid ER", html)
             self.assertEqual(calls, [True])
         with self.client_for(FakeClient()) as restarted:

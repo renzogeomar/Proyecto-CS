@@ -32,6 +32,7 @@ HTML = r'''<!doctype html>
 <section id="version-tools" class="card wide" hidden>
 <h2>Versiones del diseño</h2>
 <div class="row"><label for="stored-version">Versión</label><select id="stored-version"></select><span id="version-exports"></span></div>
+<ul id="version-changes" hidden></ul>
 <details id="edit-dependencies"><summary>Editar dependencias funcionales</summary>
 <p class="muted">Usa comas para separar los atributos de cada lado.</p>
 <div id="dependency-rows"></div>
@@ -39,7 +40,9 @@ HTML = r'''<!doctype html>
 <p id="version-status" role="status"></p></details></section>
 <section class="card wide"><h2>Auditoría y trazabilidad</h2><div id="audit"></div><details><summary>Respuestas de los agentes</summary><pre id="trace"></pre></details></section>
 <section class="card wide"><h2>Diccionario de datos</h2><div id="dictionary"></div></section>
-<section class="card wide"><h2>DDL PostgreSQL</h2><pre id="ddl"></pre></section>
+<section class="card wide"><h2>DDL PostgreSQL</h2>
+<button id="copy-ddl" disabled>Copiar DDL</button><span id="copy-status" role="status"></span>
+<pre id="ddl"></pre></section>
 </main><script>
 const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -85,6 +88,8 @@ function showResult(result) {
         + artifact.dictionary.map(column => `<tr><td>${esc(column.name)}</td><td>${esc(column.type)}</td>
             <td>${column.nullable ? 'Sí' : 'No'}</td><td>${esc(column.description)}</td></tr>`).join('') + '</table>' : '';
     $('ddl').textContent = artifact?.ddl ?? '';
+    $('copy-ddl').disabled = !$('ddl').textContent;
+    $('copy-status').textContent = '';
     if (artifact?.coder_status === 'fallback') {
         $('overview').insertAdjacentHTML('beforeend', '<p class="bad">Falló el codificador. Se usó el generador de SQL de respaldo.</p>');
     }
@@ -107,6 +112,14 @@ function displayAudit(audit) {
     }).join('');
     return counts + `<p class="muted">${esc(audit.note)}</p>` + details;
 }
+$('copy-ddl').onclick = async () => {
+    try {
+        await navigator.clipboard.writeText($('ddl').textContent);
+        $('copy-status').textContent = ' DDL copiado.';
+    } catch (_error) {
+        $('copy-status').textContent = ' Selecciona el DDL para copiarlo.';
+    }
+};
 const persistent = document.body.dataset.storage === 'postgres';
 let activeId = null;
 let currentVersion = null;
@@ -188,6 +201,17 @@ async function presentResult(result) {
         link.style.marginInlineEnd = '0.75rem';
         return link;
     }));
+    const changes = [
+        ['Tablas añadidas', 'tables_added'], ['Tablas eliminadas', 'tables_removed'],
+        ['Tablas modificadas', 'tables_changed'], ['Atributos nuevos con tipo TEXT', 'attributes_with_default_type']
+    ].map(([label, key]) => [label, result.artifact.manual_edit?.[key] ?? []])
+        .filter(([, values]) => values.length);
+    $('version-changes').replaceChildren(...changes.map(([label, values]) => {
+        const item = document.createElement('li');
+        item.textContent = label + ': ' + values.join(', ');
+        return item;
+    }));
+    $('version-changes').hidden = changes.length === 0;
     $('edit-dependencies').hidden = versions[0].version !== result.version;
     $('dependency-rows').replaceChildren();
     result.artifact.analysis.functional_dependencies.forEach(fd => addDependency(fd.determinant, fd.dependent));
@@ -226,8 +250,7 @@ $('save-version').onclick = async () => {
         });
         await presentResult(result);
         window.history.replaceState(null, '', '/designs/' + id + '?version=' + result.version);
-        const added = result.artifact.manual_edit.attributes_with_default_type;
-        $('version-status').textContent = 'Versión guardada.' + (added.length ? ' Se agregó tipo TEXT a ' + added.join(', ') + '.' : '');
+        $('version-status').textContent = 'Versión guardada.';
     } catch (error) {
         $('version-status').textContent = error.message;
     } finally {

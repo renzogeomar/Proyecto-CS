@@ -83,11 +83,11 @@ validar de extremo a extremo desde la web desplegada.
 
 **Qué es el proyecto.** `modelador` convierte requisitos de negocio escritos en lenguaje natural en un esquema relacional en 3FN: tablas, diccionario de datos y DDL para PostgreSQL. Un LLM propone atributos y dependencias funcionales (DF); un núcleo determinista (`core.py`) sintetiza, audita y genera el DDL. Hay dos modos: multiagente (`analyst` → `dictionary` → `coder`) y agente único (línea base experimental).
 
-**Objetivo de esta etapa.** Una **página web desplegada en Render**, con acceso protegido por contraseña, que use un **LLM por API (OpenAI)** con **gasto limitado**, guarde los diseños en una **PostgreSQL en la nube** y valide el DDL en una base **aislada y con permisos mínimos**. Solo la verá el profesor, pero debe funcionar de forma fiable durante la demostración.
+**Objetivo de esta etapa.** Una **página web desplegada en Render**, con acceso protegido por contraseña, que use un **modelo de OpenRouter `:free`** con **cuotas de uso**, guarde los diseños en una **PostgreSQL en la nube** y valide el DDL en una base **aislada y con permisos mínimos**. Solo la verá el profesor, pero debe funcionar de forma fiable durante la demostración.
 
 **Fuera de alcance** (no lo hagas): registro abierto de usuarios, pagos, múltiples roles, SSE/WebSockets, microservicios, frontend con framework JS y paso de compilación, soporte de otros motores SQL, BCNF.
 
-### Estado actual del código (verificado)
+### Estado inicial del código antes de las fases 1–4
 
 | Archivo | Qué hace | Observación relevante |
 |---|---|---|
@@ -118,26 +118,26 @@ Ejecutar las pruebas hoy: `PYTHONPATH=src python3 -m unittest discover -s tests`
 
 | Tema | Decisión |
 |---|---|
-| LLM | API de OpenAI, detrás de una interfaz `LLMClient`. Ollama se conserva solo para desarrollo local |
+| LLM | OpenRouter `:free` en Render detrás de `LLMClient`. Ollama se conserva para el entorno local |
 | Salida estructurada | `response_format` con JSON Schema estricto, reutilizando los esquemas de `agents.py` |
 | Backend | FastAPI + Uvicorn |
 | Frontend | Plantillas Jinja2 + HTMX o JavaScript simple. **Sin** React ni compilación. Un solo despliegue |
-| Diagrama ER | Mermaid.js cargado desde CDN en el navegador |
+| Diagrama ER | Vista ER en la interfaz y exportación Mermaid local |
 | Base de datos | PostgreSQL en la nube con dos bases separadas (ver sección 6) |
 | Migraciones | Archivos `.sql` numerados y un ejecutor mínimo. Sin Alembic |
 | Acceso | Una contraseña compartida y una cookie de sesión firmada |
-| Despliegue | Render, Web Service desde `Dockerfile`, con despliegue automático desde GitHub |
+| Despliegue | Render, Web Service desde `Dockerfile`, con despliegues posteriores manuales |
 
 ## 3. Tareas que solo puede hacer el usuario  [USUARIO]
 
-Pídelas pronto, porque son lo que más suele retrasar.
-
-1. **Clave de API.** Comprobar que tiene una clave de la **plataforma de OpenAI** (empieza por `sk-`), no solo una suscripción de ChatGPT o de Codex. El acceso por suscripción no sirve para un servidor.
-2. **Límite de gasto en OpenAI.** Crear un **proyecto** dedicado, generar la clave dentro de ese proyecto y configurar un presupuesto mensual bajo en el panel. Comprobar en la documentación actual si el límite es de corte duro o solo de aviso. **No confiar únicamente en eso:** la sección 5 implementa un tope propio.
-3. **Cuenta de Render** conectada al repositorio de GitHub.
-4. **PostgreSQL en la nube.** Crear la instancia (Render Postgres o Neon; ambas dan una cadena de conexión estándar). Anotar en las notas del proyecto las condiciones del plan gratuito, porque algunas instancias gratuitas caducan o se suspenden. Antes de la demo, comprobar que sigue activa.
-5. **Variables de entorno en Render** (sección 9). El agente las documenta; el usuario las pega en el panel.
-6. **Nombre del modelo de OpenAI** y **precios por millón de tokens** vigentes, para `OPENAI_MODEL` y la tabla de precios.
+1. Autorizar el envío de la rama al repositorio conectado con Render.
+2. Crear la instancia PostgreSQL y las dos bases lógicas dedicadas,
+   configurar los roles y conservar sus credenciales.
+3. Elegir en el catálogo de OpenRouter una variante explícita `:free`
+   compatible con salida estructurada, y guardar la clave en Render.
+4. Configurar el Blueprint, los secretos y el origen público. Realizar
+   la prueba real de acceso, diseño, cuotas y reinicio.
+   [Comandos y pasos en Render](docs/despliegue-render.md).
 
 ## 4. Calendario
 
@@ -591,71 +591,67 @@ Es lo que convierte el prototipo en una herramienta: si el LLM se equivoca en un
 
 ## Fase 4. Seguridad, Docker y despliegue en Render (Día 7)  [P0]
 
-### 4.1 Autenticación
-- Contraseña única en `APP_PASSWORD` (comparación en tiempo constante con `hmac.compare_digest`), cookie de sesión firmada con `SESSION_SECRET` (`itsdangerous`), `HttpOnly`, `Secure` y `SameSite=Lax`, caducidad de 12 h.
-- Todas las rutas exigen sesión, salvo `/login` y `/healthz`.
-- Límite de intentos de login (por ejemplo, 5 fallos por IP y 10 minutos, en memoria).
-- Protección CSRF para los `POST` (un token por sesión en los formularios, o `SameSite=Strict` más comprobación del encabezado `Origin`).
-- Cabeceras: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`. Si cargas Mermaid desde un CDN, añade una `Content-Security-Policy` que lo permita expresamente y nada más.
-- **Criterio:** sin cookie, `GET /` redirige a `/login`; con contraseña incorrecta no se crea sesión; hay pruebas de ambos casos.
+**Estado al 2026-11-26.** Implementación y comprobaciones locales completadas
+para autenticación, PostgreSQL aislado y arranque de producción. Imagen y
+Blueprint preparados. La ejecución de Docker y la prueba pública de extremo
+a extremo siguen pendientes.
 
-### 4.2 Aislamiento de la validación del DDL  (la tarea de «media hora»)  [P0]
-**Riesgo:** el sitio ejecuta DDL derivado de un LLM contra una base en la nube. La defensa es de varias capas.
+### 4.1 Acceso y trazabilidad
 
-1. **Una base de datos distinta** para validar (`modelador_validation`), separada de la de la aplicación (`modelador_app`). Si en tu proveedor no puedes crear una segunda base, usa un esquema aparte y el rol de abajo, pero la base separada es lo preferible.
-2. **Dos roles:**
-   - `app_user`: dueño de las tablas de `modelador_app`. Sin acceso a la base de validación.
-   - `validator`: sin acceso alguno a `modelador_app`; en `modelador_validation` solo puede crear esquemas y objetos dentro de ellos.
-3. **Script `scripts/setup_validator_role.sql`** (el agente lo escribe y lo documenta; lo ejecuta el usuario con el rol administrador):
-   ```sql
-   CREATE ROLE validator LOGIN PASSWORD :'validator_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-   -- Dentro de la base modelador_validation:
-   REVOKE ALL ON DATABASE modelador_app FROM validator;      -- por si acaso
-   REVOKE ALL ON SCHEMA public FROM validator;
-   GRANT CONNECT, CREATE ON DATABASE modelador_validation TO validator;
-   ALTER ROLE validator SET statement_timeout = '10s';
-   ALTER ROLE validator SET lock_timeout = '3s';
-   ALTER ROLE validator SET idle_in_transaction_session_timeout = '15s';
-   ALTER ROLE validator CONNECTION LIMIT 3;
-   ```
-   Ajusta los nombres según el proveedor (algunos limitan qué se puede revocar).
-4. **Reescribe `validate_postgres`** para usar `psycopg` en lugar del subproceso `psql` (así el contenedor no necesita el cliente `psql`):
-   - Conecta con `VALIDATION_DATABASE_URL` (rol `validator`).
-   - `BEGIN` → `CREATE SCHEMA modelador_test_<hex>` → `SET LOCAL search_path` → ejecutar DDL → `ROLLBACK`. Siempre `ROLLBACK`, también ante error (usa `try/finally`).
-   - Rechaza antes de ejecutar un DDL mayor que un tamaño razonable (por ejemplo 100 KB) y limita el número de sentencias.
-   - Comprueba **en el código** que el DDL solo contiene sentencias `CREATE TABLE` y `ALTER TABLE ... ADD FOREIGN KEY` / `CREATE INDEX` / `ADD UNIQUE` producidas por `render_ddl`. Cualquier otra cosa se rechaza sin ejecutarse. Esto es una **lista blanca** y es una defensa adicional, no la única.
-   - Mantén la misma forma del resultado (`passed`, `failed`, `unavailable`, con `detail`).
-5. **Pruebas** (con PostgreSQL del servicio de CI):
-   - Un DDL válido pasa y no deja objetos tras el `ROLLBACK`.
-   - Un DDL con una sentencia no permitida (`DROP TABLE designs`, `CREATE EXTENSION`, `COPY ... PROGRAM`) se rechaza **sin ejecutar**.
-   - El rol `validator` no puede leer `designs` (prueba de integración documentada, aunque se ejecute a mano).
-- **Criterio de aceptación:** documentado en `docs/seguridad.md` con el modelo de amenazas en 10 líneas y cómo se verificó cada capa.
+- Contraseña compartida en `APP_PASSWORD`, comparación constante, sesión
+  firmada con `SESSION_SECRET`, caducidad de 12 h y cookies `HttpOnly`,
+  `Secure` y `SameSite=Lax` en producción. La autenticación bloquea también
+  el historial, las versiones, las descargas y el panel administrativo.
+- Origen HTTPS configurado, formulario con CSRF firmado, token de sesión
+  para operaciones de escritura y límite de cinco fallos de login por
+  conexión en diez minutos. `/healthz` publica solo el estado de servicio.
+- Se conserva el diagnóstico completo en PostgreSQL. Las respuestas y
+  exportaciones de producción muestran solo los campos de traza previstos.
+  Los encabezados restringen contenido externo, caché y marcos.
+- Chromium verificó el acceso, las operaciones autenticadas, las descargas
+  y el cierre de sesión con proveedores simulados.
+  [Modelo de amenazas y limitaciones](docs/seguridad.md).
+- La suite local con PostgreSQL obtuvo 137 pruebas y 134 subpruebas
+  aprobadas. Ruff pasó.
 
-### 4.3 Docker
-`Dockerfile` en la raíz:
-- Imagen base `python:3.12-slim` (o la versión que esté probada en el CI).
-- Usuario no root, `pip install --no-cache-dir .[web]`, `EXPOSE` del puerto indicado por la variable `PORT` que inyecta Render.
-- Comando: `uvicorn modelador.webapp.main:app --host 0.0.0.0 --port ${PORT:-8000}`.
-- `.dockerignore` que excluya `docs/`, `runs/`, `.git`, `.venv`, `experiments/results`.
-- **Criterio:** `docker build` y `docker run` locales arrancan, `GET /healthz` responde 200 y las migraciones se aplican contra una base local.
+### 4.2 Aislamiento y recuperación
 
-### 4.4 Render
-- Archivo `render.yaml` (Blueprint) con un Web Service de tipo Docker, `healthCheckPath: /healthz` y las variables de entorno declaradas con `sync: false` para los secretos.
-- Variables de entorno (todas documentadas en `.env.example`):
+- Dos bases lógicas dedicadas con roles de aplicación y validación. El
+  arranque comprueba identidad, privilegios y ausencia de conexión cruzada.
+  En validación, `psycopg` comprueba el lote completo con una lista de
+  sentencias permitidas y lo ejecuta en un esquema temporal con
+  `ROLLBACK`. Hay límites de tamaño, sentencias, ejecución y bloqueos.
+- Pruebas con PostgreSQL comprobaron el aprovisionamiento repetido, el
+  rechazo de DDL fuera de la lista, el acceso cruzado denegado en ambos
+  sentidos, la reversión de objetos y las migraciones repetidas.
+- Persisten diseños, identificadores, versiones, auditorías, trazas, cuotas
+  y tokens en PostgreSQL. Los trabajos interrumpidos quedan marcados con
+  `server_interrupted` y requieren una nueva solicitud expresa. La
+  persistencia web local también había sido verificada por el usuario.
+- El adaptador de OpenRouter mantiene sus reservas atómicas, rechazo de
+  modelos no autorizados, validación de JSON estricto, tratamiento de 429
+  y deduplicación de uso. Se comprobaron con HTTP simulado y PostgreSQL.
+  La prueba real previa de OpenRouter permanece documentada en fase 1.
 
-| Variable | Contenido |
-|---|---|
-| `APP_PASSWORD` | Contraseña compartida de la demo |
-| `SESSION_SECRET` | Cadena aleatoria larga |
-| `DATABASE_URL` | Base `modelador_app` (rol `app_user`) |
-| `VALIDATION_DATABASE_URL` | Base `modelador_validation` (rol `validator`) |
-| `LLM_PROVIDER` | `openai` |
-| `OPENAI_API_KEY`, `OPENAI_MODEL` | Del usuario |
-| `PRICE_INPUT_PER_MTOK`, `PRICE_OUTPUT_PER_MTOK` | Del usuario |
-| `DAILY_BUDGET_USD`, `TOTAL_BUDGET_USD`, `MAX_CALLS_PER_RUN`, `MAX_RUNS_PER_DAY`, `MAX_REQUIREMENTS_CHARS`, `MAX_OUTPUT_TOKENS` | Topes de la sección 1.2 |
+### 4.3 Imagen y Render
 
-- Nota sobre el plan gratuito de Render: el servicio puede suspenderse tras un tiempo sin tráfico y la primera visita tarda en responder. Documenta en el README que hay que abrir la página unos minutos antes de la demo. Los trabajos largos se pierden si el servicio se reinicia a mitad: ya está cubierto por el marcado de «reiniciado» (3.4).
-- **Criterio:** la URL de Render muestra el login, entra con la contraseña, crea un diseño real con el modelo de OpenAI, lo guarda y sigue apareciendo tras reiniciar el servicio.
+- `Dockerfile` usa Python 3.12 y dependencias fijadas. Arranca con un
+  usuario sin privilegios, toma el puerto de `PORT` y publica
+  `/healthz`. `.dockerignore` restringe los archivos que entran al
+  contexto. Se verificó la resolución de los paquetes para Python 3.12 y
+  el arranque, la salud y el apagado por SIGTERM del punto de entrada
+  fuera del contenedor. El usuario de la sesión carecía de acceso al
+  socket del daemon de Docker.
+- `render.yaml` prepara un Web Service Docker Free con despliegue manual,
+  secretos en el panel y un perfil OpenRouter `:free`. La base Free debe
+  aprovisionarse por separado. Admite dos bases lógicas en una instancia;
+  el plan vence a los 30 días y carece de copias gestionadas.
+  [Planes gratuitos de Render](https://render.com/docs/free) ·
+  [Bases adicionales](https://render.com/docs/postgresql-creating-connecting).
+- **Aceptación pendiente.** Construir y ejecutar la imagen, aplicar el
+  Blueprint en Render, hacer un diseño real autorizado y comprobar el
+  mismo UUID, saldo, tokens y descargas después de reiniciar el servicio.
+  [Guía y pasos de verificación](docs/despliegue-render.md).
 
 ---
 

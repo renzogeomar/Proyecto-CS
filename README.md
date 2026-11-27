@@ -74,11 +74,11 @@ distinto de su valor predeterminado. Baidu ERNIE 5.5 Flash gratuito
 anuncia razonamiento obligatorio y solo `high`.
 [Controles de razonamiento de OpenRouter](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
 
-La validación del DDL requiere `psql` y acceso a una base de pruebas. El
-usuario de la base necesita permiso `CREATE`. La comprobación crea un esquema
-dentro de una transacción y ejecuta `ROLLBACK`. Si no configuras PostgreSQL, el
-programa sigue generando y auditando el diseño e informa si pudo ejecutar el
-DDL. Puedes usar `--postgres-dsn` o las variables de conexión que lee `psql`.
+La validación del DDL usa `psycopg` del extra `web` y una base de pruebas
+con permiso `CREATE`. Comprueba las sentencias permitidas antes de crear
+un esquema temporal y ejecutar el lote con `ROLLBACK`. Puedes configurar
+`--postgres-dsn` o `VALIDATION_DATABASE_URL`. Sin PostgreSQL, el programa
+genera y audita el diseño e informa que el DDL no se pudo verificar.
 
 ## Recuperación de JSON en Ollama
 
@@ -147,6 +147,18 @@ resultado del chase de unión sin pérdida cuando hay evidencia.
 Configura `WEB_OLLAMA_MODELS` y `WEB_OPENROUTER_MODELS` para añadir
 modelos al perfil de arranque.
 [Comandos, comprobaciones y checklist](docs/architecture/interfaz-web.md).
+
+## Seguridad y despliegue
+
+La CLI arranca en `127.0.0.1` para el uso local con Ollama. En producción
+exige autenticación, origen HTTPS, OpenRouter `:free` y dos bases
+PostgreSQL con roles separados. Los secretos se configuran mediante
+variables de entorno. `/healthz` permanece público y los diseños, las
+exportaciones y las cuotas requieren sesión. El Blueprint de Render
+usa un servicio Docker Free. La instancia PostgreSQL Free se crea
+aparte y vence a los 30 días.
+[Guía de Docker y Render](docs/despliegue-render.md) ·
+[Modelo de seguridad](docs/seguridad.md).
 
 ## Uso
 

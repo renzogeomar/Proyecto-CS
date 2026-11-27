@@ -38,7 +38,7 @@ class FakeOllama:
             tables = synthesize_3nf(expected["attributes"], parse_fds(expected["functional_dependencies"], expected["attributes"]))
             answer = {**expected, "tables": tables, "dictionary": [{"name": a, "type": "TEXT", "nullable": False, "description": a} for a in expected["attributes"]], "assumptions": []}
         else:
-            answer = {**expected, "entities": [], "assumptions": []}
+            answer = {**expected, "relationships": [], "entities": [], "assumptions": []}
         return answer, {"eval_count": 1}
 
 
@@ -250,7 +250,7 @@ class NormalizationTests(unittest.TestCase):
         artifact = result["artifact"]
         self.assertEqual(artifact["coder_status"], "fallback")
         self.assertIn("atributo", artifact["coder_error"])
-        self.assertIn("CREATE TABLE student", artifact["ddl"])
+        self.assertIn('CREATE TABLE "student"', artifact["ddl"])
         self.assertEqual(artifact["analysis"]["entity_name_changes"], [{"from": "Student", "to": "student"}])
         self.assertEqual(result["trace"][0]["output"]["entities"][0]["name"], "Student")
         self.assertTrue(score(result, case["expected"])["schema_success"])

@@ -7,7 +7,7 @@ from io import StringIO
 
 from ..agents import name_tables, validate_dictionary
 from ..core import audit_model, parse_fds, synthesize_3nf
-from ..sql import render_ddl
+from ..sql import compile_ddl
 
 
 def regenerate(previous, dependencies):
@@ -25,12 +25,13 @@ def regenerate(previous, dependencies):
     ]}, attributes)
     before = {table["name"]: table for table in previous["tables"]}
     after = {table["name"]: table for table in tables}
+    audit = audit_model(attributes, dependencies, tables)
     return {
         "analysis": {**analysis, "attributes": attributes, "functional_dependencies": dependencies},
         "tables": tables,
         "dictionary": dictionary,
-        "audit": audit_model(attributes, dependencies, tables),
-        "ddl": render_ddl(tables, dictionary),
+        "audit": audit,
+        **compile_ddl(tables, dictionary, audit=audit, relationships=analysis.get("relationships", ())),
         "coder_status": "not_applicable",
         "manual_edit": {
             "attributes_with_default_type": added,

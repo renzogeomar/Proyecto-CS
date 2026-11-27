@@ -26,7 +26,7 @@ class FakeClient:
 
     def ask(self, system, user, schema=None):
         if "entities" in schema["properties"]:
-            return {**ANALYSIS, "entities": [{"name": "students", "attributes": ATTRIBUTES}]}, {}
+            return {**ANALYSIS, "relationships": [], "entities": [{"name": "students", "attributes": ATTRIBUTES}]}, {}
         return {
             **ANALYSIS,
             "tables": [{"name": "students", "columns": ATTRIBUTES, "primary_key": ["student_id"]}],

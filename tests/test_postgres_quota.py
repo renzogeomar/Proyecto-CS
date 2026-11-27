@@ -22,7 +22,7 @@ client = OpenRouter.from_env()
 attrs = ["student_id", "student_name"]
 fds = [{"determinant": ["student_id"], "dependent": ["student_name"]}]
 analysis = {"attributes": attrs, "functional_dependencies": fds,
-            "entities": [{"name": "students", "attributes": attrs}], "assumptions": []}
+            "relationships": [], "entities": [{"name": "students", "attributes": attrs}], "assumptions": []}
 single = {"attributes": attrs, "functional_dependencies": fds, "assumptions": [],
           "tables": [{"name": "students", "columns": attrs, "primary_key": ["student_id"]}],
           "dictionary": [{"name": a, "type": "TEXT", "nullable": False, "description": a} for a in attrs]}

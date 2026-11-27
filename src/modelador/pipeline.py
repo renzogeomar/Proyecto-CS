@@ -18,8 +18,8 @@ from .agents import (
     validate_dictionary,
     validate_single_response,
 )
-from .core import ModelError, audit_model, parse_fds, synthesize_3nf
-from .sql import render_ddl
+from .core import ModelError, audit_model, parse_fds, require_coverage, synthesize_3nf
+from .sql import compile_ddl
 
 
 def _check_cancel(should_cancel):
@@ -94,7 +94,8 @@ def _design_multi(client, requirements, trace, retries, should_cancel):
         fds = parse_fds(analysis["functional_dependencies"], attrs)
         tables = name_tables(synthesize_3nf(attrs, fds), analysis["entities"])
         audit = audit_model(attrs, analysis["functional_dependencies"], tables)
-        if not audit["valid_3nf"] or audit["missing_attributes"] or audit["unpreserved_dependencies"] or audit["contains_candidate_key"] is False:
+        require_coverage(audit)
+        if not audit["valid_3nf"] or audit["contains_candidate_key"] is False:
             raise ModelError(f"Auditoría de 3FN fallida: {audit}")
         return analysis, tables, audit
 
@@ -105,31 +106,37 @@ def _design_multi(client, requirements, trace, retries, should_cancel):
         trace, client, retries,
     )
 
+    def compile_artifact(coder=None):
+        return compile_ddl(tables, dictionary, coder, audit=audit, relationships=analysis["relationships"])
+
     def code_and_render(feedback):
         coder = validate_coder(coder_agent(call, tables, dictionary, feedback), analysis["attributes"])
-        return coder, render_ddl(tables, dictionary, coder)
+        return coder, compile_artifact(coder)
 
     try:
-        coder, ddl = _retry_stage("coder", code_and_render, trace, client, retries)
+        coder, sql_artifact = _retry_stage("coder", code_and_render, trace, client, retries)
         coder_status, coder_error = "ok", None
     except ModelError as exc:
-        coder, ddl = None, render_ddl(tables, dictionary)
+        coder, sql_artifact = None, compile_artifact()
         coder_status, coder_error = "fallback", str(exc)
         trace.append({"agent": "coder", "status": "fallback", "reason": coder_error})
         if getattr(client, "progress", None):
             client.progress({"event": "fallback", "agent": "coder", "reason": coder_error})
     return {"analysis": analysis, "tables": tables, "dictionary": dictionary, "coder": coder, "coder_status": coder_status,
-            "coder_error": coder_error, "audit": audit, "ddl": ddl}
+            "coder_error": coder_error, "audit": audit, **sql_artifact}
 
 
 def _design_single(client, requirements, trace, should_cancel):
     answer = single_agent(partial(_agent, client, trace, should_cancel=should_cancel), requirements)
     try:
         attrs = validate_single_response(answer)
-        audit = audit_model(attrs, answer["functional_dependencies"], answer["tables"])
         dictionary = validate_dictionary({"columns": answer["dictionary"]}, attrs)
-        ddl = render_ddl(answer["tables"], dictionary)
-        return {"analysis": {k: answer.get(k) for k in ("attributes", "functional_dependencies", "assumptions")}, "tables": answer["tables"], "dictionary": dictionary, "audit": audit, "ddl": ddl}
+        trace[-1]["generation_complete"] = True
+        audit = audit_model(attrs, answer["functional_dependencies"], answer["tables"])
+        trace[-1]["design_audit"] = audit
+        require_coverage(audit)
+        sql_artifact = compile_ddl(answer["tables"], dictionary, audit=audit)
+        return {"analysis": {k: answer.get(k) for k in ("attributes", "functional_dependencies", "assumptions")}, "tables": answer["tables"], "dictionary": dictionary, "audit": audit, **sql_artifact}
     except (ModelError, KeyError, TypeError) as exc:
         _reject(trace, "single", str(exc))
         raise

@@ -6,7 +6,7 @@ import re
 import unicodedata
 
 from .core import IDENT, ModelError, names, parse_fds
-from .sql import ALLOWED_TYPES
+from .sql import ALLOWED_TYPES, MAX_IDENTIFIER_LENGTH
 
 
 def _object(properties, required=None):
@@ -17,9 +17,12 @@ _STR = {"type": "string"}
 _STRINGS = {"type": "array", "items": _STR}
 _FD = _object({"determinant": _STRINGS, "dependent": _STRINGS})
 _ENTITY = _object({"name": _STR, "attributes": _STRINGS})
+_RELATIONSHIP = _object({"from_entity": _STR, "to_entity": _STR,
+                         "cardinality": {"type": "string", "enum": ["1:N", "N:M"]}})
 _COLUMN = _object({"name": _STR, "type": {"type": "string", "enum": sorted(ALLOWED_TYPES)}, "nullable": {"type": "boolean"}, "description": _STR})
 _COLUMN_DETAILS = _object({"type": {"type": "string", "enum": sorted(ALLOWED_TYPES)}, "nullable": {"type": "boolean"}, "description": _STR})
-ANALYST_SCHEMA = _object({"attributes": _STRINGS, "functional_dependencies": {"type": "array", "items": _FD}, "entities": {"type": "array", "items": _ENTITY}, "assumptions": _STRINGS})
+ANALYST_SCHEMA = _object({"attributes": _STRINGS, "functional_dependencies": {"type": "array", "items": _FD}, "entities": {"type": "array", "items": _ENTITY},
+                          "relationships": {"type": "array", "items": _RELATIONSHIP}, "assumptions": _STRINGS})
 _TABLE = _object({"name": _STR, "columns": _STRINGS, "primary_key": _STRINGS})
 SINGLE_SCHEMA = _object({"attributes": _STRINGS, "functional_dependencies": {"type": "array", "items": _FD}, "tables": {"type": "array", "items": _TABLE}, "dictionary": {"type": "array", "items": _COLUMN}, "assumptions": _STRINGS})
 
@@ -49,6 +52,11 @@ def _text_list(value, label):
     return value
 
 
+def _entity_name(value):
+    ascii_name = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii").lower()
+    return re.sub(r"[^a-z0-9]+", "_", ascii_name).strip("_")
+
+
 def _validate_analysis(answer):
     _required_object(answer, "analista", ANALYST_SCHEMA["required"])
     attributes = names(_text_list(answer["attributes"], "attributes"))
@@ -70,14 +78,27 @@ def _validate_analysis(answer):
         if not isinstance(entity["name"], str):
             raise ModelError("entidad: name debe ser texto")
         original = entity["name"]
-        ascii_name = unicodedata.normalize("NFKD", original).encode("ascii", "ignore").decode("ascii").lower()
-        entity["name"] = re.sub(r"[^a-z0-9]+", "_", ascii_name).strip("_")
+        entity["name"] = _entity_name(original)
         if not IDENT.fullmatch(entity["name"]):
             raise ModelError("entidad: name no puede convertirse a snake_case")
         if entity["name"] != original:
             changes.append({"from": original, "to": entity["name"]})
         _text_list(entity["attributes"], "entity.attributes")
     _text_list(answer["assumptions"], "assumptions")
+    relationships = normalized["relationships"]
+    if not isinstance(relationships, list):
+        raise ModelError("analista: relationships debe ser una lista")
+    entity_names = {entity["name"] for entity in normalized["entities"]}
+    for relation in relationships:
+        _required_object(relation, "relación", _RELATIONSHIP["required"])
+        for field in ("from_entity", "to_entity"):
+            if not isinstance(relation[field], str):
+                raise ModelError(f"relación: {field} debe ser texto")
+            relation[field] = _entity_name(relation[field])
+            if relation[field] not in entity_names:
+                raise ModelError(f"relación: {field} debe nombrar una entidad declarada")
+        if relation["cardinality"] not in ("1:N", "N:M") or relation["from_entity"] == relation["to_entity"]:
+            raise ModelError("relación: cardinalidad inválida o entidades iguales")
     normalized["entity_name_changes"] = changes
     return normalized
 
@@ -87,20 +108,45 @@ def analyst(call, requirements, feedback=None):
     if feedback:
         prompt += "\n\nLa respuesta anterior fue rechazada: " + feedback + "\nCorrige exclusivamente tu salida. No copies los requisitos ni el mensaje de error."
     answer = call("analyst", """Extrae atributos atómicos, dependencias funcionales, entidades y supuestos del texto de negocio.
-Devuelve un objeto JSON con EXACTAMENTE estas claves: attributes, functional_dependencies, entities, assumptions.
+Devuelve un objeto JSON con EXACTAMENTE estas claves: attributes, functional_dependencies, entities, relationships, assumptions.
 Cada dependencia tiene determinant y dependent como listas de atributos snake_case. Cada entidad tiene name y attributes.
+En relationships incluye solo cardinalidades respaldadas por los requisitos, con from_entity, to_entity y cardinality ("1:N" o "N:M"). Para "1:N" pon primero la entidad del lado uno. Devuelve [] si no se conoce la cardinalidad.
 No copies el texto de entrada. No inventes reglas ausentes; explica ambigüedades en assumptions.""", prompt, ANALYST_SCHEMA)
     return _validate_analysis(answer)
 
 
 def name_tables(tables, entities):
-    used = set()
-    for table in tables:
-        choices = [e for e in entities if isinstance(e, dict) and isinstance(e.get("name"), str) and IDENT.fullmatch(e["name"]) and set(table["columns"]) == set(e.get("attributes", []))]
-        if choices and choices[0]["name"] not in used:
-            table["name"] = choices[0]["name"]
-        used.add(table["name"])
-    return tables
+    # Resolver primero las coincidencias exactas para que una aproximada no consuma su nombre.
+    matches = []
+    entities = list(entities)
+    for index, table in enumerate(tables):
+        columns = set(table["columns"])
+        for entity in entities:
+            name = entity["name"]
+            attributes = set(entity["attributes"])
+            overlap = len(columns & attributes)
+            if overlap and len(name) <= MAX_IDENTIFIER_LENGTH and IDENT.fullmatch(name):
+                matches.append((columns != attributes, -overlap, len(columns ^ attributes), name, index))
+    assigned, used = {}, set()
+    for _, _, _, name, index in sorted(matches):
+        if index not in assigned and name not in used:
+            assigned[index] = name
+            used.add(name)
+    named = []
+    for index, table in enumerate(tables):
+        if index in assigned:
+            named.append({**table, "name": assigned[index]})
+            continue
+        base = table["name"][:MAX_IDENTIFIER_LENGTH].rstrip("_")
+        name = base
+        suffix = 2
+        while name in used:
+            ending = f"_{suffix}"
+            name = base[:MAX_IDENTIFIER_LENGTH - len(ending)] + ending
+            suffix += 1
+        named.append({**table, "name": name, "auto_named": True})
+        used.add(name)
+    return named
 
 
 def dictionary_agent(call, requirements, tables, attributes, feedback=None):

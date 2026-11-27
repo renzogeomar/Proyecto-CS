@@ -27,7 +27,7 @@ assert data['payload']['stream'] is True
 assert data['endpoint'] == '/api/chat'
 assert data['payload']['think'] is False
 assert data['payload']['options']['num_ctx'] == 8192
-assert data['payload']['format']['required']==['attributes','functional_dependencies','entities','assumptions']
+assert data['payload']['format']['required']==['attributes','functional_dependencies','entities','relationships','assumptions']
 print(json.dumps({'event':'headers'}),flush=True)
 print(json.dumps({'event':'frame'}),flush=True)
 print(json.dumps({'event':'chunk','thinking':'razón'}),flush=True)
@@ -83,7 +83,7 @@ assert data['endpoint'] == '/api/generate'
 assert payload['raw'] is True and payload['think'] is False
 assert 'messages' not in payload
 assert payload['prompt'] == '<｜User｜>system\\n\\nuser<｜Assistant｜><think>\\n\\n</think>\\n\\n'
-assert payload['format']['required'] == ['attributes', 'functional_dependencies', 'entities', 'assumptions']
+assert payload['format']['required'] == ['attributes', 'functional_dependencies', 'entities', 'relationships', 'assumptions']
 print(json.dumps({'event':'chunk','content':'{"answer":1}'}),flush=True)
 print(json.dumps({'event':'done','usage':{}}),flush=True)
 """
@@ -218,7 +218,7 @@ print(json.dumps({'event':'error','detail':'cancelado por Ollama'}),flush=True)
 data=json.loads(sys.stdin.readline())
 required=set(data['payload']['format']['required'])
 if 'entities' in required:
-    answer={'attributes':['student_id','student_name'],'functional_dependencies':[{'determinant':['student_id'],'dependent':['student_name']}],'entities':[],'assumptions':[]}
+    answer={'attributes':['student_id','student_name'],'functional_dependencies':[{'determinant':['student_id'],'dependent':['student_name']}],'entities':[],'relationships':[],'assumptions':[]}
 elif 'columns' in required:
     assert set(data['payload']['format']['properties']['columns']['required'])=={'student_id','student_name'}
     assert data['payload']['format']['properties']['columns']['additionalProperties'] is False

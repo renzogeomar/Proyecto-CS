@@ -102,7 +102,7 @@ def projected_fds(attributes, fds):
 
 def audit_3nf(table, fds):
     attributes = frozenset(names(table["columns"]))
-    if len(table["primary_key"]) != len(set(table["primary_key"])) or not set(table["primary_key"]) <= attributes:
+    if not table["primary_key"] or len(table["primary_key"]) != len(set(table["primary_key"])) or not set(table["primary_key"]) <= attributes:
         raise ModelError(f"Clave primaria inválida en {table['name']}")
     projected = projected_fds(attributes, fds)
     keys = candidate_keys(attributes, projected)
@@ -192,3 +192,11 @@ def audit_model(attributes, raw_fds, tables):
         "contains_candidate_key": key_relation,
         "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio.",
     }
+
+
+def require_coverage(audit):
+    if audit["missing_attributes"] or audit["unpreserved_dependencies"]:
+        raise ModelError(
+            f"Atributos declarados ausentes: {audit['missing_attributes']}. "
+            f"Dependencias declaradas no preservadas: {audit['unpreserved_dependencies']}"
+        )

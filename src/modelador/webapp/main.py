@@ -141,14 +141,14 @@ def create_app(client, database_url, validation_dsn=None, *, max_requirements_ch
 
     @app.get("/designs/{design_id}/export/{kind}")
     def download(
-        design_id: UUID, kind: Literal["ddl", "dictionary.csv", "dictionary.md", "json"],
+        design_id: UUID, kind: Literal["ddl", "dictionary.csv", "dictionary.md", "json", "er"],
         version: int | None = Query(default=None, ge=1),
     ):
         row = get_design(design_id, version)
         if row["artifact"] is None:
             raise HTTPException(409, "El diseño todavía carece de un artefacto")
         content, media_type = export_version(row, kind)
-        extension = "sql" if kind == "ddl" else kind
+        extension = {"ddl": "sql", "er": "mmd"}.get(kind, kind)
         name = f"{design_id}-v{row['version']}.{extension}"
         return Response(content, media_type=media_type, headers={"Content-Disposition": f'attachment; filename="{name}"'})
 

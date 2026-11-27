@@ -1,12 +1,8 @@
 """Reconstrucción determinista y exportación de versiones guardadas."""
 
-import csv
-import json
-from html import escape
-from io import StringIO
-
 from ..agents import name_tables, validate_dictionary
 from ..core import audit_model, parse_fds, synthesize_3nf
+from ..export import export_design
 from ..sql import compile_ddl
 
 
@@ -42,25 +38,4 @@ def regenerate(previous, dependencies):
     }
 
 
-def export_version(result, kind):
-    artifact = result["artifact"]
-    if kind == "json":
-        return json.dumps(result, ensure_ascii=False, indent=2, default=str), "application/json"
-    if kind == "ddl":
-        return artifact["ddl"], "text/plain"
-
-    headers = ["Atributo", "Tipo", "Admite nulos", "Descripción"]
-    rows = [
-        [item["name"], item["type"], "Sí" if item["nullable"] else "No", item["description"]]
-        for item in artifact["dictionary"]
-    ]
-    if kind == "dictionary.csv":
-        output = StringIO(newline="")
-        csv.writer(output).writerows([headers, *rows])
-        return output.getvalue(), "text/csv"
-    lines = [headers, ["---"] * len(headers), *rows]
-    table = "\n".join(
-        "| " + " | ".join(escape(" ".join(cell.splitlines())).replace("|", "&#124;") for cell in row) + " |"
-        for row in lines
-    )
-    return table + "\n", "text/markdown"
+export_version = export_design

@@ -4,6 +4,7 @@ import json
 import os
 import unittest
 from pathlib import Path
+from uuid import uuid4
 
 import _bootstrap  # noqa: F401
 
@@ -114,8 +115,20 @@ INSERT INTO "detalles" VALUES ('detalle_1', 'orden_1', 'platillo_1', 'cocinero_1
 INSERT INTO "detalles" VALUES ('detalle_2', 'orden_1', 'platillo_1', NULL, '1');
 INSERT INTO "pagos" VALUES ('pago_1', 'orden_1', '10');
 """
-        passed = validate_postgres(ddl + statements, DSN)
+        import psycopg
+        from psycopg import sql
+
+        passed = validate_postgres(ddl, DSN)
         self.assertEqual(passed["status"], "passed", passed)
-        failed = validate_postgres(ddl + 'INSERT INTO "pagos" VALUES (\'pago_1\', \'ausente\', \'10\');', DSN)
-        self.assertEqual(failed["status"], "failed", failed)
-        self.assertIn("pagos_orden_id_fkey", failed["detail"])
+        schema = sql.Identifier("test_restaurant_" + uuid4().hex[:12])
+        with psycopg.connect(DSN) as db:
+            try:
+                db.execute(sql.SQL("CREATE SCHEMA {}").format(schema))
+                db.execute(sql.SQL("SET LOCAL search_path TO {}").format(schema))
+                db.execute(ddl)
+                db.execute(statements)
+                with self.assertRaises(psycopg.errors.ForeignKeyViolation) as caught:
+                    db.execute('INSERT INTO "pagos" VALUES (%s, %s, %s)', ("pago_2", "ausente", "10"))
+                self.assertEqual(caught.exception.diag.constraint_name, "pagos_orden_id_fkey")
+            finally:
+                db.rollback()

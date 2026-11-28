@@ -6,6 +6,7 @@ import selectors
 import subprocess
 import sys
 import time
+from concurrent.futures import CancelledError
 from contextlib import suppress
 from copy import copy
 from math import isfinite
@@ -13,6 +14,21 @@ from math import isfinite
 from jsonschema.exceptions import SchemaError
 
 from .base import LLMError
+from .ollama_budget import (
+    DESIGN_DEADLINE,
+    ROLES,
+    DesignBudget,
+    OllamaBudgetError,
+    enabled_option,
+    positive_option,
+)
+from .ollama_structure import (
+    ARRAY_LIMIT,
+    DEGENERATE,
+    DUPLICATE_ATTRIBUTES,
+    AttributeStream,
+    bounded_schema,
+)
 from .structured import looks_incomplete, reject_constant, schema_validator
 
 OUTPUT_LIMIT = "ollama_output_limit"
@@ -24,7 +40,10 @@ CONTENT_EMPTY = "ollama_content_empty"
 SCHEMA_MISMATCH = "ollama_schema_mismatch"
 CONTEXT_STOP_REASONS = {"context_length", "context_limit"}
 CONTEXT_ERRORS = ("input length exceeds the context length", "prompt is too long", "context length exceeded")
-RECOVERABLE_JSON = {OUTPUT_LIMIT, LENGTH_LIMIT, JSON_INCOMPLETE, JSON_INVALID, CONTENT_EMPTY, SCHEMA_MISMATCH}
+RECOVERABLE_JSON = {
+    OUTPUT_LIMIT, LENGTH_LIMIT, JSON_INCOMPLETE, JSON_INVALID, CONTENT_EMPTY, SCHEMA_MISMATCH,
+    DEGENERATE, DUPLICATE_ATTRIBUTES, ARRAY_LIMIT,
+}
 
 # Espacio para las instrucciones de recuperación y el envoltorio del prompt.
 RETRY_CONTEXT_MARGIN = 128
@@ -79,8 +98,9 @@ def _decode_response(response, usage, options, validator):
     except ValueError as exc:
         raise OllamaError(f"Ollama no devolvió JSON válido: {exc}", JSON_INVALID) from exc
     if validator is not None and (failure := next(validator.iter_errors(answer), None)) is not None:
+        code = {"uniqueItems": DUPLICATE_ATTRIBUTES, "maxItems": ARRAY_LIMIT}.get(failure.validator, SCHEMA_MISMATCH)
         raise OllamaError(f"El JSON de Ollama incumple el esquema en {failure.json_path}: {failure.message[:500]}",
-                          SCHEMA_MISMATCH)
+                          code)
     return answer
 
 
@@ -118,6 +138,18 @@ class Ollama:
         if retry not in ("0", "1"):
             raise ValueError("OLLAMA_JSON_RETRIES debe ser 0 o 1")
         self.json_retry_enabled = retry == "1"
+        self.stream_guard = enabled_option("OLLAMA_STREAM_GUARD")
+        self.send_array_limits = enabled_option("OLLAMA_SEND_ARRAY_LIMITS")
+        self.agent_caps = {
+            role: positive_option(f"OLLAMA_{role.upper()}_NUM_PREDICT", self.options.get("num_predict", 4096))
+            for role in ROLES
+        }
+        self.design_limits = {
+            "seconds": positive_option("OLLAMA_MAX_DESIGN_SECONDS", 900),
+            "calls": positive_option("OLLAMA_MAX_DESIGN_CALLS", 12),
+            "output_tokens": positive_option("OLLAMA_MAX_DESIGN_OUTPUT_TOKENS", 24576),
+        }
+        self._budget = self._cancel = self._retry_cap = None
         budget = os.getenv("OLLAMA_RETRY_NUM_PREDICT")
         self.retry_num_predict = int(budget) if budget else None
         if self.retry_num_predict is not None and self.retry_num_predict < 1:
@@ -140,17 +172,44 @@ class Ollama:
             settings["deepseek_profile"] = self.deepseek_profile
         return settings
 
+    def limits(self, *, recovery=True):
+        return {**self.design_limits, "agent_output_tokens": self.agent_caps,
+                "stream_guard": self.stream_guard, "send_array_limits": self.send_array_limits,
+                "json_recovery": self.json_retry_enabled and recovery,
+                "retry_num_predict": self.retry_num_predict if self.json_retry_enabled and recovery else None}
+
+    def for_design(self, should_cancel):
+        client = copy(self)
+        client._budget = DesignBudget(self.design_limits)
+        client._cancel = should_cancel
+        return client
+
+    def prepare_attempt(self, role):
+        if self._budget is None:
+            return self
+        cap, timeout = self._budget.prepare(self._retry_cap or self.agent_caps[role])
+        client = copy(self)
+        client.options = {**self.options, "num_predict": cap}
+        client.timeout = min(self.timeout, timeout)
+        return client
+
+    def budget_usage(self):
+        return self._budget.snapshot()
+
     def retry_structured_output(self, error):
         if not self.json_retry_enabled or not isinstance(error, OllamaError) or error.code not in RECOVERABLE_JSON:
             return None
         client = self
         if error.code == OUTPUT_LIMIT and self.retry_num_predict is not None:
             prompt_tokens = error.usage.get("prompt_eval_count")
-            if type(prompt_tokens) is int:
+            previous_cap = error.usage.get("requested_output_tokens", self.options.get("num_predict"))
+            if type(prompt_tokens) is int and previous_cap is not None:
                 cap = min(self.retry_num_predict, self.context_length - prompt_tokens - RETRY_CONTEXT_MARGIN)
-                if cap > self.options["num_predict"]:
+                if cap > previous_cap:
                     client = copy(self)
-                    client.options = {**self.options, "num_predict": cap}
+                    client._retry_cap = cap
+                    if client._budget is None:
+                        client.options = {**self.options, "num_predict": cap}
         if not error.partial.strip() and error.partial_thinking and client is self:
             return None
         if error.usage.get("observed_context_budget_reached"):
@@ -159,11 +218,12 @@ class Ollama:
 
     def ask(self, system, user, schema=None):
         try:
-            validator = schema_validator(schema)
+            validator = schema_validator(bounded_schema(schema))
         except SchemaError as exc:
             raise OllamaError("El JSON Schema de la solicitud a Ollama no es válido", "request_schema_invalid") from exc
         payload = {
-            "model": self.model, "stream": True, "format": schema or "json", "think": self.think,
+            "model": self.model, "stream": True,
+            "format": bounded_schema(schema, array_limits=self.send_array_limits, unique=False) or "json", "think": self.think,
             "options": self.options,
         }
         if self.deepseek_profile:
@@ -182,16 +242,22 @@ class Ollama:
             "first_response_seconds": None, "first_thinking_seconds": None,
             "response_chars": 0, "thinking_chars": 0, "thinking_with_think_disabled": False,
         }
+        attributes_schema = validator.schema.get("properties", {}).get("attributes") if validator is not None else None
+        maximum = attributes_schema.get("maxItems") if isinstance(attributes_schema, dict) else None
+        guard = AttributeStream(maximum) if maximum is not None and self.stream_guard else None
+        if self._budget is not None:
+            usage["requested_output_tokens"] = self.options["num_predict"]
+            self._budget.calls += 1
         try:
             process = subprocess.Popen(
                 self.worker_command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             )
             process.stdin.write((json.dumps(config, ensure_ascii=False) + "\n").encode("utf-8"))
             process.stdin.close()
-            self._read_stream(process.stdout, started, content, thinking, usage)
+            self._read_stream(process.stdout, started, content, thinking, usage, guard)
             answer = _decode_response("".join(content), usage, self.options, validator)
             return answer, usage
-        except (OllamaError, KeyboardInterrupt) as exc:
+        except (OllamaError, OllamaBudgetError, KeyboardInterrupt, CancelledError) as exc:
             self._attach_stream(exc, content, thinking, usage)
             raise
         except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
@@ -199,6 +265,8 @@ class Ollama:
             self._attach_stream(failure, content, thinking, usage)
             raise failure from exc
         finally:
+            if self._budget is not None:
+                self._budget.charge(self.options["num_predict"], usage.get("eval_count"))
             if process is not None:
                 if process.poll() is None:
                     process.terminate()
@@ -217,13 +285,23 @@ class Ollama:
         exc.partial_thinking = "".join(thinking)
         exc.usage = usage
 
-    def _read_stream(self, stdout, started, content, thinking, usage):
+    def _read_stream(self, stdout, started, content, thinking, usage, guard):
         pending = b""
         last_progress = 0
+        next_cancel_check = started
         with selectors.DefaultSelector() as selector:
             selector.register(stdout, selectors.EVENT_READ)
             while True:
-                remaining = self.timeout - (time.monotonic() - started)
+                now = time.monotonic()
+                if self._cancel is not None and now >= next_cancel_check:
+                    if self._cancel():
+                        usage["stop_source"] = "client_cancelled"
+                        raise CancelledError("El cliente canceló la consulta a Ollama")
+                    next_cancel_check = now + 0.5
+                if self._budget is not None and self._budget.time_remaining() <= 0:
+                    usage["stop_source"] = "design_deadline"
+                    raise OllamaBudgetError("Ollama agotó el plazo global del diseño", DESIGN_DEADLINE)
+                remaining = self.timeout - (now - started)
                 if remaining <= 0:
                     raise OllamaError(f"Ollama superó el límite de {self.timeout} s por consulta", "ollama_timeout")
                 if selector.select(timeout=min(1.0, remaining)):
@@ -243,6 +321,11 @@ class Ollama:
                                 if self._record_chunk(event, elapsed, content, thinking, usage):
                                     self._report_progress(elapsed, usage)
                                     last_progress = elapsed
+                                if guard is not None and (code := guard.feed(event.get("content", ""))):
+                                    usage.update(stop_source="stream_guard", attribute_stream=guard.counts)
+                                    message = ("Ollama repite atributos durante la generación" if code == DEGENERATE
+                                               else "Ollama excedió el límite de atributos durante la generación")
+                                    raise OllamaError(message, code)
                             case "done":
                                 self._record_usage(event["usage"], usage)
                                 return

@@ -27,6 +27,19 @@ _TABLE = _object({"name": _STR, "columns": _STRINGS, "primary_key": _STRINGS})
 SINGLE_SCHEMA = _object({"attributes": _STRINGS, "functional_dependencies": {"type": "array", "items": _FD}, "tables": {"type": "array", "items": _TABLE}, "dictionary": {"type": "array", "items": _COLUMN}, "assumptions": _STRINGS})
 
 
+class AttributeInferenceError(ModelError):
+    def __init__(self, message, code):
+        super().__init__(message)
+        self.code = code
+
+
+def _attribute_list(value, label):
+    attributes = _text_list(value, label)
+    if len(attributes) != len(set(attributes)):
+        raise AttributeInferenceError(f"{label} contiene nombres repetidos", "attributes_duplicate")
+    return attributes
+
+
 def dictionary_schema(attributes):
     return _object({"columns": _object({name: _COLUMN_DETAILS for name in attributes})})
 
@@ -52,6 +65,19 @@ def _text_list(value, label):
     return value
 
 
+def _validate_dependency_attributes(dependencies, attributes):
+    universe = set(attributes)
+    if isinstance(dependencies, list):
+        for dependency in dependencies:
+            _required_object(dependency, "dependencia funcional", ("determinant", "dependent"))
+            for side in ("determinant", "dependent"):
+                unknown = set(_attribute_list(dependency[side], side)) - universe
+                if unknown:
+                    raise AttributeInferenceError(f"La dependencia declara atributos fuera del universo: {sorted(unknown)}",
+                                                  "attributes_outside_universe")
+    parse_fds(dependencies, attributes)
+
+
 def _entity_name(value):
     ascii_name = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii").lower()
     return re.sub(r"[^a-z0-9]+", "_", ascii_name).strip("_")
@@ -59,15 +85,12 @@ def _entity_name(value):
 
 def _validate_analysis(answer):
     _required_object(answer, "analista", ANALYST_SCHEMA["required"])
-    attributes = names(_text_list(answer["attributes"], "attributes"))
+    attributes = names(_attribute_list(answer["attributes"], "attributes"))
+    universe = set(attributes)
     fds = answer["functional_dependencies"]
     if not isinstance(fds, list) or not fds:
         raise ModelError("analista: functional_dependencies debe ser una lista no vacía")
-    for fd in fds:
-        _required_object(fd, "dependencia funcional", ("determinant", "dependent"))
-        _text_list(fd["determinant"], "determinant")
-        _text_list(fd["dependent"], "dependent")
-    parse_fds(fds, attributes)
+    _validate_dependency_attributes(fds, attributes)
     entities = answer["entities"]
     if not isinstance(entities, list):
         raise ModelError("analista: entities debe ser una lista")
@@ -83,7 +106,10 @@ def _validate_analysis(answer):
             raise ModelError("entidad: name no puede convertirse a snake_case")
         if entity["name"] != original:
             changes.append({"from": original, "to": entity["name"]})
-        _text_list(entity["attributes"], "entity.attributes")
+        unknown = set(_attribute_list(entity["attributes"], "entity.attributes")) - universe
+        if unknown:
+            raise AttributeInferenceError(f"La entidad declara atributos fuera del universo: {sorted(unknown)}",
+                                          "attributes_outside_universe")
     _text_list(answer["assumptions"], "assumptions")
     relationships = normalized["relationships"]
     if not isinstance(relationships, list):
@@ -202,7 +228,8 @@ def validate_dictionary(answer, attributes):
         _required_object(column, "columna", ("name", "type", "nullable", "description"))
         if not isinstance(column["name"], str) or not IDENT.fullmatch(column["name"]):
             raise ModelError("diccionario: cada name debe ser snake_case")
-    if len(columns) != len(attributes) or {c.get("name") for c in columns} != set(attributes):
+    column_names = _attribute_list([column["name"] for column in columns], "dictionary")
+    if set(column_names) != set(attributes):
         raise ModelError("El diccionario no cubre exactamente los atributos del modelo")
     for column in columns:
         if column.get("type") not in ALLOWED_TYPES or not isinstance(column.get("description"), str):
@@ -234,6 +261,6 @@ Usa nombres snake_case y tipos TEXT, INTEGER, BIGINT, NUMERIC, BOOLEAN, DATE, TI
 
 def validate_single_response(answer):
     _required_object(answer, "agente único", SINGLE_SCHEMA["required"])
-    attributes = names(_text_list(answer["attributes"], "attributes"))
-    parse_fds(answer["functional_dependencies"], attributes)
+    attributes = names(_attribute_list(answer["attributes"], "attributes"))
+    _validate_dependency_attributes(answer["functional_dependencies"], attributes)
     return attributes

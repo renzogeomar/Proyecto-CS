@@ -34,7 +34,7 @@ if "Usa JSON compacto" in user:
     selected = second
 else:
     selected = first
-if "cap" in selected:
+if selected.get("cap") is not None:
     assert payload["options"].get("num_predict") == selected["cap"]
 if "server_error" in selected:
     print(json.dumps({"event": "error", "detail": selected["server_error"], "http_status": 400}))

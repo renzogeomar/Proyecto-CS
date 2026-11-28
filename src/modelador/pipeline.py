@@ -8,6 +8,7 @@ from functools import partial
 
 from .adapters import default_client
 from .adapters.base import LLMError, LLMSchemaError
+from .adapters.ollama_structure import ARRAY_LIMIT, DEGENERATE, DUPLICATE_ATTRIBUTES
 from .agents import (
     analyst,
     coder_agent,
@@ -39,6 +40,10 @@ COMPACT_JSON_RETRY = (
     "\n\nLa generación anterior no produjo un JSON utilizable. Genera una respuesta nueva y completa. "
     "Usa JSON compacto, sin Markdown ni sangrías, con descripciones breves y todos los campos del esquema."
 )
+GROUNDED_ATTRIBUTES_RETRY = (
+    " Incluye cada atributo una sola vez. Usa solo atributos necesarios y respaldados por el requisito. "
+    "Describe las ambigüedades en assumptions y evita variantes del mismo atributo."
+)
 
 
 def _agent(client, trace, role, system, prompt, schema, *, should_cancel=None, recovery=None):
@@ -55,8 +60,11 @@ def _agent(client, trace, role, system, prompt, schema, *, should_cancel=None, r
         trace[-1]["retry_scheduled"] = True
         if getattr(client, "progress", None):
             client.progress({"event": "retrying", "agent": role, "reason": str(exc)})
+        instruction = COMPACT_JSON_RETRY
+        if exc.code in (ARRAY_LIMIT, DEGENERATE, DUPLICATE_ATTRIBUTES) and role in ("analyst", "single"):
+            instruction += GROUNDED_ATTRIBUTES_RETRY
         return _ask_attempt(
-            retry_client, trace, role, system, prompt + COMPACT_JSON_RETRY, schema,
+            retry_client, trace, role, system, prompt + instruction, schema,
             should_cancel=should_cancel, retry_of=exc.code,
         )
 
@@ -66,18 +74,20 @@ def _ask_attempt(client, trace, role, system, prompt, schema, *, should_cancel, 
     start = time.perf_counter()
     entry = {"agent": role, "status": "running", "started_at": datetime.now(timezone.utc).isoformat(),
              "attempt": 1 + sum(item.get("agent") == role for item in trace)}
-    if (options := getattr(client, "ollama_options", None)) is not None:
-        entry["ollama_options"] = options
     if retry_of is not None:
         entry["retry_of"] = retry_of
     trace.append(entry)
-    if getattr(client, "progress", None):
-        client.progress({"event": "started", "agent": role, "attempt": entry["attempt"]})
     try:
+        if prepare := getattr(client, "prepare_attempt", None):
+            client = prepare(role)
+        if (options := getattr(client, "ollama_options", None)) is not None:
+            entry["ollama_options"] = options
+        if getattr(client, "progress", None):
+            client.progress({"event": "started", "agent": role, "attempt": entry["attempt"]})
         answer, usage = client.ask(system, prompt, schema=schema)
     except BaseException as exc:
         entry.update({"status": "error", "seconds": round(time.perf_counter() - start, 3), "error": str(exc)})
-        if isinstance(exc, KeyboardInterrupt):
+        if isinstance(exc, (KeyboardInterrupt, CancelledError)):
             entry["status"] = "cancelled"
         if isinstance(exc, LLMSchemaError):
             entry.update({"status": "rejected", "validation_error": str(exc)})
@@ -89,6 +99,8 @@ def _ask_attempt(client, trace, role, system, prompt, schema, *, should_cancel, 
             entry["partial_thinking"] = exc.partial_thinking
         if getattr(exc, "usage", None):
             entry["usage"] = exc.usage
+        if "ollama_options" not in entry and prepare:
+            entry["status"] = "skipped"
         raise
     entry.update({"status": "ok", "seconds": round(time.perf_counter() - start, 3), "usage": usage, "output": answer})
     if getattr(client, "progress", None):
@@ -198,6 +210,9 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None, *,
     if mode not in {"multi", "single"}:
         raise ValueError("mode debe ser multi o single")
     client = client if client is not None else default_client()
+    configure_design = getattr(client, "for_design", None)
+    if configure_design is not None:
+        client = configure_design(should_cancel)
     if progress is not None or hasattr(client, "start_run"):
         client = copy(client)
     if progress is not None:
@@ -208,6 +223,8 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None, *,
     result = {"requirements": requirements, "mode": mode, "model": client.model, "provider": getattr(client, "provider", "unknown"), "started_at": datetime.now(timezone.utc).isoformat(), "trace": trace}
     if (options := getattr(client, "ollama_options", None)) is not None:
         result["ollama_options"] = options
+    if configure_design is not None:
+        result["ollama_limits"] = client.limits(recovery=recover_ollama_json)
     if (options := getattr(client, "openrouter_options", None)) is not None:
         result["openrouter_options"] = options
     try:
@@ -229,6 +246,8 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None, *,
     except (KeyboardInterrupt, CancelledError):
         result["status"] = "cancelled"
         result["error"] = "Ejecución cancelada por el usuario"
+    if configure_design is not None:
+        result["ollama_budget_usage"] = client.budget_usage()
     result["seconds"] = round(time.perf_counter() - start, 3)
     return result
 

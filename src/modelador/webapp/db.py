@@ -90,7 +90,8 @@ class DesignStore:
         return row is None or row["cancel_requested"]
 
     def finish(self, design_id, result):
-        options = {key: result[key] for key in ("ollama_options", "openrouter_options") if key in result}
+        option_keys = "ollama_options", "ollama_limits", "ollama_budget_usage", "openrouter_options"
+        options = {key: result[key] for key in option_keys if key in result}
         with self.connect() as db:
             row = db.execute("""UPDATE designs
                 SET status = CASE WHEN cancel_requested THEN 'cancelled' ELSE %s END,

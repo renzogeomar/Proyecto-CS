@@ -174,6 +174,9 @@ class WebAppTests(unittest.TestCase):
             self.assertEqual(second["retry_of"], "ollama_output_limit")
             self.assertEqual((first["ollama_options"]["num_predict"], second["ollama_options"]["num_predict"]), (64, 128))
             self.assertEqual(failed["run_options"]["ollama_options"]["num_predict"], 64)
+            self.assertTrue(failed["run_options"]["ollama_limits"]["stream_guard"])
+            self.assertEqual(failed["run_options"]["ollama_budget_usage"]["calls"], 2)
+            self.assertEqual(failed["run_options"]["ollama_budget_usage"]["charged_output_tokens"], 72)
             self.assertEqual(failed["checks"]["ddl"], "not_run")
         with self.client_for(FakeClient()) as restarted:
             self.assertEqual(self.wait_for_result(restarted, design_id), failed)

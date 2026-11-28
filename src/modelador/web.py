@@ -132,6 +132,13 @@ const errorTitles = {
     ollama_length_limit: 'Límite de longitud sin identificar', ollama_json_invalid: 'JSON malformado',
     content_invalid_json: 'JSON malformado', ollama_timeout: 'Tiempo agotado', provider_timeout: 'Tiempo agotado',
     ollama_schema_mismatch: 'La salida incumple el esquema', schema_mismatch: 'La salida incumple el esquema',
+    ollama_degenerate_output: 'Generación repetitiva detenida',
+    ollama_array_limit: 'La respuesta supera el límite de elementos',
+    attributes_duplicate: 'La respuesta contiene atributos duplicados',
+    attributes_outside_universe: 'La respuesta usa atributos sin declarar',
+    ollama_design_time_limit: 'Plazo global del diseño agotado',
+    ollama_design_call_limit: 'Límite de consultas del diseño agotado',
+    ollama_design_token_limit: 'Presupuesto global de tokens agotado',
     case_attribute_limit: 'El caso supera el límite de atributos', table_attribute_limit: 'La tabla supera el límite de atributos',
     quota_exhausted: 'Cuota interna agotada', http_rate_limited: 'Límite externo de OpenRouter',
     ollama_error: 'Ollama no pudo responder', ollama_stream_incomplete: 'Conexión interrumpida con Ollama',
@@ -357,11 +364,17 @@ function showLimits() {
     if (!profile) return;
     const lim = profile.limits;
     const output = lim.output_tokens ?? 'según el modelo';
+    const caps = lim.agent_output_tokens;
+    const outputLabel = caps && $('mode').value === 'multi'
+        ? `Salida por agente ${caps.analyst} / ${caps.dictionary} / ${caps.coder} tokens (analista / diccionario / codificador)`
+        : `Salida ${output}`;
     const limits = [
-        `Contexto ${lim.context_tokens ?? 'sin dato del proveedor'}`, `Salida ${output}`,
+        `Contexto ${lim.context_tokens ?? 'sin dato del proveedor'}`, outputLabel,
         `Tiempo por consulta ${lim.timeout_seconds ?? 'sin dato'} s`,
         `${lim.case_attributes} atributos por síntesis multi`, `${lim.table_attributes} por tabla`,
         ...(lim.calls_per_run == null ? [] : [`${lim.calls_per_run} llamadas por diseño`]),
+        ...(lim.design_output_tokens == null ? [] : [`${lim.design_output_tokens} tokens de salida por diseño`]),
+        ...(lim.design_seconds == null ? [] : [`${lim.design_seconds} s por diseño`]),
         ...(lim.retry_output_tokens == null ? [] : [`Reintento hasta ${lim.retry_output_tokens} tokens según el contexto`])
     ];
     $('effective-limits').textContent = limits.join(' · ');
@@ -382,6 +395,7 @@ async function loadProfiles() {
 
 $('provider').onchange = () => { setModels(); refreshUsage(); };
 $('model').onchange = () => { showLimits(); refreshUsage(); };
+$('mode').onchange = showLimits;
 
 async function refreshUsage(profile = activeProfile()) {
     if (!persistent) return;

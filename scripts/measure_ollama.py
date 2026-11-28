@@ -177,6 +177,7 @@ def main():
         try:
             client = Ollama(model=args.model, timeout=benchmark.timeout)
             metadata["ollama_options"] = client.ollama_options
+            metadata["ollama_limits"] = client.limits(recovery=False)
             prepare_model(client, args.thermal, metadata)
         except (ValueError, OSError, KeyError) as exc:
             metadata["setup_error"] = str(exc)

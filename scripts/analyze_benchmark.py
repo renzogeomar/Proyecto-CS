@@ -34,6 +34,13 @@ CODED_FAILURE_KINDS = {
     "ollama_json_invalid": "invalid_json",
     "ollama_length_limit": "length_unattributed",
     "ollama_schema_mismatch": "schema_mismatch",
+    "ollama_degenerate_output": "degenerate_output",
+    "attributes_duplicate": "duplicate_attributes",
+    "attributes_outside_universe": "attributes_outside_universe",
+    "ollama_array_limit": "output_array_limit",
+    "ollama_design_time_limit": "design_time_limit",
+    "ollama_design_call_limit": "design_call_limit",
+    "ollama_design_token_limit": "design_token_limit",
 }
 END_STATES = {"ok", "error", "cancelled"}
 MATRIX_MODELS = ("qwen3.5:4b", "qwen3.5:9b", "deepseek-r1:8b")
@@ -156,13 +163,13 @@ def check_monitor(samples, run, seconds, measurement):
 
 
 def failure_diagnostics(status, postgres, timed_out, trace, error, options, error_code=None):
-    terminal = next((entry for entry in reversed(trace) if entry.get("status") == "error"
+    terminal = next((entry for entry in reversed(trace) if entry.get("status") in ("error", "skipped")
                      or (entry.get("status") == "rejected" and error_code and entry.get("error_code") == error_code)), {})
     usage = terminal.get("usage") or {}
     output = number(usage.get("eval_count", usage.get("output_tokens")))
     chars = number(usage.get("response_chars"))
     reason = usage.get("done_reason")
-    cap = number(options.get("num_predict"))
+    cap = number(terminal.get("ollama_options", options).get("num_predict"))
     invalid = "json válido" in error.lower() or "json inválido" in error.lower()
     if timed_out:
         kind = "timeout"
@@ -230,6 +237,9 @@ def profile_row(csv_row, record, metadata, samples, measurement, root, design_pa
     if provenance and any(not re.fullmatch(r"[0-9a-f]{64}", provenance.get(key, ""))
                           for key in PROVENANCE_DIGESTS):
         raise ValueError("Procedencia experimental incompleta")
+    limits = run.get("ollama_limits")
+    if metadata.get("ollama_limits", limits) != limits:
+        raise ValueError("Los límites de Ollama del diseño y la medición discrepan")
     settings = {
         "model": model, "profile": options.get("deepseek_profile", "standard"), "options": options,
         "provider": run.get("provider") or csv_row.get("provider"),
@@ -237,6 +247,8 @@ def profile_row(csv_row, record, metadata, samples, measurement, root, design_pa
         "hardware": hardware,
         **{key: provenance.get(key) for key in PROVENANCE_DIGESTS},
     }
+    if limits is not None:
+        settings["ollama_limits"] = limits
     if (thermal == "unknown" or not all(settings[key] for key in ("model_digest", "ollama_version"))
             or not {"num_ctx", "timeout_seconds", "think", "temperature", "seed"} <= options.keys()):
         settings["unverified_run"] = measurement.relative_to(root).as_posix()

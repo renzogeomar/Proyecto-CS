@@ -30,15 +30,20 @@ def public_profile(client, max_requirements_chars):
     provider, model = profile_key(client)
     ollama = getattr(client, "ollama_options", {})
     router = getattr(client, "openrouter_options", {})
+    limits = client.limits() if isinstance(client, Ollama) else {}
     return {
         "provider": provider, "model": model,
         "limits": {
             "context_tokens": ollama.get("num_ctx"),
-            "output_tokens": ollama.get("num_predict", router.get("max_output_tokens")),
+            "output_tokens": limits.get("agent_output_tokens", {}).get(
+                "single", ollama.get("num_predict", router.get("max_output_tokens")),
+            ),
             "retry_output_tokens": getattr(client, "retry_num_predict", None) if getattr(client, "json_retry_enabled", False) else None,
             "timeout_seconds": getattr(client, "timeout", None),
             "requirements_chars": min(max_requirements_chars, getattr(client, "max_requirements_chars", max_requirements_chars)),
             "case_attributes": MAX_CASE_ATTRIBUTES, "table_attributes": MAX_TABLE_ATTRIBUTES,
-            "calls_per_run": getattr(client, "max_calls_per_run", None),
+            "calls_per_run": limits.get("calls", getattr(client, "max_calls_per_run", None)),
+            **({"agent_output_tokens": limits["agent_output_tokens"], "design_output_tokens": limits["output_tokens"],
+                "design_seconds": limits["seconds"]} if limits else {}),
         },
     }

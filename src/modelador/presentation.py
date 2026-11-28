@@ -7,9 +7,12 @@ from .sql import derive_foreign_keys
 SCHEMA_CODES = {"schema_mismatch", "ollama_schema_mismatch"}
 JSON_CODES = {
     OUTPUT_LIMIT, CONTEXT_LIMIT, JSON_INCOMPLETE, LENGTH_LIMIT, "ollama_json_invalid", "ollama_content_empty",
-    "content_truncated", "content_invalid_json", "content_empty",
+    "content_truncated", "content_invalid_json", "content_empty", "ollama_degenerate_output",
 }
-STRUCTURAL_CODES = SCHEMA_CODES | {"case_attribute_limit", "table_attribute_limit", "inconsistent_primary_key"}
+STRUCTURAL_CODES = SCHEMA_CODES | {
+    "case_attribute_limit", "table_attribute_limit", "inconsistent_primary_key",
+    "attributes_duplicate", "attributes_outside_universe",
+}
 
 
 def _state(value):
@@ -24,11 +27,13 @@ def present_design(result):
     status, code = result["status"], result.get("error_code")
     completed = status == "ok" or (status == "error" and bool(generation))
     ddl = (result.get("postgres") or {}).get("status") or "not_run"
+    stop_source = (trace[-1].get("usage") or {}).get("stop_source") if trace else None
+    structural_failure = code in STRUCTURAL_CODES or code == "ollama_array_limit"
     if result.get("source") == "manual_edit":
         json_state = "not_applicable"
-    elif code in JSON_CODES:
+    elif code in JSON_CODES or (code == "ollama_array_limit" and stop_source == "stream_guard"):
         json_state = "failed"
-    elif code in STRUCTURAL_CODES or completed:
+    elif structural_failure or completed:
         json_state = "passed"
     else:
         json_state = "unverified"
@@ -36,7 +41,7 @@ def present_design(result):
     checks = {
         "generation": "completed" if completed else status,
         "json": json_state,
-        "structure": "failed" if code in STRUCTURAL_CODES else "unverified",
+        "structure": "failed" if structural_failure else "unverified",
         "normalization": "not_run",
         "attributes": "unverified",
         "dependencies": "unverified",

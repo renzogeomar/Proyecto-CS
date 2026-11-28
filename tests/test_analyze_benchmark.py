@@ -27,7 +27,7 @@ class AnalyzeBenchmarkTests(unittest.TestCase):
         self.output = Path(temp.name) / "report"
 
     def measurement(self, key, *, seconds=10, status="ok", error=None, thermal="warm",
-                    profile=None, timeout=300, digest="revision", requirements="Caso", coder="ok"):
+                    profile=None, timeout=300, digest="revision", requirements="Caso", coder="ok", limits=None):
         directory = self.root / "deepseek" / key
         benchmark = directory / "benchmark"
         benchmark.mkdir(parents=True)
@@ -39,6 +39,8 @@ class AnalyzeBenchmarkTests(unittest.TestCase):
         if thermal:
             metadata = {"thermal": thermal, "model": model, "case": "reference", "mode": "multi",
                         "model_digest": digest, "ollama_version": "0.40", "ollama_options": options}
+            if limits is not None:
+                metadata["ollama_limits"] = limits
             (directory / "experiment.json").write_text(json.dumps(metadata), encoding="utf-8")
         (directory / "resources.csv").write_text(
             "model,cpu_percent,ram_used_mib,ram_total_mib,gpu_index,vram_used_mib,vram_total_mib,gpu_percent\n"
@@ -62,6 +64,8 @@ class AnalyzeBenchmarkTests(unittest.TestCase):
                           "ollama_options": options, "artifact": {"coder_status": coder}},
                   "metrics": metrics, "postgres": {"status": postgres}}
         path = benchmark / "reference_multi.json"
+        if limits is not None:
+            design["run"]["ollama_limits"] = limits
         path.write_text(json.dumps(design), encoding="utf-8")
         return path
 
@@ -74,7 +78,11 @@ class AnalyzeBenchmarkTests(unittest.TestCase):
                            ("ollama_context_limit", "context_limit"),
                            ("ollama_json_invalid", "invalid_json"),
                            ("ollama_json_incomplete", "incomplete_json"),
-                           ("ollama_schema_mismatch", "schema_mismatch")):
+                           ("ollama_schema_mismatch", "schema_mismatch"),
+                           ("ollama_degenerate_output", "degenerate_output"),
+                           ("ollama_array_limit", "output_array_limit"),
+                           ("attributes_duplicate", "duplicate_attributes"),
+                           ("ollama_design_token_limit", "design_token_limit")):
             with self.subTest(code=code):
                 self.assertEqual(failure_diagnostics("error", "not_run", False, trace, "", options, code)["failure_kind"], kind)
         self.assertEqual(failure_diagnostics("error", "not_run", False, trace, "", options)["failure_kind"],
@@ -128,8 +136,10 @@ class AnalyzeBenchmarkTests(unittest.TestCase):
         self.measurement("another-prompt", requirements="Caso revisado")
         self.measurement("unverified-a", thermal=None)
         self.measurement("unverified-b", thermal=None)
+        self.measurement("guarded", limits={"stream_guard": True})
+        self.measurement("unguarded", limits={"stream_guard": False})
         groups = aggregate(collect(self.root)[0])
-        self.assertEqual(len(groups), 8)
+        self.assertEqual(len(groups), 10)
         self.assertEqual(sum(row["thermal"] == "unknown" for row in groups), 2)
         self.assertEqual(sum(row["profile"] == "raw-prefill" for row in groups), 1)
         self.assertTrue(all(row["completed_seconds_stdev"] is None for row in groups))

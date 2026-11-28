@@ -25,8 +25,9 @@ configura `OLLAMA_MODEL` para cambiarlo. Puedes indicar otra instancia con
 `OLLAMA_URL` o `--ollama-url`. También puedes exportar `OLLAMA_THINK`
 (`true` o `false`, por defecto `false`), `OLLAMA_TEMPERATURE` (por defecto
 0), `OLLAMA_SEED` (por defecto 42), `OLLAMA_NUM_PREDICT` (máximo positivo
-de tokens generados) y `OLLAMA_TOP_P` (entre 0 y 1). Al omitir los dos
-últimos se usan los valores de Ollama para el modelo.
+de tokens generados) y `OLLAMA_TOP_P` (entre 0 y 1). En un diseño,
+el tope predeterminado de salida es de 4096 tokens por agente.
+`top_p` se deja al modelo si no se configura.
 
 Para usar OpenRouter, instala el extra `web` y elige una variante explícita
 `:free` que anuncie JSON Schema. El catálogo público puede consultarse sin
@@ -89,7 +90,7 @@ mismo esquema. Cada rol dispone de un reintento de recuperación.
 `OLLAMA_JSON_RETRIES=0` lo desactiva. El comando `benchmark` deja
 esta recuperación desactivada y conserva las reglas de cada etapa.
 
-Si Ollama agota un `OLLAMA_NUM_PREDICT` explícito, el reintento
+Si Ollama agota el tope de salida efectivo, el reintento
 puede usar un límite superior autorizado por
 `OLLAMA_RETRY_NUM_PREDICT`. La aplicación acota ese valor con el
 contexto solicitado, los tokens de entrada reportados y un
@@ -109,6 +110,19 @@ reintentar.
 | `ollama_json_invalid` | La salida tiene sintaxis JSON incorrecta. |
 | `ollama_content_empty` | El canal de respuesta está vacío sin evidencia de un límite. |
 | `ollama_schema_mismatch` | El JSON se pudo decodificar y falla el esquema. |
+| `ollama_degenerate_output` | El cliente detectó al menos cuatro ocurrencias repetidas en el arreglo raíz de atributos y cerró la consulta. |
+| `attributes_duplicate` | El JSON completo contiene nombres duplicados en un arreglo de atributos. |
+| `attributes_outside_universe` | Una entidad o dependencia usa atributos fuera del universo de su respuesta. |
+| `ollama_array_limit` | La respuesta supera el límite de elementos del formato. El detector también puede identificarlo mientras lee los atributos. |
+| `ollama_design_time_limit`, `ollama_design_call_limit`, `ollama_design_token_limit` | Se alcanzó un tope compartido por todas las etapas y reintentos del diseño. |
+
+`OLLAMA_STREAM_GUARD=0` desactiva la detección temprana.
+`OLLAMA_SEND_ARRAY_LIMITS=0` omite `maxItems` en el esquema enviado
+a Ollama. El backend valida los límites y la unicidad en ambos casos.
+Por diseño se permiten 900 s, 12 llamadas y 24576 tokens de salida de
+forma predeterminada. Una llamada sin reporte final carga el máximo
+solicitado al presupuesto. Consulta los ajustes en `.env.example`.
+[Guía de validación final](docs/estabilizacion.md).
 
 La traza registra `attempt`, `started_at`, `seconds`, las opciones
 efectivas de Ollama y `retry_of`. En un fallo registra también

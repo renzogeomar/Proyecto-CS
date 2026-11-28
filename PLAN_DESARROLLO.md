@@ -657,6 +657,80 @@ a extremo siguen pendientes.
 
 ## Fase 5. Evidencia para el artículo (Día 8)  [P1]
 
+### Estabilización previa a la demostración y a la serie definitiva
+
+**Validada personalmente por el usuario.** El diseño de estudiantes y
+cursos `bc955443-2172-4312-8f09-e122119becd2` se generó en la interfaz
+con `qwen3.5:4b`, modo `single`, contexto 8192 y salida 4096. Tomó
+30,55 s y aprobaron los ocho indicadores de la interfaz: generación,
+JSON, estructura y PK, 3FN, cobertura de atributos, preservación de
+dependencias, unión sin pérdida y PostgreSQL. El usuario verificó que el
+ER, el diccionario y el DDL coincidían con los requisitos.
+
+**Incidente del restaurante.** `0430f976-6ad1-422c-8582-663d5eaba6c9`,
+modo `multi`, terminó en 251,949 s tras dos intentos del analista.
+Ambos reportaron `done_reason=length`, 4096 tokens de salida y cero
+caracteres de razonamiento. La suma reportada con la entrada fue 4485
+y 4528 tokens, respectivamente, con contexto 8192. El análisis de los
+fragmentos cuenta solo cadenas completas del arreglo `attributes`.
+
+| Intento | Elementos | Distintos | Repeticiones adicionales |
+| --- | ---: | ---: | ---: |
+| Primero | 495 | 8 | 487 |
+| Segundo | 336 | 325 | 11 |
+
+El primer intento vuelve sobre los mismos ocho nombres. El segundo
+expande el arreglo con campos ajenos al dominio y variantes repetidas
+del mismo nombre. El JSON se cortó dentro de una cadena en ambos casos.
+[Evidencia original](runs/fase3-interfaz/restaurante_repeticion_error.json).
+
+El analista envía un mensaje de sistema y los requisitos mediante
+`/api/chat` con `stream=true`, `think=false` y un objeto JSON Schema en
+`format`. La versión de las mediciones anteriores tenía cuatro
+campos conceptuales. `ae34c6e` añadió `relationships` y pidió indicar
+solo cardinalidades respaldadas. El esquema seguía permitiendo arreglos
+sin límite explícito ni unicidad. `6863406` añadió el reintento de JSON
+compacto y el incidente mostró que esa instrucción cambió el patrón
+sin resolverlo. Las corridas de referencia también usaron otros
+requisitos, 4096 de contexto y 1536 de salida. Los fragmentos aparecieron
+antes de la validación y la síntesis 3FN, así que localizan el fallo en
+la generación estructurada. La evidencia disponible no aísla el cambio
+de prompt, el esquema, el caso o el presupuesto como causa única.
+[Prompt y esquema del analista](src/modelador/agents.py).
+
+**Comprobación local de compatibilidad.** En Ollama 0.40.17 y
+`qwen3.5:4b`, una sonda con un arreglo de cinco valores iguales
+devolvió cinco elementos en el control y dos al añadir
+`maxItems: 2`. Al añadir solo `uniqueItems: true` volvió a
+devolver cinco. El backend impone ambos controles. El detector
+detiene la consulta al recibir cuatro repeticiones adicionales o
+al superar el límite de elementos del arreglo raíz. También se
+aplican presupuestos por agente y por diseño. Los límites de cálculo
+del núcleo siguen siendo 30 atributos por síntesis y 14 por tabla.
+[API de salidas estructuradas de Ollama](https://docs.ollama.com/capabilities/structured-outputs).
+
+**Reproducciones reales acotadas.** En el restaurante original el
+detector detuvo al analista tras 12 nombres, con 8 distintos y 4
+repeticiones, tanto al omitir `maxItems` en la solicitud como al enviarlo.
+Las corridas tardaron 13,122 s y 3,278 s, con estados de residencia
+distintos. Los dos resultados fueron errores `ollama_degenerate_output`.
+Ollama no reportó un motivo final ni tokens en esos cortes. La evidencia
+confirma la detección temprana. Un ensayo adicional de estudiantes
+por CLI con los controles activos terminó en 15,599 s, reportó
+523 tokens de salida y pasó PostgreSQL y los ocho indicadores.
+Estos ensayos fueron diagnósticos durante el desarrollo. Sus tiempos
+quedan fuera de las matrices experimentales.
+[Evidencias de estabilización](runs/fase4-estabilizacion/validacion-20261127/).
+La generación correcta del restaurante complejo y la serie científica
+definitiva quedan pendientes. El backend reconoce duplicados y nombres
+fuera del universo declarado. La pertinencia de un nombre que el modelo
+declara y usa de forma coherente requiere revisar el requisito.
+La suite obtuvo 145 pruebas y 148 subpruebas aprobadas con PostgreSQL.
+Se comprobó también el acceso por cookie, CSRF y el panel con ambos
+perfiles. La compilación local de Docker quedó pendiente por falta de
+acceso al socket. [Decisión técnica](docs/architecture/adr/008-limites-de-generacion-ollama.md).
+[Guía y comandos de validación](docs/estabilizacion.md).
+
 El piloto actual (3 casos, un modelo, una semilla) es delgado, y sus casos redactan las DF casi literalmente («student_id determina student_name»), con lo que se mide poco más que copiar la frase.
 
 1. **Amplía `experiments/cases/reference.json` a 10–15 casos** con tres niveles de dificultad:

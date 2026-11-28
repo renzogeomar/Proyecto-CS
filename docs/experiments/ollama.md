@@ -74,6 +74,14 @@ corridas de la misma serie. El script guarda el digest, la versión del
 servidor, el contexto, las opciones, el estado de residencia y el
 calentamiento en `experiment.json`.
 
+Para una serie nueva, guarda además la procedencia y los límites de
+Ollama con los pasos de la [guía de estabilización](../estabilizacion.md#3-fijar-la-configuración-antes-de-medir).
+`benchmark` desactiva el reintento interactivo de JSON. El detector
+de streaming y los límites enviados a Ollama pueden fijarse por separado
+para cada serie. El informe separa configuraciones por huella de código,
+prompts, casos y presupuestos. Selecciona un ancla de esa revisión si
+completas una matriz con los controles actuales.
+
 - **Frío** descarga de RAM y VRAM el modelo seleccionado si estaba
   residente y verifica que Ollama quede sin modelos. La primera etapa
   incluye la carga del modelo. La caché de archivos del sistema operativo

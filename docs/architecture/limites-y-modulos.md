@@ -149,7 +149,7 @@ OLLAMA_CONTEXT_LENGTH=8192 OLLAMA_NUM_PREDICT=4096 \
   python -m modelador --provider ollama --model qwen3.5:4b design "$salida/requisitos.txt" \
   --mode multi --timeout 240 --postgres-dsn modelador_lab --output "$salida" || test "$?" -eq 1
 
-python -c 'import json,sys; from pathlib import Path; rows=[json.loads(p.read_text()) for p in sorted(Path(sys.argv[1]).glob("design_*.json"))]; print(json.dumps([{k:r.get`k` for k in ("mode","error_code","error_details","status")} | {"attempts":[{k:t.get`k` for k in ("agent","attempt","error_code","will_retry","usage")} for t in r["trace"]]} for r in rows], ensure_ascii=False, indent=2))' "$salida"
+python -c 'import json,sys; from pathlib import Path; rows=[json.loads(p.read_text()) for p in sorted(Path(sys.argv[1]).glob("design_*.json"))]; print(json.dumps([{k:r.get(k) for k in ("mode","error_code","error_details","status")} | {"attempts":[{k:t.get(k) for k in ("agent","attempt","error_code","will_retry","usage")} for t in r["trace"]]} for r in rows], ensure_ascii=False, indent=2))' "$salida"
 ```
 
 Si la salida single alcanza el presupuesto y queda incompleta, el código

@@ -1,0 +1,365 @@
+{
+  "id": "3901f9e6-9fdd-461b-9eed-1fa107cd82c9",
+  "requirements": "Se requiere diseñar una base de datos para gestionar las operaciones de un restaurante.\n\nEl restaurante cuenta con meseros, comensales, cocineros, mesas, categorías de platillos, platillos, órdenes y pagos.\n\nCada mesero tiene un identificador único, nombre completo, DNI y teléfono.\n\nCada comensal tiene un identificador único, nombre y teléfono.\n\nCada cocinero tiene un identificador único, nombre completo y especialidad.\n\nCada mesa tiene un identificador único, número de mesa, capacidad y estado de disponibilidad. El número de mesa no se puede repetir.\n\nCada categoría tiene un identificador único y nombre. Una categoría puede contener varios platillos, pero cada platillo pertenece a una sola categoría.\n\nCada platillo tiene un identificador único, nombre, descripción, precio actual y estado de disponibilidad.\n\nCada orden tiene un identificador único, fecha y hora de creación, estado, un mesero responsable, un comensal y una mesa.\n\nUna orden puede incluir varios platillos y un mismo platillo puede aparecer en diferentes órdenes.\n\nPor cada platillo solicitado se debe registrar un detalle de orden con identificador único, cantidad, precio unitario aplicado al momento de la venta, observaciones y estado de preparación.\n\nCada detalle de orden puede tener asignado un cocinero responsable de su preparación. Un cocinero puede preparar múltiples detalles de órdenes.\n\nUna orden puede tener uno o varios pagos. Cada pago tiene un identificador único, fecha, hora, importe y método de pago.\n\nEl sistema debe permitir consultar las órdenes atendidas por cada mesero, los platillos preparados por cada cocinero, los pedidos de cada mesa, el historial de consumo de los comensales y el importe total de cada orden.\n\nEl diseño debe preservar las dependencias funcionales del negocio, evitar redundancias, cumplir la tercera forma normal y generar un DDL válido para PostgreSQL.",
+  "mode": "multi",
+  "provider": "ollama",
+  "model": "qwen3.5:4b",
+  "run_options": {
+    "ollama_options": {
+      "seed": 42,
+      "think": false,
+      "num_ctx": 8192,
+      "num_predict": 4096,
+      "temperature": 0.0,
+      "timeout_seconds": 240
+    }
+  },
+  "seconds": 178.125,
+  "error": "analyst: no se obtuvo una respuesta válida tras 3 intentos; último error: Máximo 30 atributos por caso; divida el dominio en módulos",
+  "historical_attempts": [
+    {
+      "attributes": 37,
+      "usage": {
+        "eval_count": 1791,
+        "done_reason": "stop",
+        "input_tokens": 589,
+        "load_seconds": 14.971280354,
+        "eval_duration": 54602801000,
+        "load_duration": 14971280354,
+        "output_tokens": 1791,
+        "total_seconds": 70.158037725,
+        "response_chars": 5891,
+        "thinking_chars": 0,
+        "total_duration": 70158037725,
+        "headers_seconds": 15.605,
+        "prompt_eval_count": 589,
+        "generation_seconds": 54.602801,
+        "first_chunk_seconds": 15.605,
+        "first_frame_seconds": 15.605,
+        "prompt_eval_seconds": 0.578883,
+        "prompt_eval_duration": 578883000,
+        "first_response_seconds": 15.605,
+        "first_thinking_seconds": null,
+        "prompt_eval_cached_count": 0,
+        "thinking_with_think_disabled": false
+      }
+    },
+    {
+      "attributes": 39,
+      "usage": {
+        "eval_count": 1752,
+        "done_reason": "stop",
+        "input_tokens": 630,
+        "load_seconds": 0.000817105,
+        "eval_duration": 53487312000,
+        "load_duration": 817105,
+        "output_tokens": 1752,
+        "total_seconds": 53.981352772,
+        "response_chars": 5690,
+        "thinking_chars": 0,
+        "total_duration": 53981352772,
+        "headers_seconds": 0.555,
+        "prompt_eval_count": 630,
+        "generation_seconds": 53.487312,
+        "first_chunk_seconds": 0.555,
+        "first_frame_seconds": 0.555,
+        "prompt_eval_seconds": 0.459879,
+        "prompt_eval_duration": 459879000,
+        "first_response_seconds": 0.555,
+        "first_thinking_seconds": null,
+        "prompt_eval_cached_count": 0,
+        "thinking_with_think_disabled": false
+      }
+    },
+    {
+      "attributes": 39,
+      "usage": {
+        "eval_count": 1752,
+        "done_reason": "stop",
+        "input_tokens": 630,
+        "load_seconds": 0.000684055,
+        "eval_duration": 53654554000,
+        "load_duration": 684055,
+        "output_tokens": 1752,
+        "total_seconds": 53.79506413,
+        "response_chars": 5690,
+        "thinking_chars": 0,
+        "total_duration": 53795064130,
+        "headers_seconds": 0.193,
+        "prompt_eval_count": 630,
+        "generation_seconds": 53.654554,
+        "first_chunk_seconds": 0.193,
+        "first_frame_seconds": 0.193,
+        "prompt_eval_seconds": 0.089547,
+        "prompt_eval_duration": 89547000,
+        "first_response_seconds": 0.193,
+        "first_thinking_seconds": null,
+        "prompt_eval_cached_count": 626,
+        "thinking_with_think_disabled": false
+      }
+    }
+  ],
+  "first_analysis": {
+    "entities": [
+      {
+        "name": "mesero",
+        "attributes": [
+          "mesero_id",
+          "mesero_nombre_completo",
+          "mesero_dni",
+          "mesero_telefono"
+        ]
+      },
+      {
+        "name": "comensal",
+        "attributes": [
+          "comensal_id",
+          "comensal_nombre",
+          "comensal_telefono"
+        ]
+      },
+      {
+        "name": "cocinero",
+        "attributes": [
+          "cocinero_id",
+          "cocinero_nombre_completo",
+          "cocinero_especialidad"
+        ]
+      },
+      {
+        "name": "mesa",
+        "attributes": [
+          "mesa_id",
+          "mesa_numero",
+          "mesa_capacidad",
+          "mesa_estado_disponibilidad"
+        ]
+      },
+      {
+        "name": "categoria",
+        "attributes": [
+          "categoria_id",
+          "categoria_nombre"
+        ]
+      },
+      {
+        "name": "platillo",
+        "attributes": [
+          "platillo_id",
+          "platillo_nombre",
+          "platillo_descripcion",
+          "platillo_precio_actual",
+          "platillo_estado_disponibilidad"
+        ]
+      },
+      {
+        "name": "orden",
+        "attributes": [
+          "orden_id",
+          "orden_fecha_hora_creacion",
+          "orden_estado",
+          "orden_mesero_responsable_id",
+          "orden_comensal_id",
+          "orden_mesa_id"
+        ]
+      },
+      {
+        "name": "detalle_orden",
+        "attributes": [
+          "detalle_orden_id",
+          "detalle_orden_cantidad",
+          "detalle_orden_precio_unitario",
+          "detalle_orden_observaciones",
+          "detalle_orden_estado_preparacion",
+          "detalle_orden_cocinero_responsable_id"
+        ]
+      },
+      {
+        "name": "pago",
+        "attributes": [
+          "pago_id",
+          "pago_fecha_hora",
+          "pago_importe",
+          "pago_metodo_pago"
+        ]
+      }
+    ],
+    "attributes": [
+      "mesero_id",
+      "mesero_nombre_completo",
+      "mesero_dni",
+      "mesero_telefono",
+      "comensal_id",
+      "comensal_nombre",
+      "comensal_telefono",
+      "cocinero_id",
+      "cocinero_nombre_completo",
+      "cocinero_especialidad",
+      "mesa_id",
+      "mesa_numero",
+      "mesa_capacidad",
+      "mesa_estado_disponibilidad",
+      "categoria_id",
+      "categoria_nombre",
+      "platillo_id",
+      "platillo_nombre",
+      "platillo_descripcion",
+      "platillo_precio_actual",
+      "platillo_estado_disponibilidad",
+      "orden_id",
+      "orden_fecha_hora_creacion",
+      "orden_estado",
+      "orden_mesero_responsable_id",
+      "orden_comensal_id",
+      "orden_mesa_id",
+      "detalle_orden_id",
+      "detalle_orden_cantidad",
+      "detalle_orden_precio_unitario",
+      "detalle_orden_observaciones",
+      "detalle_orden_estado_preparacion",
+      "detalle_orden_cocinero_responsable_id",
+      "pago_id",
+      "pago_fecha_hora",
+      "pago_importe",
+      "pago_metodo_pago"
+    ],
+    "assumptions": [
+      "Se asume que un comensal puede realizar múltiples órdenes a lo largo del tiempo, aunque el requisito menciona 'un comensal' en la definición de orden; se modela como relación 1:N para permitir historial.",
+      "La cardinalidad entre platillo y detalle_orden se infiere como N:M porque un mismo platillo puede aparecer varias veces en una misma orden (múltiples cantidades) y un platillo puede estar en múltiples órdenes distintas.",
+      "Se asume que el estado de disponibilidad del platillo es dinámico y no está estrictamente acoplado a la existencia física del platillo, permitiendo cambios sin crear nuevas entidades.",
+      "El requisito menciona 'un comensal' en la definición de orden, pero también exige consultar 'el historial de consumo de los comensales', lo que implica que un comensal puede tener múltiples registros de orden; se asume cardinalidad 1:N para ser consistente con el requerimiento de consulta.",
+      "No se especifica explícitamente si una mesa puede atender a más de un comensal simultáneamente en la misma orden, pero dado que la orden tiene un campo 'comensal_id' único y 'mesa_id', se asume que cada orden corresponde a un grupo específico (posiblemente un solo comensal o un grupo identificado por uno) atendido en una mesa específica.",
+      "Se asume que el precio unitario del detalle de orden es capturado al momento de la venta, independientemente de si el platillo tiene un precio actual vigente en ese instante."
+    ],
+    "relationships": [
+      {
+        "to_entity": "orden",
+        "cardinality": "1:N",
+        "from_entity": "mesero"
+      },
+      {
+        "to_entity": "orden",
+        "cardinality": "1:N",
+        "from_entity": "comensal"
+      },
+      {
+        "to_entity": "orden",
+        "cardinality": "1:N",
+        "from_entity": "mesa"
+      },
+      {
+        "to_entity": "platillo",
+        "cardinality": "1:N",
+        "from_entity": "categoria"
+      },
+      {
+        "to_entity": "detalle_orden",
+        "cardinality": "N:M",
+        "from_entity": "platillo"
+      },
+      {
+        "to_entity": "detalle_orden",
+        "cardinality": "1:N",
+        "from_entity": "cocinero"
+      },
+      {
+        "to_entity": "pago",
+        "cardinality": "1:N",
+        "from_entity": "orden"
+      }
+    ],
+    "functional_dependencies": [
+      {
+        "dependent": [
+          "mesero_nombre_completo",
+          "mesero_dni",
+          "mesero_telefono"
+        ],
+        "determinant": [
+          "mesero_id"
+        ]
+      },
+      {
+        "dependent": [
+          "comensal_nombre",
+          "comensal_telefono"
+        ],
+        "determinant": [
+          "comensal_id"
+        ]
+      },
+      {
+        "dependent": [
+          "cocinero_nombre_completo",
+          "cocinero_especialidad"
+        ],
+        "determinant": [
+          "cocinero_id"
+        ]
+      },
+      {
+        "dependent": [
+          "mesa_numero",
+          "mesa_capacidad",
+          "mesa_estado_disponibilidad"
+        ],
+        "determinant": [
+          "mesa_id"
+        ]
+      },
+      {
+        "dependent": [
+          "categoria_nombre"
+        ],
+        "determinant": [
+          "categoria_id"
+        ]
+      },
+      {
+        "dependent": [
+          "platillo_nombre",
+          "platillo_descripcion",
+          "platillo_precio_actual",
+          "platillo_estado_disponibilidad"
+        ],
+        "determinant": [
+          "platillo_id"
+        ]
+      },
+      {
+        "dependent": [
+          "orden_fecha_hora_creacion",
+          "orden_estado",
+          "orden_mesero_responsable_id",
+          "orden_comensal_id",
+          "orden_mesa_id"
+        ],
+        "determinant": [
+          "orden_id"
+        ]
+      },
+      {
+        "dependent": [
+          "detalle_orden_cantidad",
+          "detalle_orden_precio_unitario",
+          "detalle_orden_observaciones",
+          "detalle_orden_estado_preparacion",
+          "detalle_orden_cocinero_responsable_id"
+        ],
+        "determinant": [
+          "detalle_orden_id"
+        ]
+      },
+      {
+        "dependent": [
+          "pago_fecha_hora",
+          "pago_importe",
+          "pago_metodo_pago"
+        ],
+        "determinant": [
+          "pago_id"
+        ]
+      }
+    ]
+  }
+}

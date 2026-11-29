@@ -7,6 +7,10 @@ class LLMError(RuntimeError):
     """Error de consulta a un proveedor de modelos de lenguaje."""
 
 
+class LLMSchemaError(LLMError):
+    """El proveedor devolvió JSON que no cumple el esquema solicitado."""
+
+
 class LLMClient(Protocol):
     model: str
     progress: Callable[[dict], None] | None

@@ -1,5 +1,81 @@
 # Plan de desarrollo: Modelador 3FN como página web (demo para el profesor)
 
+> **Actualización acordada, 2026-11-24:** se usará OpenRouter con un modelo
+> explícito `:free` para la página y Ollama local para comparar `qwen3.5:4b`,
+> `qwen3.5:9b` y `deepseek-r1:8b`. El contexto local inicial será 8192 tokens,
+> configurable. Las referencias posteriores a OpenAI y a precios de pago
+> describen el plan original y quedan reemplazadas por esta decisión. La
+> disponibilidad y compatibilidad del modelo remoto deben verificarse antes
+> de la demo. El control local por SQLite es provisional: para Render se debe
+> migrar a PostgreSQL persistente y mantener reservas atómicas entre procesos.
+
+## Evidencia de la integración de OpenRouter
+
+**2026-11-25, hora de Lima.** `inclusionai/ling-3.2-flash:free` devolvió HTTP
+429 en ambos modos. Posteriormente, `baidu/ernie-5.5-flash-preview:free`
+falló en `single` (9,586 s) y en el analista de `multi` (9,977 s) con el
+error genérico de JSON. Las trazas originales se conservan en
+`runs/fase1-openrouter-postgres/`. Se usaron 2000 tokens de salida y
+`modelador_app_dev` con la migración 002. La consulta de la base confirmó
+dos diseños reservados, dos intentos HTTP y cero registros de uso. El
+cliente anterior leía y registraba el uso después de interpretar
+`message.content`. Los JSON de esos primeros intentos carecen de
+contenido, motivo de cierre y tokens.
+
+**Prueba real aprobada con `245d7d7`.** La repetición con
+`MAX_OUTPUT_TOKENS=2000` registró `content_empty`,
+`finish_reason=length` y `native_finish_reason=length` en `single` y
+en el analista de `multi`. El proveedor reportó 2000 tokens de salida
+en ambas llamadas, con el presupuesto consumido por el razonamiento
+antes de emitir el JSON final. Las trazas instrumentadas son
+[`single` con 2000](runs/fase1-openrouter-postgres/design_single_20261125_220423.json)
+y [`multi` con 2000](runs/fase1-openrouter-postgres/design_multi_20261125_220456.json).
+
+Con `MAX_OUTPUT_TOKENS=4096`, el mismo ejemplo terminó con DDL validado
+en PostgreSQL en ambos modos. El codificador de `multi` terminó en `ok`.
+
+| Modo y etapa | Tiempo del diseño | Entrada | Salida | Razonamiento |
+| --- | ---: | ---: | ---: | ---: |
+| `single` | 14,533 s | 270 | 3354 | 2601 |
+| `multi`, analista | 21,839 s en total | 225 | 1435 | 963 |
+| `multi`, diccionario | | 421 | 749 | 591 |
+| `multi`, codificador | | 485 | 328 | 92 |
+
+Evidencias de éxito: [`single` con 4096](runs/fase1-openrouter-postgres/design_single_20261125_220751.json)
+y [`multi` con 4096](runs/fase1-openrouter-postgres/design_multi_20261125_220859.json).
+`modelador_app_dev` contiene siete filas con siete IDs de generación
+distintos, incluidos los dos fallos instrumentados por longitud. Los
+tokens de razonamiento son un desglose de la generación reportado por
+el proveedor. Los resultados corresponden a un caso y una variante
+gratuita en una ventana de prueba. La disponibilidad, la latencia y el
+presupuesto necesario pueden cambiar. Se recomienda 4096 para esta
+variante y se conserva 2000 como configuración del ensayo fallido.
+
+El catálogo público confirma precio de entrada y salida cero y un
+endpoint con salida estructurada para esa variante de Baidu. También
+declara razonamiento obligatorio con esfuerzo `high`. Los tokens de
+razonamiento cuentan dentro del presupuesto de salida.
+[Endpoint de Baidu](https://openrouter.ai/api/v1/models/baidu/ernie-5.5-flash-preview:free/endpoints) · [Catálogo con capacidades](https://openrouter.ai/api/v1/models?supported_parameters=structured_outputs) · [Tokens de razonamiento](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
+
+Las reservas atómicas de PostgreSQL de `a1722e9` siguen activas. La
+migración 003 añade el identificador de generación y los tokens totales y
+de razonamiento. El uso disponible se guarda antes de validar el
+contenido, incluso si el contenido falla, con una fila por generación
+cuando hay identificador. Se incorpora validación local del esquema
+enviado, un sondeo de un intento HTTP y trazas por intento con
+`Retry-After` cuando el servicio lo envía. Los pasos reproducibles están
+en [README.md](README.md).
+
+La migración 003 se aplicó en `modelador_app_dev` y se comprobaron los
+contadores originales. Pasaron 56 pruebas y 22 subpruebas con HTTP
+simulado y PostgreSQL local. La suite incluyó Ollama y una comprobación
+concurrente de deduplicación ante respuestas truncadas.
+Una regresión real con `qwen3.5:4b` local terminó en 43,208 s y su DDL
+pasó PostgreSQL. El JSON se conserva en `runs/fase1-regresion-openrouter/`.
+
+**Pendiente.** Repetir las mediciones para estimar la variabilidad y
+validar de extremo a extremo desde la web desplegada.
+
 > Documento de trabajo para el agente de desarrollo. Léelo completo antes de tocar código.
 > Plazo disponible: algo más de una semana. El plan está dimensionado a **9 días de trabajo** con un día de colchón.
 
@@ -7,15 +83,15 @@
 
 **Qué es el proyecto.** `modelador` convierte requisitos de negocio escritos en lenguaje natural en un esquema relacional en 3FN: tablas, diccionario de datos y DDL para PostgreSQL. Un LLM propone atributos y dependencias funcionales (DF); un núcleo determinista (`core.py`) sintetiza, audita y genera el DDL. Hay dos modos: multiagente (`analyst` → `dictionary` → `coder`) y agente único (línea base experimental).
 
-**Objetivo de esta etapa.** Una **página web desplegada en Render**, con acceso protegido por contraseña, que use un **LLM por API (OpenAI)** con **gasto limitado**, guarde los diseños en una **PostgreSQL en la nube** y valide el DDL en una base **aislada y con permisos mínimos**. Solo la verá el profesor, pero debe funcionar de forma fiable durante la demostración.
+**Objetivo de esta etapa.** Una **página web desplegada en Render**, con acceso protegido por contraseña, que use un **modelo de OpenRouter `:free`** con **cuotas de uso**, guarde los diseños en una **PostgreSQL en la nube** y valide el DDL en una base **aislada y con permisos mínimos**. Solo la verá el profesor, pero debe funcionar de forma fiable durante la demostración.
 
 **Fuera de alcance** (no lo hagas): registro abierto de usuarios, pagos, múltiples roles, SSE/WebSockets, microservicios, frontend con framework JS y paso de compilación, soporte de otros motores SQL, BCNF.
 
-### Estado actual del código (verificado)
+### Estado inicial del código antes de las fases 1–4
 
 | Archivo | Qué hace | Observación relevante |
 |---|---|---|
-| `src/modelador/core.py` | DF, cierre, cobertura canónica, claves candidatas, proyección, síntesis 3FN, `audit_model` | Es la parte más sólida. Solo biblioteca estándar. `projected_fds` es O(2^n) (límite 14 atributos por tabla, 30 en total) |
+| `src/modelador/core.py` | DF, cierre, cobertura canónica, claves candidatas, proyección, síntesis 3FN, `audit_model` | Es la parte más sólida. Solo biblioteca estándar. La proyección exacta puede ser exponencial. Se mantienen 14 atributos por tabla y 30 por caso de síntesis. |
 | `src/modelador/agents.py` | Prompts, esquemas JSON, validación de respuestas | Los esquemas ya usan `additionalProperties: false` y todas las claves en `required` |
 | `src/modelador/pipeline.py` | `design()`, reintentos con retroalimentación, respaldo del `coder` | **Acoplado a Ollama:** `_agent` y `design()` hacen `isinstance(client, Ollama)` para pasar el esquema y el progreso |
 | `src/modelador/sql.py` | `render_ddl` | Las claves foráneas se deducen con una heurística (la PK de otra tabla está contenida en las columnas de esta). No genera UNIQUE, CHECK ni índices. No protege contra palabras reservadas |
@@ -42,26 +118,26 @@ Ejecutar las pruebas hoy: `PYTHONPATH=src python3 -m unittest discover -s tests`
 
 | Tema | Decisión |
 |---|---|
-| LLM | API de OpenAI, detrás de una interfaz `LLMClient`. Ollama se conserva solo para desarrollo local |
+| LLM | OpenRouter `:free` en Render detrás de `LLMClient`. Ollama se conserva para el entorno local |
 | Salida estructurada | `response_format` con JSON Schema estricto, reutilizando los esquemas de `agents.py` |
 | Backend | FastAPI + Uvicorn |
 | Frontend | Plantillas Jinja2 + HTMX o JavaScript simple. **Sin** React ni compilación. Un solo despliegue |
-| Diagrama ER | Mermaid.js cargado desde CDN en el navegador |
+| Diagrama ER | Vista ER en la interfaz y exportación Mermaid local |
 | Base de datos | PostgreSQL en la nube con dos bases separadas (ver sección 6) |
 | Migraciones | Archivos `.sql` numerados y un ejecutor mínimo. Sin Alembic |
 | Acceso | Una contraseña compartida y una cookie de sesión firmada |
-| Despliegue | Render, Web Service desde `Dockerfile`, con despliegue automático desde GitHub |
+| Despliegue | Render, Web Service desde `Dockerfile`, con despliegues posteriores manuales |
 
 ## 3. Tareas que solo puede hacer el usuario  [USUARIO]
 
-Pídelas pronto, porque son lo que más suele retrasar.
-
-1. **Clave de API.** Comprobar que tiene una clave de la **plataforma de OpenAI** (empieza por `sk-`), no solo una suscripción de ChatGPT o de Codex. El acceso por suscripción no sirve para un servidor.
-2. **Límite de gasto en OpenAI.** Crear un **proyecto** dedicado, generar la clave dentro de ese proyecto y configurar un presupuesto mensual bajo en el panel. Comprobar en la documentación actual si el límite es de corte duro o solo de aviso. **No confiar únicamente en eso:** la sección 5 implementa un tope propio.
-3. **Cuenta de Render** conectada al repositorio de GitHub.
-4. **PostgreSQL en la nube.** Crear la instancia (Render Postgres o Neon; ambas dan una cadena de conexión estándar). Anotar en las notas del proyecto las condiciones del plan gratuito, porque algunas instancias gratuitas caducan o se suspenden. Antes de la demo, comprobar que sigue activa.
-5. **Variables de entorno en Render** (sección 9). El agente las documenta; el usuario las pega en el panel.
-6. **Nombre del modelo de OpenAI** y **precios por millón de tokens** vigentes, para `OPENAI_MODEL` y la tabla de precios.
+1. Autorizar el envío de la rama al repositorio conectado con Render.
+2. Crear la instancia PostgreSQL y las dos bases lógicas dedicadas,
+   configurar los roles y conservar sus credenciales.
+3. Elegir en el catálogo de OpenRouter una variante explícita `:free`
+   compatible con salida estructurada, y guardar la clave en Render.
+4. Configurar el Blueprint, los secretos y el origen público. Realizar
+   la prueba real de acceso, diseño, cuotas y reinicio.
+   [Comandos y pasos en Render](docs/despliegue-render.md).
 
 ## 4. Calendario
 
@@ -164,39 +240,260 @@ En `cli.py` y en la aplicación web: `LLM_PROVIDER=openai|ollama` (por defecto `
 
 ## Fase 2. Modelo relacional más fiable (Días 3–4)
 
-### 2.1 Palabras reservadas e identificadores  [P0]
-Problema real: `IDENT` acepta `user`, `order`, `table`, `group`, `primary`, etc., y el DDL fallaría en PostgreSQL o, peor, cambiaría de significado.
-- Añade en `core.py` o en `sql.py` una lista de palabras reservadas de PostgreSQL y rechaza (o renombra con sufijo, de forma determinista y registrada en la traza) los atributos y tablas que coincidan. Alternativa válida: entrecomillar siempre los identificadores con `"` en `render_ddl`. Elige una y documéntala en un ADR.
-- **Seguridad:** confirma por prueba que en el DDL **solo** aparecen identificadores validados, tipos de `ALLOWED_TYPES` y nada de texto libre (por ejemplo, las descripciones del diccionario no deben ir al SQL salvo como `COMMENT ON` correctamente escapado, y esto último es P2).
-- **Prueba:** un caso con atributos `order`, `user` y `group` genera un DDL que se ejecuta en PostgreSQL.
+### 2.1 Palabras reservadas e identificadores [P0]
 
-### 2.2 Claves foráneas con fundamento  [P0]
-La heurística actual de `render_ddl` puede producir claves foráneas espurias o ciclos.
-- Mantén la derivación determinista, pero hazla **más estricta y explicable**: genera la FK solo si la PK completa de la tabla destino aparece en las columnas de la tabla origen **y** no es la propia PK de la origen. Registra para cada FK de dónde sale (`fk_origin`) y expónlo en el resultado.
-- Detecta ciclos de referencias y repórtalos como advertencia, no como error.
-- **P1:** pide al analista las cardinalidades (1:N, N:M) como dato opcional adicional (`relationships`) y úsalas para validar las FKs derivadas. Si no coinciden, advierte.
-- **Prueba:** los 3 casos de `experiments/cases/reference.json` producen exactamente las FKs esperadas (añade `expected_foreign_keys` a cada caso).
+Implementado. El compilador valida y entrecomilla identificadores y restringe
+los tipos a `ALLOWED_TYPES`. Los cuatro DDL históricos con `CREATE TABLE order`
+conservan el error original. La recompilación de los mismos artefactos se
+prueba en PostgreSQL con `"order"`. El ADR recoge la decisión y las pruebas
+también cubren `user` y `group`.
+[ADR 006](docs/architecture/adr/006-ddl-relacional.md).
 
-### 2.3 Restricciones en el DDL  [P1]
-- `UNIQUE` para cada clave candidata que no sea la PK (el auditor ya las calcula).
-- Índices sobre columnas de claves foráneas que no sean prefijo de la PK.
-- `ON DELETE` fijo y documentado (`RESTRICT`), configurable más adelante.
-- **Prueba:** el DDL generado se ejecuta en PostgreSQL con un servicio de CI.
+### 2.2 Claves foráneas con fundamento [P0]
 
-### 2.4 Nombres de tabla  [P1]
-`name_tables` cae a `algo_data` si el LLM no devuelve un conjunto de columnas idéntico. Mejora el emparejamiento (mayor coincidencia por solapamiento, de forma determinista) y deja el nombre automático solo como último recurso, marcado como `auto_named: true` para que la interfaz lo señale.
+Implementado. Cada FK registra `fk_origin` y requiere la clave primaria
+completa del destino y una PK de origen distinta. Los ciclos y las
+cardinalidades declaradas por el analista sin respaldo en las FK aparecen en
+`ddl_warnings`. Las cardinalidades se expresan como una lista en el esquema
+estricto del analista y se usa una lista vacía cuando faltan en los requisitos.
+La síntesis de los tres casos produce las FK registradas en
+`expected_foreign_keys`.
 
-### 2.5 Diagrama ER y exportaciones  [P1, Día 4]
-- `src/modelador/export.py`: funciones puras que reciben el artefacto y devuelven
-  - texto **Mermaid `erDiagram`** (tablas, columnas, PK, FK),
-  - **diccionario de datos** en CSV y en Markdown,
-  - **DDL** como `.sql`,
-  - el **JSON completo** del resultado.
-- **Criterio:** pruebas con el caso de matrícula universitaria; el Mermaid generado es sintácticamente válido (comprueba con un parser sencillo o con una verificación manual documentada).
+### 2.3 Restricciones en el DDL [P1]
+
+Implementado. Se generan restricciones `UNIQUE` con `NOT NULL` para claves
+candidatas alternativas e índices para las FK que carecen de un prefijo de
+índice de clave. La política de borrado es `ON DELETE RESTRICT`. La suite
+local ejecuta el DDL en una transacción que revierte los cambios y CI
+configura PostgreSQL para ejecutar esas pruebas en cada revisión.
+
+### 2.4 Nombres de tabla y auditoría de cobertura [P1]
+
+Implementado. La síntesis asigna primero los nombres de coincidencia exacta
+y luego usa el mayor solapamiento con desempate determinista. Si necesita
+conservar el nombre de respaldo, resuelve colisiones y marca
+`auto_named: true` para la interfaz. La validación comprueba atributos y
+dependencias que el modelo declaró. En las dos trazas single de DeepSeek
+raw-prefill, `customer_name` y su dependencia sí estaban declarados por el
+modelo, pero faltaban en las tablas. La regeneración en modo single rechaza
+ese caso y conserva la respuesta y la auditoría en la traza. Las omisiones
+fuera del universo declarado se pueden comparar con la referencia solo en
+el benchmark.
+
+### 2.5 Diagrama ER y exportaciones [P1]
+
+Implementado. `src/modelador/export.py` produce Mermaid `erDiagram`, CSV y
+Markdown para el diccionario, SQL y JSON. FastAPI añade la descarga
+`/designs/{id}/export/er?version=1` con extensión `.mmd`. La prueba de
+matrícula comprueba la sintaxis de las entidades, columnas, PK, FK y
+relaciones emitidas. Las versiones guardadas siguen disponibles.
+
+### 2.6 Primera repetición y criterios de éxito
+
+Se verificaron 36 corridas estándar y 12 de DeepSeek raw-prefill, agrupadas
+en dos matrices. Ambas usaron contexto 4096, temperatura 0, semilla 42,
+`think=false`, `num_predict=1536` y 300 s por consulta. Se excluyeron las
+corridas preliminares, incluida una cancelada fuera de los intervalos de las
+matrices, y `qwen3:4b`. Cada celda seleccionada tiene una ejecución y
+muestras válidas de CPU y RAM del sistema, VRAM y utilización de GPU.
+
+| Modelo y perfil | Generación | Estructura declarada | DDL en PostgreSQL | Éxito integral |
+|---|---:|---:|---:|---:|
+| Qwen 3.5 4B estándar | 12/12 | 12/12 | 12/12 | 12/12 |
+| Qwen 3.5 9B estándar | 12/12 | 10/12 | 10/12 | 8/12 |
+| DeepSeek R1 8B estándar | 0/12 | 0/12 | 0/12 | 0/12 |
+| DeepSeek R1 8B raw-prefill | 12/12 | 10/12 | 10/12 | 8/12 |
+
+- En DeepSeek estándar las 12 consultas agotaron `num_predict` con
+  `done_reason=length` y dejaron cero caracteres de respuesta. Ninguna
+  registró un timeout.
+- En `pedidos_tienda` multi, Qwen 9B y DeepSeek raw-prefill generaron una
+  tabla `order` sin comillas en frío y en caliente. PostgreSQL rechazó el
+  DDL de los cuatro artefactos.
+- En `pedidos_tienda` single, Qwen 9B conserva `success=True` en ambos JSON.
+  Su precisión fue 0.8, su cobertura 0.667 y `inferred_3nf=false`. DeepSeek
+  raw-prefill aprobó PostgreSQL en ambos diseños single y omitió
+  `customer_name` de las tablas, por lo que no preservó
+  `customer_id → customer_name`.
+
+El nuevo `integral_success` exige `schema_success`, precisión y cobertura
+de DF iguales a 1, `inferred_3nf=true` y `postgres_status=passed`. Es una
+columna adicional. Las evidencias históricas y sus campos `success`
+permanecen disponibles. Para cada matriz histórica faltan dos repeticiones
+por celda. Una corrida posterior a estas correcciones pertenece a una
+serie nueva. El benchmark guarda el commit y las huellas SHA-256 del
+código, los prompts y el archivo de casos para distinguirlas.
+[Comandos del informe](docs/experiments/ollama.md#generar-tablas-y-figuras).
+
+### 2.7 Regresión de claves primarias en FastAPI
+
+La versión 1 del diseño de restaurante
+`f813ed37-ffa3-4fdf-b984-f7046523f536` se recuperó de PostgreSQL.
+La prueba real usó Ollama `qwen3.5:4b` en modo single y tardó 59,295 s.
+PostgreSQL aceptó el DDL. La auditoría conservó `valid_3nf=false` con cero
+atributos faltantes y cero dependencias declaradas sin preservar.
+[Exportación local de la versión original](runs/evidencias-fastapi/restaurante_f813ed37-ffa3-4fdf-b984-f7046523f536_v1.json).
+
+El agente propuso `PRIMARY KEY (orden_id)` y declaró
+`orden_id → {estado_orden, orden_hora_creacion}`. El cierre de `orden_id`
+en `ordenes` contiene esos dos atributos y el propio identificador.
+Quedan fuera `comensal_id`, `mesa_id`, `mesero_id` y `platillo_id`.
+La única clave candidata calculada contiene estos cuatro atributos
+junto con `orden_id`. Las dos dependencias de `orden_id` violan 3FN
+en esa tabla porque su determinante es una parte propia de la clave
+y sus dependientes no pertenecen a una clave candidata. El DDL
+histórico tomó la PK propuesta del agente y PostgreSQL pudo crear
+esa restricción de unicidad.
+
+En diseños nuevos, el compilador comprueba que toda PK esté en la
+auditoría como candidata de su tabla. Rechaza superclaves no mínimas
+y atributos que no determinan la tabla. El modo single conserva la
+respuesta y el cierre de la PK en la traza si la salida se rechaza.
+La síntesis multiagente deriva claves de las dependencias declaradas.
+Las pruebas reproducen el caso con un cliente simulado y ejecutan
+el DDL histórico en la base de pruebas. La suite pasó 88 pruebas y 54
+subpruebas con PostgreSQL local.
+[Regresión independiente](tests/test_restaurant_regression.py).
+
+FastAPI presenta tres estados independientes. **Generación completada**
+indica que el modelo produjo una respuesta evaluable. **DDL válido**
+requiere ejecución en la base de validación. **Normalización aprobada**
+requiere que el resultado supere la auditoría de los atributos y
+dependencias declarados. La página presenta los supuestos del agente,
+advierte cuando faltan cardinalidades explícitas y ofrece **Aclarar
+requisitos** antes de enviar el texto. El usuario puede seguir
+generando directamente.
+
+#### Lectura del informe estándar existente
+
+`runs/informe-estandar-repeticion1` incluye las 36 corridas válidas.
+La incidencia es una preparación preliminar warm de DeepSeek raw-prefill
+para `pedidos_tienda` single. Solo quedó `experiment.json`, donde Ollama
+confirmó que liberó el modelo de memoria. Carece de `resources.csv` y `summary.csv`. El
+registro no identifica por qué se detuvo, y la corrida queda fuera de
+la matriz estándar.
+
+En orden Qwen 4B, Qwen 9B y DeepSeek estándar, la columna `success` del
+analizador entrega **12, 10 y 0**, y `integral_success` entrega
+**12, 8 y 0**. El `success` original de los JSON se presenta como
+`historical_success` y entrega **12, 12 y 0**. La diferencia entre 10
+y 8 en Qwen 9B corresponde a los dos diseños single de
+`pedidos_tienda` con dependencias inexactas y `inferred_3nf=false`.
+[Definiciones y comandos](docs/experiments/ollama.md#generar-tablas-y-figuras).
+
+### 2.8 Restaurante detallado y recuperación de JSON de Ollama [P0]
+
+El diseño single `2cfe9561-ebbe-4b68-aa6f-3f36bc4357f2` con
+`qwen3.5:4b` terminó en error después de 61,119 s y quedó guardado
+con su traza y sin versión. La ejecución configuró contexto 4096,
+`num_predict=1536`, semilla 42, temperatura 0, `think=false`
+y un plazo de 240 s por consulta.
+[Exportación local de la ejecución](runs/evidencias-fastapi/restaurante_2cfe9561-ebbe-4b68-aa6f-3f36bc4357f2_fallo.json).
+
+Ollama registró `done_reason=length`, 574 tokens de entrada,
+1536 de salida y cero caracteres de razonamiento. La carga tomó
+14,225 s, el primer fragmento llegó a los 14,829 s y la generación
+duró 46,279 s. El fragmento tiene 4766 caracteres y termina después
+de la coma que sigue a `"name": "mesero_telefono"` dentro del
+diccionario. La posición del error es el fin del fragmento
+(línea 196, columna 33). La evidencia confirma truncamiento por
+`num_predict`. Los 2110 tokens reportados quedan por debajo de los
+4096 configurados y el servidor no informó un error de contexto.
+
+En diseños nuevos, el adaptador distingue JSON malformado,
+JSON incompleto, presupuesto de salida agotado, contexto
+reportado como agotado, longitud sin causa identificada,
+respuesta vacía e incumplimiento de JSON Schema. Conserva
+fragmentos, posición del parser y telemetría por intento.
+La aplicación puede pedir una generación nueva y compacta una
+vez por rol. Conserva el esquema y aplica después las validaciones
+relacionales. El benchmark ejecuta su intento original sin esta
+recuperación. La prueba del restaurante reproduce la salida
+guardada con un proceso simulado. La suite pasó 98 pruebas y
+74 subpruebas con PostgreSQL local.
+[Regresión de Ollama](tests/test_ollama_recovery.py).
+
+La prueba real posterior `3901f9e6-9fdd-461b-9eed-1fa107cd82c9`
+usó **modo multi** con `num_ctx=8192` y `num_predict=4096`.
+El analista produjo tres objetos con `done_reason=stop`, 37, 39 y 39
+atributos, y 1791, 1752 y 1752 tokens de salida. El auditor
+determinista rechazó los tres en la síntesis por superar el límite
+del caso. No llegaron al diccionario, codificador ni PostgreSQL.
+[Traza de la prueba multi](runs/prueba-restaurante/restaurante_ampliado.json).
+
+### 2.9 Límites del núcleo y dominios complejos [P0]
+
+Los límites se conservan. `MAX_CASE_ATTRIBUTES=30` se aplica en
+`synthesize_3nf` y `MAX_TABLE_ATTRIBUTES=14` en la proyección y
+auditoría exactas. Las ejecuciones nuevas devuelven el código
+`case_attribute_limit` o `table_attribute_limit` con el tamaño
+observado y el máximo. El pipeline conserva el análisis y termina
+al primer rechazo de este tipo. Los errores de generación tienen
+sus códigos y conservan la recuperación configurable existente
+fuera del benchmark. Las cuotas del proveedor se aplican a
+cada llamada.
+
+La auditoría reutiliza una base proyectada equivalente por tabla
+y el cierre usa un índice de reglas. La búsqueda exacta de claves
+y la proyección todavía pueden ser exponenciales. Las pruebas
+comparan cierres, cobertura, claves y 3FN con un oráculo exhaustivo
+y prueban los bordes de 14 y 30 atributos. Se conservan los resultados
+históricos y se guardan las pruebas nuevas por revisión de código.
+
+La integración modular automática queda pendiente de verificar
+la teoría global, las referencias entre módulos y la unión sin
+pérdida de las descomposiciones. Mientras tanto, los casos fuera
+de límite deben acotarse o aclararse. La regresión de restaurante
+acotado verifica PK, FK, 3FN de las tablas, preservación de DF y
+ejecución del DDL en PostgreSQL. La prueba identifica por separado
+la ausencia de una relación que contenga una clave del universo.
+La suite pasó 113 pruebas y 100 subpruebas con PostgreSQL local.
+
+[Complejidad, arquitectura y comandos manuales](docs/architecture/limites-y-modulos.md).
+
+### 2.10 Verificación formal de unión sin pérdida
+
+La síntesis de cobertura canónica añade una relación clave cuando
+ninguna relación contiene una clave candidata del universo. La auditoría
+comprueba el resultado con un chase acotado de DF y registra evidencia
+positiva, pérdida o verificación pendiente. La presencia de clave queda
+como dato independiente. El restaurante acotado tiene pérdida como
+descomposición de una relación universal bajo sus DF declaradas, aunque
+tenga 3FN por tabla y preserve las dependencias. La interfaz muestra
+ambas comprobaciones. La integración modular permanece pendiente.
+[Verificación, alcance y regresiones](docs/architecture/interfaz-web.md#resultados-y-versiones).
 
 ---
 
 ## Fase 3. Backend y persistencia (Días 5–6)
+
+**Persistencia local aprobada.** El usuario verificó personalmente que
+los diseños siguen disponibles al reiniciar FastAPI. Con
+`DATABASE_URL`, `modelador serve`
+arranca FastAPI y aplica las migraciones 001–003. Los diseños tienen un
+ID estable y guardan estado, requisitos, traza y opciones del proveedor.
+Los diseños completos guardan la versión 1, su artefacto y el resultado
+de validación de PostgreSQL en la misma transacción. La aplicación
+recupera los trabajos interrumpidos y admite cancelación entre consultas.
+
+En una prueba local con `qwen3.5:4b`, el diseño
+`3dc42084-2f5b-4b4f-b261-797be7446a97` terminó en 41,165 s. Su DDL pasó
+en la base de validación y el mismo ID devolvió la versión 1 tras
+reiniciar FastAPI. El libro de OpenRouter conservó sus siete filas. La
+suite pasó 59 pruebas y 22 subpruebas con PostgreSQL local.
+[Evidencia de la verificación](runs/fase3-fastapi-8hjfwmmk/verificacion.json)
+
+La API permite editar dependencias y guardar otra versión sin llamar al
+LLM, consultar el historial y exportar DDL, diccionario y JSON por
+versión. La escritura rechaza una edición cuya versión base quedó
+desactualizada. Las pruebas de integración usan PostgreSQL local y un
+cliente simulado.
+
+La página permite editar DF, elegir una versión, consultar los cambios
+por versión, copiar DDL y descargar Mermaid ER. Con OpenRouter, muestra
+la cuota diaria UTC restante y los tokens acumulados en PostgreSQL.
+El ER está integrado en la página. La autenticación y la validación
+desde Render siguen pendientes.
 
 ### 3.1 Estructura
 Crea el paquete `src/modelador/webapp/`:
@@ -266,16 +563,21 @@ Un ejecutor de ~40 líneas: crea la tabla `schema_migrations`, aplica en orden l
 | `GET /admin/usage` | Gasto acumulado y restante |
 | `GET /healthz` | Para Render (sin autenticación, sin tocar la base de datos de validación) |
 
-### 3.6 Frontend (Jinja2 + HTMX o JS simple)
-- Una sola hoja de estilos. Reutiliza la paleta actual (`#123b42`, `#087b72`).
-- La página de un diseño muestra: estado por agente, tablas, auditoría de 3FN con una explicación legible de cada violación, diccionario, diagrama ER (Mermaid), DDL con botón de copiar, resultado de la validación en PostgreSQL y las advertencias (respaldo del codificador, nombres automáticos, ciclos de FK).
-- Escapa siempre el contenido que viene del LLM o del usuario (Jinja2 lo hace por defecto: no uses `|safe` salvo en Mermaid, y sanea ese texto).
-- Mantén el aviso visible: «La 3FN se verifica respecto de las DF declaradas, no de toda la semántica del negocio».
+### 3.6 Frontend de demostración
+
+La página integra la selección de perfiles autorizados, el modo y los
+límites efectivos. FastAPI autoriza cada par proveedor-modelo y entrega
+los indicadores de consumo de PostgreSQL con renovación UTC. La página
+diferencia ocho estados, muestra el ER, relaciones, PK, FK y DF, y conserva
+las descargas por versión. Se verificó el flujo en Chromium en escritorio
+y móvil con proveedores simulados. La suite pasó 123 pruebas y 114
+subpruebas con PostgreSQL local. Ruff pasó.
+[Procedimiento manual y checklist](docs/architecture/interfaz-web.md#validación-manual-del-prompt-4).
 
 ### 3.7 Edición de DF y regeneración **sin LLM**  [P1, valor alto]
 Es lo que convierte el prototipo en una herramienta: si el LLM se equivoca en una DF, el usuario la corrige.
 - La página muestra las DF inferidas como filas editables (determinante → dependiente): añadir, borrar, modificar.
-- `POST /designs/{id}/versions` recibe la lista de DF, reutiliza los atributos y el diccionario de la última versión, vuelve a ejecutar de forma determinista `parse_fds` → `synthesize_3nf` → `audit_model` → `render_ddl` → validación en PostgreSQL, y guarda una nueva versión con `source = 'manual_edit'`. Si aparecen atributos nuevos sin definición, asígnales `TEXT` y `nullable = true`, y avísalo.
+- `POST /designs/{id}/versions` recibe la lista de DF, reutiliza los atributos y el diccionario de la última versión, vuelve a ejecutar de forma determinista `parse_fds` → `synthesize_3nf` → `audit_model` → `compile_ddl` → validación en PostgreSQL, y guarda una nueva versión con `source = 'manual_edit'`. Si aparecen atributos nuevos sin definición, asígnales `TEXT` y `nullable = true`, y avísalo.
 - No llama al LLM, así que **no consume presupuesto**.
 - Muestra un resumen de cambios respecto a la versión anterior (tablas añadidas, eliminadas y modificadas).
 - **Criterio:** en el caso de matrícula, borrar la DF `professor_id → professor_name` produce una versión nueva coherente y el DDL valida.
@@ -289,75 +591,145 @@ Es lo que convierte el prototipo en una herramienta: si el LLM se equivoca en un
 
 ## Fase 4. Seguridad, Docker y despliegue en Render (Día 7)  [P0]
 
-### 4.1 Autenticación
-- Contraseña única en `APP_PASSWORD` (comparación en tiempo constante con `hmac.compare_digest`), cookie de sesión firmada con `SESSION_SECRET` (`itsdangerous`), `HttpOnly`, `Secure` y `SameSite=Lax`, caducidad de 12 h.
-- Todas las rutas exigen sesión, salvo `/login` y `/healthz`.
-- Límite de intentos de login (por ejemplo, 5 fallos por IP y 10 minutos, en memoria).
-- Protección CSRF para los `POST` (un token por sesión en los formularios, o `SameSite=Strict` más comprobación del encabezado `Origin`).
-- Cabeceras: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`. Si cargas Mermaid desde un CDN, añade una `Content-Security-Policy` que lo permita expresamente y nada más.
-- **Criterio:** sin cookie, `GET /` redirige a `/login`; con contraseña incorrecta no se crea sesión; hay pruebas de ambos casos.
+**Estado al 2026-11-26.** Implementación y comprobaciones locales completadas
+para autenticación, PostgreSQL aislado y arranque de producción. Imagen y
+Blueprint preparados. La ejecución de Docker y la prueba pública de extremo
+a extremo siguen pendientes.
 
-### 4.2 Aislamiento de la validación del DDL  (la tarea de «media hora»)  [P0]
-**Riesgo:** el sitio ejecuta DDL derivado de un LLM contra una base en la nube. La defensa es de varias capas.
+### 4.1 Acceso y trazabilidad
 
-1. **Una base de datos distinta** para validar (`modelador_validation`), separada de la de la aplicación (`modelador_app`). Si en tu proveedor no puedes crear una segunda base, usa un esquema aparte y el rol de abajo, pero la base separada es lo preferible.
-2. **Dos roles:**
-   - `app_user`: dueño de las tablas de `modelador_app`. Sin acceso a la base de validación.
-   - `validator`: sin acceso alguno a `modelador_app`; en `modelador_validation` solo puede crear esquemas y objetos dentro de ellos.
-3. **Script `scripts/setup_validator_role.sql`** (el agente lo escribe y lo documenta; lo ejecuta el usuario con el rol administrador):
-   ```sql
-   CREATE ROLE validator LOGIN PASSWORD :'validator_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-   -- Dentro de la base modelador_validation:
-   REVOKE ALL ON DATABASE modelador_app FROM validator;      -- por si acaso
-   REVOKE ALL ON SCHEMA public FROM validator;
-   GRANT CONNECT, CREATE ON DATABASE modelador_validation TO validator;
-   ALTER ROLE validator SET statement_timeout = '10s';
-   ALTER ROLE validator SET lock_timeout = '3s';
-   ALTER ROLE validator SET idle_in_transaction_session_timeout = '15s';
-   ALTER ROLE validator CONNECTION LIMIT 3;
-   ```
-   Ajusta los nombres según el proveedor (algunos limitan qué se puede revocar).
-4. **Reescribe `validate_postgres`** para usar `psycopg` en lugar del subproceso `psql` (así el contenedor no necesita el cliente `psql`):
-   - Conecta con `VALIDATION_DATABASE_URL` (rol `validator`).
-   - `BEGIN` → `CREATE SCHEMA modelador_test_<hex>` → `SET LOCAL search_path` → ejecutar DDL → `ROLLBACK`. Siempre `ROLLBACK`, también ante error (usa `try/finally`).
-   - Rechaza antes de ejecutar un DDL mayor que un tamaño razonable (por ejemplo 100 KB) y limita el número de sentencias.
-   - Comprueba **en el código** que el DDL solo contiene sentencias `CREATE TABLE` y `ALTER TABLE ... ADD FOREIGN KEY` / `CREATE INDEX` / `ADD UNIQUE` producidas por `render_ddl`. Cualquier otra cosa se rechaza sin ejecutarse. Esto es una **lista blanca** y es una defensa adicional, no la única.
-   - Mantén la misma forma del resultado (`passed`, `failed`, `unavailable`, con `detail`).
-5. **Pruebas** (con PostgreSQL del servicio de CI):
-   - Un DDL válido pasa y no deja objetos tras el `ROLLBACK`.
-   - Un DDL con una sentencia no permitida (`DROP TABLE designs`, `CREATE EXTENSION`, `COPY ... PROGRAM`) se rechaza **sin ejecutar**.
-   - El rol `validator` no puede leer `designs` (prueba de integración documentada, aunque se ejecute a mano).
-- **Criterio de aceptación:** documentado en `docs/seguridad.md` con el modelo de amenazas en 10 líneas y cómo se verificó cada capa.
+- Contraseña compartida en `APP_PASSWORD`, comparación constante, sesión
+  firmada con `SESSION_SECRET`, caducidad de 12 h y cookies `HttpOnly`,
+  `Secure` y `SameSite=Lax` en producción. La autenticación bloquea también
+  el historial, las versiones, las descargas y el panel administrativo.
+- Origen HTTPS configurado, formulario con CSRF firmado, token de sesión
+  para operaciones de escritura y límite de cinco fallos de login por
+  conexión en diez minutos. `/healthz` publica solo el estado de servicio.
+- Se conserva el diagnóstico completo en PostgreSQL. Las respuestas y
+  exportaciones de producción muestran solo los campos de traza previstos.
+  Los encabezados restringen contenido externo, caché y marcos.
+- Chromium verificó el acceso, las operaciones autenticadas, las descargas
+  y el cierre de sesión con proveedores simulados.
+  [Modelo de amenazas y limitaciones](docs/seguridad.md).
+- La suite local con PostgreSQL obtuvo 137 pruebas y 134 subpruebas
+  aprobadas. Ruff pasó.
 
-### 4.3 Docker
-`Dockerfile` en la raíz:
-- Imagen base `python:3.12-slim` (o la versión que esté probada en el CI).
-- Usuario no root, `pip install --no-cache-dir .[web]`, `EXPOSE` del puerto indicado por la variable `PORT` que inyecta Render.
-- Comando: `uvicorn modelador.webapp.main:app --host 0.0.0.0 --port ${PORT:-8000}`.
-- `.dockerignore` que excluya `docs/`, `runs/`, `.git`, `.venv`, `experiments/results`.
-- **Criterio:** `docker build` y `docker run` locales arrancan, `GET /healthz` responde 200 y las migraciones se aplican contra una base local.
+### 4.2 Aislamiento y recuperación
 
-### 4.4 Render
-- Archivo `render.yaml` (Blueprint) con un Web Service de tipo Docker, `healthCheckPath: /healthz` y las variables de entorno declaradas con `sync: false` para los secretos.
-- Variables de entorno (todas documentadas en `.env.example`):
+- Dos bases lógicas dedicadas con roles de aplicación y validación. El
+  arranque comprueba identidad, privilegios y ausencia de conexión cruzada.
+  En validación, `psycopg` comprueba el lote completo con una lista de
+  sentencias permitidas y lo ejecuta en un esquema temporal con
+  `ROLLBACK`. Hay límites de tamaño, sentencias, ejecución y bloqueos.
+- Pruebas con PostgreSQL comprobaron el aprovisionamiento repetido, el
+  rechazo de DDL fuera de la lista, el acceso cruzado denegado en ambos
+  sentidos, la reversión de objetos y las migraciones repetidas.
+- Persisten diseños, identificadores, versiones, auditorías, trazas, cuotas
+  y tokens en PostgreSQL. Los trabajos interrumpidos quedan marcados con
+  `server_interrupted` y requieren una nueva solicitud expresa. La
+  persistencia web local también había sido verificada por el usuario.
+- El adaptador de OpenRouter mantiene sus reservas atómicas, rechazo de
+  modelos no autorizados, validación de JSON estricto, tratamiento de 429
+  y deduplicación de uso. Se comprobaron con HTTP simulado y PostgreSQL.
+  La prueba real previa de OpenRouter permanece documentada en fase 1.
 
-| Variable | Contenido |
-|---|---|
-| `APP_PASSWORD` | Contraseña compartida de la demo |
-| `SESSION_SECRET` | Cadena aleatoria larga |
-| `DATABASE_URL` | Base `modelador_app` (rol `app_user`) |
-| `VALIDATION_DATABASE_URL` | Base `modelador_validation` (rol `validator`) |
-| `LLM_PROVIDER` | `openai` |
-| `OPENAI_API_KEY`, `OPENAI_MODEL` | Del usuario |
-| `PRICE_INPUT_PER_MTOK`, `PRICE_OUTPUT_PER_MTOK` | Del usuario |
-| `DAILY_BUDGET_USD`, `TOTAL_BUDGET_USD`, `MAX_CALLS_PER_RUN`, `MAX_RUNS_PER_DAY`, `MAX_REQUIREMENTS_CHARS`, `MAX_OUTPUT_TOKENS` | Topes de la sección 1.2 |
+### 4.3 Imagen y Render
 
-- Nota sobre el plan gratuito de Render: el servicio puede suspenderse tras un tiempo sin tráfico y la primera visita tarda en responder. Documenta en el README que hay que abrir la página unos minutos antes de la demo. Los trabajos largos se pierden si el servicio se reinicia a mitad: ya está cubierto por el marcado de «reiniciado» (3.4).
-- **Criterio:** la URL de Render muestra el login, entra con la contraseña, crea un diseño real con el modelo de OpenAI, lo guarda y sigue apareciendo tras reiniciar el servicio.
+- `Dockerfile` usa Python 3.12 y dependencias fijadas. Arranca con un
+  usuario sin privilegios, toma el puerto de `PORT` y publica
+  `/healthz`. `.dockerignore` restringe los archivos que entran al
+  contexto. Se verificó la resolución de los paquetes para Python 3.12 y
+  el arranque, la salud y el apagado por SIGTERM del punto de entrada
+  fuera del contenedor. El usuario de la sesión carecía de acceso al
+  socket del daemon de Docker.
+- `render.yaml` prepara un Web Service Docker Free con despliegue manual,
+  secretos en el panel y un perfil OpenRouter `:free`. La base Free debe
+  aprovisionarse por separado. Admite dos bases lógicas en una instancia;
+  el plan vence a los 30 días y carece de copias gestionadas.
+  [Planes gratuitos de Render](https://render.com/docs/free) ·
+  [Bases adicionales](https://render.com/docs/postgresql-creating-connecting).
+- **Aceptación pendiente.** Construir y ejecutar la imagen, aplicar el
+  Blueprint en Render, hacer un diseño real autorizado y comprobar el
+  mismo UUID, saldo, tokens y descargas después de reiniciar el servicio.
+  [Guía y pasos de verificación](docs/despliegue-render.md).
 
 ---
 
 ## Fase 5. Evidencia para el artículo (Día 8)  [P1]
+
+### Estabilización previa a la demostración y a la serie definitiva
+
+**Validada personalmente por el usuario.** El diseño de estudiantes y
+cursos `bc955443-2172-4312-8f09-e122119becd2` se generó en la interfaz
+con `qwen3.5:4b`, modo `single`, contexto 8192 y salida 4096. Tomó
+30,55 s y aprobaron los ocho indicadores de la interfaz: generación,
+JSON, estructura y PK, 3FN, cobertura de atributos, preservación de
+dependencias, unión sin pérdida y PostgreSQL. El usuario verificó que el
+ER, el diccionario y el DDL coincidían con los requisitos.
+
+**Incidente del restaurante.** `0430f976-6ad1-422c-8582-663d5eaba6c9`,
+modo `multi`, terminó en 251,949 s tras dos intentos del analista.
+Ambos reportaron `done_reason=length`, 4096 tokens de salida y cero
+caracteres de razonamiento. La suma reportada con la entrada fue 4485
+y 4528 tokens, respectivamente, con contexto 8192. El análisis de los
+fragmentos cuenta solo cadenas completas del arreglo `attributes`.
+
+| Intento | Elementos | Distintos | Repeticiones adicionales |
+| --- | ---: | ---: | ---: |
+| Primero | 495 | 8 | 487 |
+| Segundo | 336 | 325 | 11 |
+
+El primer intento vuelve sobre los mismos ocho nombres. El segundo
+expande el arreglo con campos ajenos al dominio y variantes repetidas
+del mismo nombre. El JSON se cortó dentro de una cadena en ambos casos.
+[Evidencia original](runs/fase3-interfaz/restaurante_repeticion_error.json).
+
+El analista envía un mensaje de sistema y los requisitos mediante
+`/api/chat` con `stream=true`, `think=false` y un objeto JSON Schema en
+`format`. La versión de las mediciones anteriores tenía cuatro
+campos conceptuales. `ae34c6e` añadió `relationships` y pidió indicar
+solo cardinalidades respaldadas. El esquema seguía permitiendo arreglos
+sin límite explícito ni unicidad. `6863406` añadió el reintento de JSON
+compacto y el incidente mostró que esa instrucción cambió el patrón
+sin resolverlo. Las corridas de referencia también usaron otros
+requisitos, 4096 de contexto y 1536 de salida. Los fragmentos aparecieron
+antes de la validación y la síntesis 3FN, así que localizan el fallo en
+la generación estructurada. La evidencia disponible no aísla el cambio
+de prompt, el esquema, el caso o el presupuesto como causa única.
+[Prompt y esquema del analista](src/modelador/agents.py).
+
+**Comprobación local de compatibilidad.** En Ollama 0.40.17 y
+`qwen3.5:4b`, una sonda con un arreglo de cinco valores iguales
+devolvió cinco elementos en el control y dos al añadir
+`maxItems: 2`. Al añadir solo `uniqueItems: true` volvió a
+devolver cinco. El backend impone ambos controles. El detector
+detiene la consulta al recibir cuatro repeticiones adicionales o
+al superar el límite de elementos del arreglo raíz. También se
+aplican presupuestos por agente y por diseño. Los límites de cálculo
+del núcleo siguen siendo 30 atributos por síntesis y 14 por tabla.
+[API de salidas estructuradas de Ollama](https://docs.ollama.com/capabilities/structured-outputs).
+
+**Reproducciones reales acotadas.** En el restaurante original el
+detector detuvo al analista tras 12 nombres, con 8 distintos y 4
+repeticiones, tanto al omitir `maxItems` en la solicitud como al enviarlo.
+Las corridas tardaron 13,122 s y 3,278 s, con estados de residencia
+distintos. Los dos resultados fueron errores `ollama_degenerate_output`.
+Ollama no reportó un motivo final ni tokens en esos cortes. La evidencia
+confirma la detección temprana. Un ensayo adicional de estudiantes
+por CLI con los controles activos terminó en 15,599 s, reportó
+523 tokens de salida y pasó PostgreSQL y los ocho indicadores.
+Estos ensayos fueron diagnósticos durante el desarrollo. Sus tiempos
+quedan fuera de las matrices experimentales.
+[Evidencias de estabilización](runs/fase4-estabilizacion/validacion-20261127/).
+La generación correcta del restaurante complejo y la serie científica
+definitiva quedan pendientes. El backend reconoce duplicados y nombres
+fuera del universo declarado. La pertinencia de un nombre que el modelo
+declara y usa de forma coherente requiere revisar el requisito.
+La suite obtuvo 145 pruebas y 148 subpruebas aprobadas con PostgreSQL.
+Se comprobó también el acceso por cookie, CSRF y el panel con ambos
+perfiles. La compilación local de Docker quedó pendiente por falta de
+acceso al socket. [Decisión técnica](docs/architecture/adr/008-limites-de-generacion-ollama.md).
+[Guía y comandos de validación](docs/estabilizacion.md).
 
 El piloto actual (3 casos, un modelo, una semilla) es delgado, y sus casos redactan las DF casi literalmente («student_id determina student_name»), con lo que se mide poco más que copiar la frase.
 

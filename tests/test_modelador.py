@@ -1,4 +1,5 @@
 import csv
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,7 +39,7 @@ class FakeOllama:
             tables = synthesize_3nf(expected["attributes"], parse_fds(expected["functional_dependencies"], expected["attributes"]))
             answer = {**expected, "tables": tables, "dictionary": [{"name": a, "type": "TEXT", "nullable": False, "description": a} for a in expected["attributes"]], "assumptions": []}
         else:
-            answer = {**expected, "entities": [], "assumptions": []}
+            answer = {**expected, "relationships": [], "entities": [], "assumptions": []}
         return answer, {"eval_count": 1}
 
 
@@ -112,8 +113,12 @@ class NormalizationTests(unittest.TestCase):
             self.assertEqual(len(second_rows), 6)
             self.assertTrue((first_dir / "summary.csv").exists())
             self.assertTrue((second_dir / "summary.csv").exists())
-            self.assertEqual(len(list(first_dir.glob("*.json"))), 6)
-            self.assertEqual(len(list(second_dir.glob("*.json"))), 6)
+            for run_dir in (first_dir, second_dir):
+                designs = list(run_dir.glob("*_single.json")) + list(run_dir.glob("*_multi.json"))
+                self.assertEqual(len(designs), 6)
+                provenance = json.loads((run_dir / "provenance.json").read_text())
+                self.assertTrue(all(len(provenance[key]) == 64 for key in ("code_sha256", "prompts_sha256", "cases_sha256")))
+                self.assertEqual(json.loads(designs[0].read_text())["provenance"], provenance)
             self.assertFalse((Path(path) / "summary.csv").exists())
 
     def test_echoed_input_is_rejected_then_corrected(self):
@@ -250,7 +255,7 @@ class NormalizationTests(unittest.TestCase):
         artifact = result["artifact"]
         self.assertEqual(artifact["coder_status"], "fallback")
         self.assertIn("atributo", artifact["coder_error"])
-        self.assertIn("CREATE TABLE student", artifact["ddl"])
+        self.assertIn('CREATE TABLE "student"', artifact["ddl"])
         self.assertEqual(artifact["analysis"]["entity_name_changes"], [{"from": "Student", "to": "student"}])
         self.assertEqual(result["trace"][0]["output"]["entities"][0]["name"], "Student")
         self.assertTrue(score(result, case["expected"])["schema_success"])

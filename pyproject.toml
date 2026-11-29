@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Modelado relacional a partir de requisitos y auditoría de 3FN"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["jsonschema>=4.18,<5"]
 
 [project.optional-dependencies]
 web = [
@@ -21,12 +21,16 @@ web = [
     "httpx",
 ]
 dev = ["pytest", "ruff"]
+analysis = ["matplotlib>=3.8"]
 
 [project.scripts]
 modelador = "modelador.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.data-files]
+"share/modelador/migrations" = ["migrations/*.sql"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

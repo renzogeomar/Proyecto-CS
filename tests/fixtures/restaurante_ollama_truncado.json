@@ -1,0 +1,42 @@
+{
+  "id": "2cfe9561-ebbe-4b68-aa6f-3f36bc4357f2",
+  "requirements": "Se requiere diseñar una base de datos para gestionar las operaciones de un restaurante.\n\nEl restaurante cuenta con meseros, comensales, cocineros, mesas, categorías de platillos, platillos, órdenes y pagos.\n\nCada mesero tiene un identificador único, nombre completo, DNI y teléfono.\n\nCada comensal tiene un identificador único, nombre y teléfono.\n\nCada cocinero tiene un identificador único, nombre completo y especialidad.\n\nCada mesa tiene un identificador único, número de mesa, capacidad y estado de disponibilidad. El número de mesa no se puede repetir.\n\nCada categoría tiene un identificador único y nombre. Una categoría puede contener varios platillos, pero cada platillo pertenece a una sola categoría.\n\nCada platillo tiene un identificador único, nombre, descripción, precio actual y estado de disponibilidad.\n\nCada orden tiene un identificador único, fecha y hora de creación, estado, un mesero responsable, un comensal y una mesa.\n\nUna orden puede incluir varios platillos y un mismo platillo puede aparecer en diferentes órdenes.\n\nPor cada platillo solicitado se debe registrar un detalle de orden con identificador único, cantidad, precio unitario aplicado al momento de la venta, observaciones y estado de preparación.\n\nCada detalle de orden puede tener asignado un cocinero responsable de su preparación. Un cocinero puede preparar múltiples detalles de órdenes.\n\nUna orden puede tener uno o varios pagos. Cada pago tiene un identificador único, fecha, hora, importe y método de pago.\n\nEl sistema debe permitir consultar las órdenes atendidas por cada mesero, los platillos preparados por cada cocinero, los pedidos de cada mesa, el historial de consumo de los comensales y el importe total de cada orden.\n\nEl diseño debe preservar las dependencias funcionales del negocio, evitar redundancias, cumplir la tercera forma normal y generar un DDL válido para PostgreSQL.",
+  "provider": "ollama",
+  "model": "qwen3.5:4b",
+  "mode": "single",
+  "seconds": 61.119,
+  "error": "Ollama no devolvió JSON válido: Expecting property name enclosed in double quotes: line 196 column 33 (char 4766)",
+  "options": {
+    "seed": 42,
+    "think": false,
+    "num_ctx": 4096,
+    "num_predict": 1536,
+    "temperature": 0.0,
+    "timeout_seconds": 240
+  },
+  "usage": {
+    "eval_count": 1536,
+    "done_reason": "length",
+    "input_tokens": 574,
+    "load_seconds": 14.224890682,
+    "eval_duration": 46278978000,
+    "load_duration": 14224890682,
+    "output_tokens": 1536,
+    "total_seconds": 61.059210087,
+    "response_chars": 4766,
+    "thinking_chars": 0,
+    "total_duration": 61059210087,
+    "headers_seconds": 14.829,
+    "prompt_eval_count": 574,
+    "generation_seconds": 46.278978,
+    "first_chunk_seconds": 14.829,
+    "first_frame_seconds": 14.829,
+    "prompt_eval_seconds": 0.550587,
+    "prompt_eval_duration": 550587000,
+    "first_response_seconds": 14.829,
+    "first_thinking_seconds": null,
+    "prompt_eval_cached_count": 0,
+    "thinking_with_think_disabled": false
+  },
+  "partial_response": "{\n  \"attributes\": [\n    \"mesero_id\",\n    \"mesero_nombre\",\n    \"mesero_dni\",\n    \"mesero_telefono\",\n    \"comensal_id\",\n    \"comensal_nombre\",\n    \"comensal_telefono\",\n    \"cocinero_id\",\n    \"cocinero_nombre\",\n    \"cocinero_especialidad\",\n    \"mesa_id\",\n    \"mesa_numero\",\n    \"mesa_capacidad\",\n    \"mesa_estado\",\n    \"categoria_id\",\n    \"categoria_nombre\",\n    \"platillo_id\",\n    \"platillo_nombre\",\n    \"platillo_descripcion\",\n    \"platillo_precio_actual\",\n    \"platillo_disponible\",\n    \"orden_id\",\n    \"orden_fecha_creacion\",\n    \"orden_hora_creacion\",\n    \"orden_estado\",\n    \"orden_mesero_responsable\",\n    \"orden_comensal\",\n    \"orden_mesa\",\n    \"detalle_orden_id\",\n    \"detalle_orden_cantidad\",\n    \"detalle_orden_precio_unitario\",\n    \"detalle_orden_observaciones\",\n    \"detalle_orden_estado_preparacion\",\n    \"detalle_orden_cocinero_responsable\",\n    \"pago_id\",\n    \"pago_fecha\",\n    \"pago_hora\",\n    \"pago_importe\",\n    \"pago_metodo\"\n  ],\n  \"functional_dependencies\": [\n    {\n      \"determinant\": [\"mesero_id\"],\n      \"dependent\": [\"mesero_nombre\", \"mesero_dni\", \"mesero_telefono\"]\n    },\n    {\n      \"determinant\": [\"comensal_id\"],\n      \"dependent\": [\"comensal_nombre\", \"comensal_telefono\"]\n    },\n    {\n      \"determinant\": [\"cocinero_id\"],\n      \"dependent\": [\"cocinero_nombre\", \"cocinero_especialidad\"]\n    },\n    {\n      \"determinant\": [\"mesa_id\"],\n      \"dependent\": [\"mesa_numero\", \"mesa_capacidad\", \"mesa_estado\"]\n    },\n    {\n      \"determinant\": [\"categoria_id\"],\n      \"dependent\": [\"categoria_nombre\"]\n    },\n    {\n      \"determinant\": [\"platillo_id\"],\n      \"dependent\": [\"platillo_nombre\", \"platillo_descripcion\", \"platillo_precio_actual\", \"platillo_disponible\"]\n    },\n    {\n      \"determinant\": [\"orden_id\"],\n      \"dependent\": [\"orden_fecha_creacion\", \"orden_hora_creacion\", \"orden_estado\", \"orden_mesero_responsable\", \"orden_comensal\", \"orden_mesa\"]\n    },\n    {\n      \"determinant\": [\"detalle_orden_id\"],\n      \"dependent\": [\"detalle_orden_cantidad\", \"detalle_orden_precio_unitario\", \"detalle_orden_observaciones\", \"detalle_orden_estado_preparacion\", \"detalle_orden_cocinero_responsable\"]\n    },\n    {\n      \"determinant\": [\"pago_id\"],\n      \"dependent\": [\"pago_fecha\", \"pago_hora\", \"pago_importe\", \"pago_metodo\"]\n    }\n  ],\n  \"tables\": [\n    {\n      \"name\": \"meseros\",\n      \"columns\": [\n        \"mesero_id\",\n        \"mesero_nombre\",\n        \"mesero_dni\",\n        \"mesero_telefono\"\n      ],\n      \"primary_key\": [\"mesero_id\"]\n    },\n    {\n      \"name\": \"comensales\",\n      \"columns\": [\n        \"comensal_id\",\n        \"comensal_nombre\",\n        \"comensal_telefono\"\n      ],\n      \"primary_key\": [\"comensal_id\"]\n    },\n    {\n      \"name\": \"cocineros\",\n      \"columns\": [\n        \"cocinero_id\",\n        \"cocinero_nombre\",\n        \"cocinero_especialidad\"\n      ],\n      \"primary_key\": [\"cocinero_id\"]\n    },\n    {\n      \"name\": \"mesas\",\n      \"columns\": [\n        \"mesa_id\",\n        \"mesa_numero\",\n        \"mesa_capacidad\",\n        \"mesa_estado\"\n      ],\n      \"primary_key\": [\"mesa_id\"]\n    },\n    {\n      \"name\": \"categorias\",\n      \"columns\": [\n        \"categoria_id\",\n        \"categoria_nombre\"\n      ],\n      \"primary_key\": [\"categoria_id\"]\n    },\n    {\n      \"name\": \"platillos\",\n      \"columns\": [\n        \"platillo_id\",\n        \"platillo_nombre\",\n        \"platillo_descripcion\",\n        \"platillo_precio_actual\",\n        \"platillo_disponible\"\n      ],\n      \"primary_key\": [\"platillo_id\"]\n    },\n    {\n      \"name\": \"ordenes\",\n      \"columns\": [\n        \"orden_id\",\n        \"orden_fecha_creacion\",\n        \"orden_hora_creacion\",\n        \"orden_estado\",\n        \"orden_mesero_responsable\",\n        \"orden_comensal\",\n        \"orden_mesa\"\n      ],\n      \"primary_key\": [\"orden_id\"]\n    },\n    {\n      \"name\": \"detalles_orden\",\n      \"columns\": [\n        \"detalle_orden_id\",\n        \"detalle_orden_cantidad\",\n        \"detalle_orden_precio_unitario\",\n        \"detalle_orden_observaciones\",\n        \"detalle_orden_estado_preparacion\",\n        \"detalle_orden_cocinero_responsable\"\n      ],\n      \"primary_key\": [\"detalle_orden_id\"]\n    },\n    {\n      \"name\": \"pagos\",\n      \"columns\": [\n        \"pago_id\",\n        \"pago_fecha\",\n        \"pago_hora\",\n        \"pago_importe\",\n        \"pago_metodo\"\n      ],\n      \"primary_key\": [\"pago_id\"]\n    }\n  ],\n  \"dictionary\": [\n    {\n      \"name\": \"mesero_id\",\n      \"type\": \"UUID\",\n      \"nullable\": false,\n      \"description\": \"Identificador único del mesero\"\n    },\n    {\n      \"name\": \"mesero_nombre\",\n      \"type\": \"TEXT\",\n      \"nullable\": false,\n      \"description\": \"Nombre completo del mesero\"\n    },\n    {\n      \"name\": \"mesero_dni\",\n      \"type\": \"TEXT\",\n      \"nullable\": false,\n      \"description\": \"Documento Nacional de Identidad del mesero\"\n    },\n    {\n      \"name\": \"mesero_telefono\","
+}

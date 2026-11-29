@@ -9,6 +9,11 @@
         {"determinant": ["course_id"], "dependent": ["course_name", "professor_id"]},
         {"determinant": ["professor_id"], "dependent": ["professor_name"]},
         {"determinant": ["student_id", "course_id"], "dependent": ["grade"]}
+      ],
+      "expected_foreign_keys": [
+        {"source_key": ["course_id"], "target_key": ["professor_id"]},
+        {"source_key": ["course_id", "student_id"], "target_key": ["course_id"]},
+        {"source_key": ["course_id", "student_id"], "target_key": ["student_id"]}
       ]
     }
   },
@@ -22,6 +27,11 @@
         {"determinant": ["customer_id"], "dependent": ["customer_name"]},
         {"determinant": ["product_id"], "dependent": ["product_name", "unit_price"]},
         {"determinant": ["order_id", "product_id"], "dependent": ["quantity"]}
+      ],
+      "expected_foreign_keys": [
+        {"source_key": ["order_id"], "target_key": ["customer_id"]},
+        {"source_key": ["order_id", "product_id"], "target_key": ["order_id"]},
+        {"source_key": ["order_id", "product_id"], "target_key": ["product_id"]}
       ]
     }
   },
@@ -36,6 +46,12 @@
         {"determinant": ["specialty_id"], "dependent": ["specialty_name"]},
         {"determinant": ["appointment_id"], "dependent": ["patient_id", "doctor_id", "appointment_date", "room_id"]},
         {"determinant": ["room_id"], "dependent": ["room_name"]}
+      ],
+      "expected_foreign_keys": [
+        {"source_key": ["appointment_id"], "target_key": ["doctor_id"]},
+        {"source_key": ["appointment_id"], "target_key": ["patient_id"]},
+        {"source_key": ["appointment_id"], "target_key": ["room_id"]},
+        {"source_key": ["doctor_id"], "target_key": ["specialty_id"]}
       ]
     }
   }

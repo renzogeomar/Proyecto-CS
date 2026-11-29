@@ -40,7 +40,7 @@ jobs:
           psql -X -f scripts/setup_validator_role.sql
           psql -X -f scripts/setup_validator_role.sql
           psql -X -v ON_ERROR_STOP=1 -c "ALTER ROLE modelador_app PASSWORD 'ci_app'; ALTER ROLE modelador_validator PASSWORD 'ci_validator';"
-      - run: pytest
+      - run: python -m pytest -q
         env:
           TEST_QUOTA_DATABASE_URL: postgresql://postgres:ci_test@localhost:${{ job.services.postgres.ports[5432] }}/modelador_test
           TEST_ISOLATED_APP_URL: postgresql://modelador_app:ci_app@localhost:${{ job.services.postgres.ports[5432] }}/modelador_app_test

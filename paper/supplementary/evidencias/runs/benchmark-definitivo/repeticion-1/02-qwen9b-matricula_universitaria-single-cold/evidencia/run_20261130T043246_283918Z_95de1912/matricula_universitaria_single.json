@@ -1,0 +1,761 @@
+{
+  "run": {
+    "requirements": "Una universidad registra estudiantes (student_id, student_name) y cursos (course_id, course_name). Cada curso lo dicta un profesor (professor_id, professor_name), aunque un profesor puede dictar varios cursos. La nota grade de una matrícula depende de la pareja student_id y course_id. Un estudiante puede matricularse en varios cursos y cada curso tiene varios estudiantes. student_id determina student_name; course_id determina course_name y professor_id; professor_id determina professor_name; la pareja student_id, course_id determina grade.",
+    "mode": "single",
+    "model": "qwen3.5:9b",
+    "provider": "ollama",
+    "started_at": "2026-11-30T04:32:46.291994+00:00",
+    "trace": [
+      {
+        "agent": "single",
+        "status": "ok",
+        "started_at": "2026-11-30T04:32:46.292017+00:00",
+        "attempt": 1,
+        "ollama_options": {
+          "num_ctx": 4096,
+          "temperature": 0.0,
+          "seed": 42,
+          "num_predict": 1536,
+          "think": false,
+          "timeout_seconds": 300.0
+        },
+        "seconds": 108.555,
+        "usage": {
+          "headers_seconds": 26.576,
+          "first_frame_seconds": 26.577,
+          "first_chunk_seconds": 26.577,
+          "first_response_seconds": 26.577,
+          "first_thinking_seconds": null,
+          "response_chars": 3001,
+          "thinking_chars": 0,
+          "thinking_with_think_disabled": false,
+          "requested_output_tokens": 1536,
+          "done_reason": "stop",
+          "total_duration": 108495061861,
+          "load_duration": 25614014292,
+          "prompt_eval_count": 271,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_duration": 885945000,
+          "eval_count": 895,
+          "eval_duration": 81965054000,
+          "input_tokens": 271,
+          "output_tokens": 895,
+          "total_seconds": 108.495061861,
+          "load_seconds": 25.614014292,
+          "prompt_eval_seconds": 0.885945,
+          "generation_seconds": 81.965054,
+          "observed_prompt_and_output_tokens": 1166,
+          "observed_context_budget_reached": false
+        },
+        "output": {
+          "attributes": [
+            "student_id",
+            "student_name",
+            "course_id",
+            "course_name",
+            "professor_id",
+            "professor_name",
+            "grade"
+          ],
+          "functional_dependencies": [
+            {
+              "determinant": [
+                "student_id"
+              ],
+              "dependent": [
+                "student_name"
+              ]
+            },
+            {
+              "determinant": [
+                "course_id"
+              ],
+              "dependent": [
+                "course_name",
+                "professor_id"
+              ]
+            },
+            {
+              "determinant": [
+                "professor_id"
+              ],
+              "dependent": [
+                "professor_name"
+              ]
+            },
+            {
+              "determinant": [
+                "student_id",
+                "course_id"
+              ],
+              "dependent": [
+                "grade"
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "name": "students",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key": [
+                "student_id"
+              ]
+            },
+            {
+              "name": "courses",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key": [
+                "course_id"
+              ]
+            },
+            {
+              "name": "professors",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key": [
+                "professor_id"
+              ]
+            },
+            {
+              "name": "enrollments",
+              "columns": [
+                "student_id",
+                "course_id",
+                "grade"
+              ],
+              "primary_key": [
+                "student_id",
+                "course_id"
+              ]
+            }
+          ],
+          "dictionary": [
+            {
+              "name": "student_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "Identificador único del estudiante."
+            },
+            {
+              "name": "student_name",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre completo del estudiante."
+            },
+            {
+              "name": "course_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "Identificador único del curso."
+            },
+            {
+              "name": "course_name",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre o título del curso."
+            },
+            {
+              "name": "professor_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "Identificador único del profesor asignado al curso."
+            },
+            {
+              "name": "professor_name",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre completo del profesor."
+            },
+            {
+              "name": "grade",
+              "type": "NUMERIC",
+              "nullable": true,
+              "description": "Nota obtenida por el estudiante en el curso."
+            }
+          ],
+          "assumptions": [
+            "Un profesor puede dictar múltiples cursos (relación M:N entre profesores y cursos resuelta mediante la tabla courses que tiene professor_id como atributo no clave primaria pero dependiente funcional de course_id).",
+            "Una matrícula es única para la combinación de un estudiante y un curso en un periodo académico específico (implícito, modelado con PK compuesta).",
+            "La nota grade puede ser nula si el estudiante aún no ha rendido o no tiene calificación registrada."
+          ]
+        },
+        "generation_complete": true,
+        "design_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "students",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "courses",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "professors",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "enrollments",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id",
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        }
+      }
+    ],
+    "ollama_options": {
+      "num_ctx": 4096,
+      "temperature": 0.0,
+      "seed": 42,
+      "num_predict": 1536,
+      "think": false,
+      "timeout_seconds": 300.0
+    },
+    "ollama_limits": {
+      "seconds": 900,
+      "calls": 12,
+      "output_tokens": 24576,
+      "agent_output_tokens": {
+        "analyst": 1536,
+        "dictionary": 1536,
+        "coder": 1536,
+        "single": 1536
+      },
+      "stream_guard": true,
+      "send_array_limits": true,
+      "json_recovery": false,
+      "retry_num_predict": null
+    },
+    "artifact": {
+      "analysis": {
+        "attributes": [
+          "student_id",
+          "student_name",
+          "course_id",
+          "course_name",
+          "professor_id",
+          "professor_name",
+          "grade"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "student_id"
+            ],
+            "dependent": [
+              "student_name"
+            ]
+          },
+          {
+            "determinant": [
+              "course_id"
+            ],
+            "dependent": [
+              "course_name",
+              "professor_id"
+            ]
+          },
+          {
+            "determinant": [
+              "professor_id"
+            ],
+            "dependent": [
+              "professor_name"
+            ]
+          },
+          {
+            "determinant": [
+              "student_id",
+              "course_id"
+            ],
+            "dependent": [
+              "grade"
+            ]
+          }
+        ],
+        "assumptions": [
+          "Un profesor puede dictar múltiples cursos (relación M:N entre profesores y cursos resuelta mediante la tabla courses que tiene professor_id como atributo no clave primaria pero dependiente funcional de course_id).",
+          "Una matrícula es única para la combinación de un estudiante y un curso en un periodo académico específico (implícito, modelado con PK compuesta).",
+          "La nota grade puede ser nula si el estudiante aún no ha rendido o no tiene calificación registrada."
+        ]
+      },
+      "tables": [
+        {
+          "name": "students",
+          "columns": [
+            "student_id",
+            "student_name"
+          ],
+          "primary_key": [
+            "student_id"
+          ]
+        },
+        {
+          "name": "courses",
+          "columns": [
+            "course_id",
+            "course_name",
+            "professor_id"
+          ],
+          "primary_key": [
+            "course_id"
+          ]
+        },
+        {
+          "name": "professors",
+          "columns": [
+            "professor_id",
+            "professor_name"
+          ],
+          "primary_key": [
+            "professor_id"
+          ]
+        },
+        {
+          "name": "enrollments",
+          "columns": [
+            "student_id",
+            "course_id",
+            "grade"
+          ],
+          "primary_key": [
+            "student_id",
+            "course_id"
+          ]
+        }
+      ],
+      "dictionary": [
+        {
+          "name": "student_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "Identificador único del estudiante."
+        },
+        {
+          "name": "student_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre completo del estudiante."
+        },
+        {
+          "name": "course_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "Identificador único del curso."
+        },
+        {
+          "name": "course_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre o título del curso."
+        },
+        {
+          "name": "professor_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "Identificador único del profesor asignado al curso."
+        },
+        {
+          "name": "professor_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre completo del profesor."
+        },
+        {
+          "name": "grade",
+          "type": "NUMERIC",
+          "nullable": true,
+          "description": "Nota obtenida por el estudiante en el curso."
+        }
+      ],
+      "audit": {
+        "lossless_join": true,
+        "lossless_join_reason": "distinguished_row",
+        "valid_3nf": true,
+        "tables": [
+          {
+            "table": "students",
+            "columns": [
+              "student_id",
+              "student_name"
+            ],
+            "valid": true,
+            "primary_key": [
+              "student_id"
+            ],
+            "primary_key_closure": [
+              "student_id",
+              "student_name"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "student_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "courses",
+            "columns": [
+              "course_id",
+              "course_name",
+              "professor_id"
+            ],
+            "valid": true,
+            "primary_key": [
+              "course_id"
+            ],
+            "primary_key_closure": [
+              "course_id",
+              "course_name",
+              "professor_id"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "course_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "professors",
+            "columns": [
+              "professor_id",
+              "professor_name"
+            ],
+            "valid": true,
+            "primary_key": [
+              "professor_id"
+            ],
+            "primary_key_closure": [
+              "professor_id",
+              "professor_name"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "professor_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "enrollments",
+            "columns": [
+              "course_id",
+              "grade",
+              "student_id"
+            ],
+            "valid": true,
+            "primary_key": [
+              "student_id",
+              "course_id"
+            ],
+            "primary_key_closure": [
+              "course_id",
+              "grade",
+              "student_id"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "course_id",
+                "student_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          }
+        ],
+        "missing_attributes": [],
+        "unpreserved_dependencies": [],
+        "contains_candidate_key": true,
+        "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+      },
+      "ddl": "CREATE TABLE \"students\" (\n    \"student_id\" UUID NOT NULL,\n    \"student_name\" TEXT NOT NULL,\n    PRIMARY KEY (\"student_id\")\n);\n\nCREATE TABLE \"courses\" (\n    \"course_id\" UUID NOT NULL,\n    \"course_name\" TEXT NOT NULL,\n    \"professor_id\" UUID NOT NULL,\n    PRIMARY KEY (\"course_id\")\n);\n\nCREATE TABLE \"professors\" (\n    \"professor_id\" UUID NOT NULL,\n    \"professor_name\" TEXT NOT NULL,\n    PRIMARY KEY (\"professor_id\")\n);\n\nCREATE TABLE \"enrollments\" (\n    \"student_id\" UUID NOT NULL,\n    \"course_id\" UUID NOT NULL,\n    \"grade\" NUMERIC,\n    PRIMARY KEY (\"student_id\", \"course_id\")\n);\n\nALTER TABLE \"courses\" ADD FOREIGN KEY (\"professor_id\") REFERENCES \"professors\" (\"professor_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"courses\" (\"professor_id\");\n\nALTER TABLE \"enrollments\" ADD FOREIGN KEY (\"student_id\") REFERENCES \"students\" (\"student_id\") ON DELETE RESTRICT;\n\nALTER TABLE \"enrollments\" ADD FOREIGN KEY (\"course_id\") REFERENCES \"courses\" (\"course_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"enrollments\" (\"course_id\");\n",
+      "foreign_keys": [
+        {
+          "source_table": "courses",
+          "target_table": "professors",
+          "columns": [
+            "professor_id"
+          ],
+          "referenced_columns": [
+            "professor_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        },
+        {
+          "source_table": "enrollments",
+          "target_table": "students",
+          "columns": [
+            "student_id"
+          ],
+          "referenced_columns": [
+            "student_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        },
+        {
+          "source_table": "enrollments",
+          "target_table": "courses",
+          "columns": [
+            "course_id"
+          ],
+          "referenced_columns": [
+            "course_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        }
+      ],
+      "foreign_key_cycles": [],
+      "ddl_warnings": []
+    },
+    "status": "ok",
+    "ollama_budget_usage": {
+      "calls": 1,
+      "charged_output_tokens": 895,
+      "attempts_without_token_report": 0
+    },
+    "seconds": 108.556
+  },
+  "metrics": {
+    "generation_success": true,
+    "structural_success": true,
+    "ddl_success": true,
+    "integral_success": true,
+    "reference_missing_attributes": [],
+    "reference_unpreserved_dependencies": [],
+    "success": true,
+    "schema_success": true,
+    "ddl_generated": true,
+    "agents_completed": true,
+    "full_agent_success": true,
+    "fd_precision": 1.0,
+    "fd_recall": 1.0,
+    "inferred_3nf": true,
+    "lossless_join": true,
+    "gold_3nf": true,
+    "gold_audit": {
+      "lossless_join": true,
+      "lossless_join_reason": "distinguished_row",
+      "valid_3nf": true,
+      "tables": [
+        {
+          "table": "students",
+          "columns": [
+            "student_id",
+            "student_name"
+          ],
+          "valid": true,
+          "primary_key": [
+            "student_id"
+          ],
+          "primary_key_closure": [
+            "student_id",
+            "student_name"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "student_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "courses",
+          "columns": [
+            "course_id",
+            "course_name",
+            "professor_id"
+          ],
+          "valid": true,
+          "primary_key": [
+            "course_id"
+          ],
+          "primary_key_closure": [
+            "course_id",
+            "course_name",
+            "professor_id"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "course_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "professors",
+          "columns": [
+            "professor_id",
+            "professor_name"
+          ],
+          "valid": true,
+          "primary_key": [
+            "professor_id"
+          ],
+          "primary_key_closure": [
+            "professor_id",
+            "professor_name"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "professor_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "enrollments",
+          "columns": [
+            "course_id",
+            "grade",
+            "student_id"
+          ],
+          "valid": true,
+          "primary_key": [
+            "student_id",
+            "course_id"
+          ],
+          "primary_key_closure": [
+            "course_id",
+            "grade",
+            "student_id"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "course_id",
+              "student_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        }
+      ],
+      "missing_attributes": [],
+      "unpreserved_dependencies": [],
+      "contains_candidate_key": true,
+      "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+    }
+  },
+  "postgres": {
+    "status": "passed",
+    "detail": "DDL ejecutado y revertido en PostgreSQL"
+  },
+  "provenance": {
+    "git_commit": "f6bba9deae2b36911f796329687e200912bf3325",
+    "code_sha256": "90c74d12abc60d621d34d11aef716e7d3729ae27ba0da7d24767f91df7bfae82",
+    "prompts_sha256": "40fbbb64ca4ffbeb9fca89ebd7a0ddfe6becd2a1caa0ba41ee92392cb7d76c5c",
+    "cases_sha256": "f53bd6594946bdb74313a26a53179c7710fa127322539877b1368c5486424904"
+  }
+}

@@ -1,0 +1,10 @@
+# Conservar únicamente los entregables finales de la compilación.
+/output/*
+!/output/articulo_ieee.pdf
+!/output/articulo_ieee_fuentes.zip
+!/output/articulo_ieee_fuentes.sha256
+!/output/verificacion.json
+
+# El repositorio ignora runs/ globalmente. Estas copias cotejadas pertenecen
+# al suplemento reproducible del artículo.
+!/supplementary/evidencias/runs/

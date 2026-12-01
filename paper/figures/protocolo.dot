@@ -1,0 +1,10 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.12", nodesep="0.25", ranksep="0.32"]; node [shape=box, style="rounded,filled", fillcolor="#f1f5f7", fontname="DejaVu Sans", fontsize=10, margin="0.12"]; edge [fontname="DejaVu Sans", fontsize=8, color="#3b5360"];
+a [label="Plan rotado\nModelo · perfil · caso · modo · carga"];
+ b [label="Verificar revisión y digests\nLiberar modelos residentes"];
+ c [label="Cold\nSin residentes"];
+ d [label="Warm\nPrecarga de 8 tokens y contexto verificado"];
+ e [label="Monitor global a ~1 Hz\nEjecutar un diseño y validar DDL"];
+ f [label="Conservar JSON, CSV y trazas\nEstado recorded / incomplete"];
+ g [label="Corte fijo\n48 principales + 20 complementarias"];
+ a -> b; b -> c; b -> d; c -> e; d -> e; e -> f -> g;
+}

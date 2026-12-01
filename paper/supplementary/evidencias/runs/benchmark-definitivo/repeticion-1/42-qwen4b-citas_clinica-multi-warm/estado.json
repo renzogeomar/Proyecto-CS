@@ -1,0 +1,83 @@
+{
+  "slot": {
+    "slot": "42-qwen4b-citas_clinica-multi-warm",
+    "repetition": 1,
+    "configuration": "qwen4b",
+    "model": "qwen3.5:4b",
+    "profile": "",
+    "digest_prefix": "d8b0f5e9760c",
+    "case": "citas_clinica",
+    "mode": "multi",
+    "thermal": "warm"
+  },
+  "state": "recorded",
+  "started_utc": "2026-11-30T05:31:48.460026+00:00",
+  "returncode": 0,
+  "original_evidence": "runs/fase1-mediciones/qwen3.5-4b/run_20261130T053148_557602Z_r07fqueg",
+  "summary": {
+    "case_id": "citas_clinica",
+    "mode": "multi",
+    "model": "qwen3.5:4b",
+    "provider": "ollama",
+    "think": "False",
+    "temperature": "0.0",
+    "seed": "42",
+    "timeout_seconds": "300.0",
+    "num_ctx": "4096",
+    "num_predict": "1536",
+    "top_p": "",
+    "deepseek_profile": "",
+    "status": "ok",
+    "coder_status": "ok",
+    "seconds": "40.202",
+    "success": "True",
+    "schema_success": "True",
+    "ddl_generated": "True",
+    "agents_completed": "True",
+    "full_agent_success": "True",
+    "generation_success": "True",
+    "structural_success": "True",
+    "ddl_success": "True",
+    "integral_success": "True",
+    "fd_precision": "1.0",
+    "fd_recall": "1.0",
+    "inferred_3nf": "True",
+    "lossless_join": "True",
+    "gold_3nf": "True",
+    "postgres_status": "passed",
+    "error": "",
+    "first_chunk_seconds": "0.31",
+    "thinking_with_think_disabled": "False",
+    "response_chars": "5129",
+    "thinking_chars": "0",
+    "input_tokens": "1377",
+    "output_tokens": "1430",
+    "load_seconds": "0.002391",
+    "prompt_eval_seconds": "1.066586",
+    "generation_seconds": "38.87652"
+  },
+  "sample_count": 42,
+  "residents_before_benchmark": [
+    {
+      "name": "qwen3.5:4b",
+      "model": "qwen3.5:4b",
+      "size": 3140495604,
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "4.2B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2026-11-30T00:42:02.958463653-05:00",
+      "size_vram": 3140495604,
+      "context_length": 4096,
+      "runner": "llamacpp"
+    }
+  ],
+  "finished_utc": "2026-11-30T05:32:43.537070+00:00"
+}

@@ -1,0 +1,5 @@
+{
+  "runs/benchmark-definitivo/repeticion-2/21-deepseek-raw-citas_clinica-multi-warm/estado.json": "514b76298320d85336b8ab08d5a8edabc7a7c53d2b9e87572acdc79b60b5681e",
+  "runs/benchmark-incidencias/02-qwen9b-20261129_233224/estado.json": "dd4880b1e337151fdc44d405b4478fb1d72d5ffd00a148eed40b9a71199f2032",
+  "runs/benchmark-incidencias/02-qwen9b-20261129_233224/evidencia/experiment.json": "1539409fc04811ec3f44ccfa56ca71fd6ee1769d4325abee72477a8954fd6b1e"
+}

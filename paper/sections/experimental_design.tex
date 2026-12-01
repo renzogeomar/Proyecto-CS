@@ -1,0 +1,34 @@
+\section{Diseño experimental}
+\subsection{Casos y variables}
+Se utilizaron matrícula universitaria, pedidos de tienda y citas clínicas, con 7, 8 y 11 atributos de referencia y 5, 6 y 10 DF al separar dependientes, respectivamente. Los textos nombran atributos y expresan reglas de determinación de manera explícita. El conjunto esperado acompaña a los casos para evaluación, y el flujo de generación recibe únicamente el enunciado.
+
+Las variables independientes son la configuración del modelo, la arquitectura y el estado de carga. Se evaluaron Qwen 3.5 4B y 9B \cite{qwen4,qwen9}, DeepSeek R1 8B estándar y el mismo digest con raw-prefill. La matriz tiene cuatro configuraciones, tres casos, dos modos y dos estados por repetición. Se planificaron tres repeticiones, equivalentes a 144 ejecuciones.
+
+El corte contiene \PrimaryRuns{} ejecuciones de la primera repetición, \SecondaryRuns{} de la segunda y ninguna de la tercera. La repetición inicial forma el bloque principal balanceado. La segunda cubre pedidos en sus cuatro combinaciones modo/carga y citas Multi-cold para cada configuración. Se analiza mediante pares equivalentes y se presenta también un consolidado descriptivo. La interrupción manual en el puesto 21 de la segunda repetición se excluyó. Tampoco se incluyeron diagnósticos, pruebas web ni series históricas de otras revisiones.
+
+\subsection{Entorno y controles}
+El registro de entorno identifica un AMD Ryzen 7 7735HS con 8 núcleos y 16 hilos, GPU NVIDIA GeForce RTX 3050 Laptop de 6144 MiB y RAM visible de 15155,9 MiB, aproximadamente 14,8 GiB, en un equipo de 16 GB nominales. Se registraron Omarchy 4.5.0, Python 3.14.8, Ollama 0.40.17 y controlador NVIDIA 615.78.08. El cliente PostgreSQL es 18.6. La versión del servidor quedó sin registrar.
+
+Se fijaron contexto de 4096 tokens, temperatura 0, semilla 42, \code{think=false} y 1536 tokens de salida por agente. El plazo fue 300 s por consulta. Los límites por diseño fueron 900 s, 12 llamadas y 24576 tokens de salida. El detector de degeneración y las restricciones de tamaño de arreglos estuvieron activos. La opción de razonamiento solicitada se contrastó con los caracteres efectivamente recibidos.
+
+Los hashes de código, prompts y casos coinciden en las \TotalRuns{} ejecuciones con la revisión \code{f6bba9d}. Los prefijos de digest son \code{d8b0f5e9760c}, \code{56671c2ab938} y \code{6995872bfe4c}. Las versiones completas se conservan en el protocolo. Los metadatos de residencia identifican formato GGUF y cuantización Q4\_K\_M para los tres modelos. El orden de ejecución rota configuraciones, casos y modos entre repeticiones y alterna la secuencia cold/warm mediante un plan determinista.
+
+\subsection{Preparación y medición}
+Cold significa que no hay modelos residentes en Ollama al comenzar la medición. El orquestador libera los modelos anteriores y espera que la lista de residentes quede vacía. Para warm se realiza una consulta de precarga limitada a ocho tokens, se verifica que el modelo esté residente con contexto 4096 y se inicia después el monitor. Estos estados describen residencia en memoria. La temperatura física de CPU y GPU no fue controlada.
+
+Una incidencia de preparación de Qwen 9B ocurrió cuando permanecía otro modelo residente. El script de medición rechazó esa condición y no produjo un diseño elegible. El orquestador incorporó la liberación explícita y la espera de descarga de memoria antes de cada puesto. La incidencia permanece archivada fuera de la matriz analizada. La preparación utiliza modelos instalados previamente.
+
+El monitor muestrea aproximadamente cada segundo el uso global de CPU a partir de \code{/proc/stat}, la RAM como total menos disponible y la utilización y memoria de GPU mediante \code{nvidia-smi}. Se registraron \ResourceSamples{} muestras, con 22 lecturas iniciales de CPU ausentes. RAM, GPU y VRAM están completas. La mayor separación entre muestras es 1,002 s. Las medias son aritméticas sobre datos disponibles y los picos son máximos observados. Para CPU se informa además una serie desde la segunda muestra, con intervalo completo. Incluyen procesos ajenos al modelador y tienen resolución insuficiente para detectar todos los picos subsegundo.
+
+El tiempo del diseño abarca la orquestación y las llamadas a Ollama hasta devolver su resultado. La comprobación posterior en PostgreSQL queda fuera de ese cronómetro. Carga, evaluación del prompt y generación se suman entre llamadas según los contadores del proveedor. El tiempo al primer fragmento corresponde a la primera llamada y puede registrar razonamiento antes de contenido final. El intervalo del monitor incluye además el arranque del proceso y la comprobación PostgreSQL.
+
+\subsection{Criterios y análisis}
+Se preservan cuatro resultados del evaluador. $G$ indica generación completada según el código, incluyendo respuestas Single que después se rechazan. $E$ requiere 3FN local, cobertura, preservación y unión sin pérdida. $D$ exige validación PostgreSQL aprobada. El éxito integral $I$ combina conformidad respecto a la referencia, precisión y cobertura literales de DF iguales a uno, 3FN local y $D$. El código histórico usa en su componente de referencia la presencia de una relación que contiene una clave, y registra el chase por separado. En consecuencia, se informa explícitamente la unión sin pérdida observada.
+
+Sea $H$ el conjunto de DF inferidas y $F^*$ la referencia, con lados derechos unitarios. El cotejo literal aplica
+\begin{equation}
+ P=\frac{|H\cap F^*|}{|H|},\qquad C=\frac{|H\cap F^*|}{|F^*|}.
+\end{equation}
+Los cierres se utilizan por separado para evaluar preservación. $I$ mide coincidencia con estos casos y validaciones implementadas. La satisfacción de requisitos ajenos a la referencia requiere evaluación de dominio.
+
+Se calculan frecuencias, media, mediana, desviación estándar muestral, rango intercuartílico, extremos y diferencias emparejadas. Las latencias exitosas y fallidas se presentan por separado. Los pares cold/warm mantienen configuración, caso y modo. Los pares Single/Multi mantienen configuración, caso y carga. Se utiliza análisis descriptivo por el tamaño y la dependencia de la muestra. Los valores ausentes permanecen vacíos, con disponibilidad registrada. El cotejo adicional de respuestas rechazadas se publica en una tabla independiente.

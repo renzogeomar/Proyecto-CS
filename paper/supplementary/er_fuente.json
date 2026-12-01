@@ -1,0 +1,84 @@
+{
+  "run_id": "run_20261130T045247_996901Z_sj_w9kuz",
+  "evidence": "runs/benchmark-definitivo/repeticion-1/15-qwen4b-matricula_universitaria-multi-cold/evidencia/run_20261130T045248_131350Z_5e472bf9/matricula_universitaria_multi.json",
+  "tables": [
+    {
+      "name": "curso",
+      "columns": [
+        "course_id",
+        "course_name",
+        "professor_id"
+      ],
+      "primary_key": [
+        "course_id"
+      ]
+    },
+    {
+      "name": "matricula",
+      "columns": [
+        "course_id",
+        "grade",
+        "student_id"
+      ],
+      "primary_key": [
+        "course_id",
+        "student_id"
+      ]
+    },
+    {
+      "name": "profesor",
+      "columns": [
+        "professor_id",
+        "professor_name"
+      ],
+      "primary_key": [
+        "professor_id"
+      ]
+    },
+    {
+      "name": "estudiante",
+      "columns": [
+        "student_id",
+        "student_name"
+      ],
+      "primary_key": [
+        "student_id"
+      ]
+    }
+  ],
+  "foreign_keys": [
+    {
+      "source_table": "curso",
+      "target_table": "profesor",
+      "columns": [
+        "professor_id"
+      ],
+      "referenced_columns": [
+        "professor_id"
+      ],
+      "fk_origin": "complete_target_primary_key"
+    },
+    {
+      "source_table": "matricula",
+      "target_table": "curso",
+      "columns": [
+        "course_id"
+      ],
+      "referenced_columns": [
+        "course_id"
+      ],
+      "fk_origin": "complete_target_primary_key"
+    },
+    {
+      "source_table": "matricula",
+      "target_table": "estudiante",
+      "columns": [
+        "student_id"
+      ],
+      "referenced_columns": [
+        "student_id"
+      ],
+      "fk_origin": "complete_target_primary_key"
+    }
+  ]
+}

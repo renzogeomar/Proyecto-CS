@@ -1,0 +1,60 @@
+\section{Resultados}
+\subsection{Éxito por configuración y arquitectura}
+La Tabla~\ref{tab:success} confirma \PrimarySuccess{} éxitos integrales en la repetición principal y \SecondarySuccess{} en la complementaria. El consolidado alcanza \TotalSuccess/\TotalRuns{}. Qwen 4B completa todas sus combinaciones. Qwen 9B y DeepSeek raw-prefill fallan en pedidos Single bajo ambos estados de carga. DeepSeek estándar falla antes de producir contenido final.
+
+\begin{table}[t]\centering
+\caption{Éxitos integrales por repetición y configuración}
+\label{tab:success}\input{tables/exito}
+\end{table}
+\begin{table}[t]\centering
+\caption{Criterios distintos de éxito en la primera repetición}
+\label{tab:criteria}\input{tables/criterios}
+\par\smallskip\footnotesize $G$ generación, $E$ estructura, $D$ PostgreSQL, $I$ integral.
+\end{table}
+
+La Tabla~\ref{tab:criteria} muestra que Qwen 9B y raw-prefill completaron las respuestas generativas de sus 12 diseños principales, aunque solo 10 alcanzaron el éxito estructural y el DDL. La Fig.~\ref{fig:heatmap} localiza esa diferencia en un caso y una arquitectura. En Qwen 4B, Single y Multi alcanzan 6/6 cada uno. En Qwen 9B y raw-prefill, Multi obtiene 6/6 y Single 4/6, una diferencia de 33,3 puntos porcentuales en ese bloque. DeepSeek estándar obtiene 0/6 en ambos modos.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/mapa_casos.pdf}
+\caption{Éxito integral por caso y modo en R1. Cada celda contiene cold y warm. Mat. corresponde a matrícula, Ped. a pedidos, S a Single y M a Multi.}
+\label{fig:heatmap}
+\end{figure}
+
+En la repetición parcial, las \RepeatedAgreement{} combinaciones disponibles reproducen el estado de éxito de su pareja inicial. También coinciden las categorías de fallo. Esta coincidencia se concentra en pedidos y en citas Multi-cold, según el orden del plan. Los totales acumulados conservan esa composición desigual de casos.
+
+\subsection{Latencia, carga y tokens}
+La Tabla~\ref{tab:latency} resume medianas por modo y resultado. La Fig.~\ref{fig:latency} conserva cada observación y distingue los fallos. DeepSeek estándar consume tiempo en una respuesta incompleta. Sus duraciones representan trabajo interrumpido por presupuesto y se interpretan por separado de las generaciones completas.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Medianas de tiempo de diseño en R1, separadas por éxito integral}
+\label{tab:latency}\input{tables/latencias}
+\par\smallskip Los guiones indican ausencia de observaciones del tipo correspondiente.
+\end{table}
+\begin{figure*}[t]\centering
+\includegraphics[width=.96\textwidth]{figures/latencias_carga.pdf}
+\caption{Tiempos de la primera repetición. Cada punto corresponde a un caso y estado de carga. Las cruces identifican ejecuciones sin éxito integral.}
+\label{fig:latency}
+\end{figure*}
+
+Entre pares donde ambos modos tuvieron éxito, Multi añadió una mediana de \QwenFourModeDelta{} s en Qwen 4B, \QwenNineModeDelta{} s en Qwen 9B y \DeepRawModeDelta{} s en raw-prefill. Los tamaños de esos conjuntos son 6, 4 y 4 pares. Los cuatro pares de las dos últimas configuraciones corresponden a matrícula y citas. El coste adicional incluye roles y prompts distintos y puede acompañarse de una mejora en la construcción del esquema.
+
+Entre pares cold/warm con éxito en ambos estados, la diferencia warm menos cold fue \QwenFourLoadDelta{} s para Qwen 4B, \QwenNineLoadDelta{} s para Qwen 9B y \DeepRawLoadDelta{} s para raw-prefill, con 6, 5 y 5 pares. Las medianas de carga acumulada cold fueron \QwenFourColdLoad{}, \QwenNineColdLoad{}, \DeepStandardColdLoad{} y \DeepRawColdLoad{} s. En warm quedaron por debajo de 0,002 s. La pequeña diferencia total de raw-prefill muestra que eliminar la carga del modelo puede quedar compensado por variación durante la generación.
+
+La mediana de tokens de salida acumulados por diseño en R1 fue 1157 para Qwen 4B, 1154 para Qwen 9B y 923 para raw-prefill. DeepSeek estándar emitió exactamente 1536 en cada ejecución, todos antes de una respuesta final utilizable. Multi suma tokens de sus tres agentes, mientras que Single dispone de una consulta. Las tablas complementarias incluyen entrada, salida, tiempo del prompt y tiempo al primer fragmento.
+
+\subsection{Recursos observados}
+La Tabla~\ref{tab:resources} presenta los máximos globales del bloque principal. En CPU se excluye la lectura inicial de intervalo subsegundo. Dos de esas lecturas registraron 100\,\% tras 1 ms y se conservan en los datos originales. El mayor pico de VRAM corresponde a Qwen 9B, seguido de los perfiles DeepSeek. Qwen 4B presenta el mayor pico de RAM global. La atribución causal a un modelo exige separar los otros procesos y la caché del sistema. Las medias y máximos de cada diseño se conservan en los datos, junto con el número de muestras válidas.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Picos globales en R1. CPU desde la segunda muestra. RAM y VRAM en GiB}
+\label{tab:resources}\input{tables/recursos}
+\end{table}
+
+\subsection{Propiedades formales y causas de fallo}
+Los 32 éxitos integrales principales y los 11 complementarios presentan precisión y cobertura literales de DF iguales a uno. Sus auditorías local y de referencia aprueban 3FN, preservación y unión sin pérdida. PostgreSQL registra \code{passed} en los 43. La generación de las restricciones foráneas se inspecciona en el código, pero la métrica integral no puntúa la lista de FK esperadas del caso. La cobertura semántica de cardinalidades queda, por tanto, parcialmente fuera del indicador.
+
+Las 17 ejecuciones de DeepSeek estándar terminan con \code{ollama\_output\_limit} y \code{done\_reason=length}. Cada una informa 1536 tokens generados, caracteres de razonamiento y cero caracteres de respuesta. Los contadores de prompt más salida permanecen por debajo de 4096. La evidencia atribuye el fallo al presupuesto de generación. El bloque carece de timeouts. En Multi, el fallo aparece en el analista, antes de los demás roles.
+
+Las cuatro ejecuciones Qwen 9B Single de pedidos terminan con \code{inconsistent\_primary\_key}. La PK propuesta es \code{order\_id}, mientras que las DF inferidas hacen necesaria la pareja \{\code{customer\_id}, \code{order\_id}\}. La respuesta sustituye dos DF esperadas por una con determinante compuesto. El cotejo adicional obtiene $P=0,8$ y $C=0,667$. La auditoría local rechaza la consistencia formal y la unión sin pérdida. La comprobación SQL queda sin ejecutar.
+
+Las cuatro ejecuciones raw-prefill Single de pedidos declaran \code{customer\_name} y la DF \code{customer\_id}$\to$\code{customer\_name}, pero omiten esa columna de las tablas. La auditoría identifica el atributo ausente y la DF no preservada. El cotejo literal adicional obtiene $P=C=1$, lo que evidencia la necesidad de comprobar también la materialización del esquema. La 3FN de las tablas presentes es válida y la unión sin pérdida queda indeterminada por falta de cobertura. El registro carece de un código específico para este error, de modo que su clasificación adicional se fundamenta en la auditoría y el mensaje conservados.

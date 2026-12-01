@@ -1,0 +1,74 @@
+{
+  "run_id": "run_20261130T045552_080091Z_l1v6f3l5",
+  "model": "qwen3.5:9b",
+  "thermal": "warm",
+  "case": "pedidos_tienda",
+  "mode": "single",
+  "ollama_options": {
+    "num_ctx": 4096,
+    "temperature": 0.0,
+    "seed": 42,
+    "num_predict": 1536,
+    "think": false,
+    "timeout_seconds": 300.0
+  },
+  "ollama_limits": {
+    "seconds": 900,
+    "calls": 12,
+    "output_tokens": 24576,
+    "agent_output_tokens": {
+      "analyst": 1536,
+      "dictionary": 1536,
+      "coder": 1536,
+      "single": 1536
+    },
+    "stream_guard": true,
+    "send_array_limits": true,
+    "json_recovery": false,
+    "retry_num_predict": null
+  },
+  "ollama_version": "0.40.17",
+  "model_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+  "model_size_bytes": 6550825550,
+  "residents_before_setup": [],
+  "warmup": {
+    "model": "qwen3.5:9b",
+    "created_at": "2026-11-30T04:55:57.169275967Z",
+    "message": {
+      "role": "assistant",
+      "content": "listo"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5074748951,
+    "load_duration": 4572089744,
+    "prompt_eval_count": 19,
+    "prompt_eval_cached_count": 0,
+    "prompt_eval_duration": 315346000,
+    "eval_count": 3,
+    "eval_duration": 185511000
+  },
+  "residents_before_benchmark": [
+    {
+      "name": "qwen3.5:9b",
+      "model": "qwen3.5:9b",
+      "size": 6254997009,
+      "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "9.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2026-11-30T00:05:57.169428554-05:00",
+      "size_vram": 4224586873,
+      "context_length": 4096,
+      "runner": "llamacpp"
+    }
+  ],
+  "setup_seconds": 5.09
+}

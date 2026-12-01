@@ -1,0 +1,8 @@
+{
+  "python": "3.14.8",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "latex": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux)",
+  "graphviz": "dot - graphviz version 16.1.0 (0)",
+  "note": "Entorno del an\u00e1lisis documental; distinto de la ficha del experimento cuando corresponda"
+}

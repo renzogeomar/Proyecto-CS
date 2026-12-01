@@ -1,0 +1,36 @@
+{
+  "run_id": "run_20261130T061207_493918Z_mkdt_0dp",
+  "model": "qwen3.5:9b",
+  "thermal": "cold",
+  "case": "pedidos_tienda",
+  "mode": "single",
+  "ollama_options": {
+    "num_ctx": 4096,
+    "temperature": 0.0,
+    "seed": 42,
+    "num_predict": 1536,
+    "think": false,
+    "timeout_seconds": 300.0
+  },
+  "ollama_limits": {
+    "seconds": 900,
+    "calls": 12,
+    "output_tokens": 24576,
+    "agent_output_tokens": {
+      "analyst": 1536,
+      "dictionary": 1536,
+      "coder": 1536,
+      "single": 1536
+    },
+    "stream_guard": true,
+    "send_array_limits": true,
+    "json_recovery": false,
+    "retry_num_predict": null
+  },
+  "ollama_version": "0.40.17",
+  "model_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+  "model_size_bytes": 6550825550,
+  "residents_before_setup": [],
+  "residents_before_benchmark": [],
+  "setup_seconds": 0.031
+}

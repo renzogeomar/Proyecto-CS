@@ -1,0 +1,2564 @@
+[
+  {
+    "path": "src/modelador/__init__.py",
+    "sha256": "8a988172ef7eb200e648a773bf56140e12631873e8949b691723ae84b170fa59",
+    "lines": 3,
+    "symbols": []
+  },
+  {
+    "path": "src/modelador/__main__.py",
+    "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "lines": 3,
+    "symbols": []
+  },
+  {
+    "path": "src/modelador/adapters/__init__.py",
+    "sha256": "57652b836c82c9ace4bd7b9fe0da366f5723468d0816180edac89612b14e6fcc",
+    "lines": 6,
+    "symbols": [
+      {
+        "name": "default_client",
+        "line": 2
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/adapters/base.py",
+    "sha256": "cd819b628b345107b2ed91b4a38cba5fc1068c13715f26f86c153c5bea422b08",
+    "lines": 20,
+    "symbols": [
+      {
+        "name": "LLMError",
+        "line": 6
+      },
+      {
+        "name": "LLMSchemaError",
+        "line": 10
+      },
+      {
+        "name": "LLMClient",
+        "line": 14
+      },
+      {
+        "name": "ask",
+        "line": 18
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/adapters/ollama.py",
+    "sha256": "bec1f99633c3259f3f8f9714fb50c07df03f7682c116b25a5002425939082ae5",
+    "lines": 379,
+    "symbols": [
+      {
+        "name": "OllamaError",
+        "line": 52
+      },
+      {
+        "name": "_unique_object",
+        "line": 58
+      },
+      {
+        "name": "_length_failure",
+        "line": 67
+      },
+      {
+        "name": "_decode_response",
+        "line": 79
+      },
+      {
+        "name": "_generation_options",
+        "line": 107
+      },
+      {
+        "name": "Ollama",
+        "line": 128
+      },
+      {
+        "name": "__init__",
+        "line": 53
+      },
+      {
+        "name": "__init__",
+        "line": 129
+      },
+      {
+        "name": "ollama_options",
+        "line": 169
+      },
+      {
+        "name": "limits",
+        "line": 175
+      },
+      {
+        "name": "for_design",
+        "line": 181
+      },
+      {
+        "name": "prepare_attempt",
+        "line": 187
+      },
+      {
+        "name": "budget_usage",
+        "line": 196
+      },
+      {
+        "name": "retry_structured_output",
+        "line": 199
+      },
+      {
+        "name": "ask",
+        "line": 219
+      },
+      {
+        "name": "_attach_stream",
+        "line": 283
+      },
+      {
+        "name": "_read_stream",
+        "line": 288
+      },
+      {
+        "name": "_report_progress",
+        "line": 345
+      },
+      {
+        "name": "_record_chunk",
+        "line": 352
+      },
+      {
+        "name": "_record_usage",
+        "line": 370
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/adapters/ollama_budget.py",
+    "sha256": "fc64d597952333a721e1cdaf07f6978ea1fe23d08f78d80e41dd41e62f781dca",
+    "lines": 66,
+    "symbols": [
+      {
+        "name": "OllamaBudgetError",
+        "line": 15
+      },
+      {
+        "name": "positive_option",
+        "line": 21
+      },
+      {
+        "name": "enabled_option",
+        "line": 28
+      },
+      {
+        "name": "DesignBudget",
+        "line": 36
+      },
+      {
+        "name": "__init__",
+        "line": 16
+      },
+      {
+        "name": "time_remaining",
+        "line": 43
+      },
+      {
+        "name": "prepare",
+        "line": 46
+      },
+      {
+        "name": "charge",
+        "line": 57
+      },
+      {
+        "name": "snapshot",
+        "line": 64
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/adapters/ollama_structure.py",
+    "sha256": "99f94654c7bdcabd50d288a29081f5273711825e449cf9adc224d689800eff89",
+    "lines": 112,
+    "symbols": [
+      {
+        "name": "bounded_schema",
+        "line": 19
+      },
+      {
+        "name": "AttributeStream",
+        "line": 42
+      },
+      {
+        "name": "visit",
+        "line": 24
+      },
+      {
+        "name": "__init__",
+        "line": 45
+      },
+      {
+        "name": "counts",
+        "line": 59
+      },
+      {
+        "name": "feed",
+        "line": 62
+      },
+      {
+        "name": "_string_complete",
+        "line": 96
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/adapters/ollama_worker.py",
+    "sha256": "cb3e75c7e68ca7b24bdb2e7dc7fd9ba6719fed7ef13b31c5875b44afc095f29d",
+    "lines": 81,
+    "symbols": [
+      {
+        "name": "emit",
+        "line": 8
+      },
+      {
+        "name": "http_error_detail",
+        "line": 12
+      },
+      {
+        "name": "main",
+        "line": 23
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/adapters/openrouter.py",
+    "sha256": "4bd95ae5a3b64b999e0b4a58e2065c30cd032d404110095dc64a450e29445eef",
+    "lines": 382,
+    "symbols": [
+      {
+        "name": "OpenRouterError",
+        "line": 31
+      },
+      {
+        "name": "OpenRouterSchemaError",
+        "line": 41
+      },
+      {
+        "name": "_retry_after_seconds",
+        "line": 45
+      },
+      {
+        "name": "_object",
+        "line": 60
+      },
+      {
+        "name": "_schema_validator",
+        "line": 64
+      },
+      {
+        "name": "OpenRouter",
+        "line": 73
+      },
+      {
+        "name": "__init__",
+        "line": 34
+      },
+      {
+        "name": "__init__",
+        "line": 76
+      },
+      {
+        "name": "from_env",
+        "line": 103
+      },
+      {
+        "name": "_postgres_connection",
+        "line": 119
+      },
+      {
+        "name": "_reserve_postgres",
+        "line": 126
+      },
+      {
+        "name": "_reserve",
+        "line": 146
+      },
+      {
+        "name": "start_run",
+        "line": 165
+      },
+      {
+        "name": "openrouter_options",
+        "line": 172
+      },
+      {
+        "name": "_record_usage",
+        "line": 179
+      },
+      {
+        "name": "_redact",
+        "line": 209
+      },
+      {
+        "name": "_response_usage",
+        "line": 216
+      },
+      {
+        "name": "_http_failure",
+        "line": 252
+      },
+      {
+        "name": "_ask_once",
+        "line": 269
+      },
+      {
+        "name": "ask",
+        "line": 341
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/adapters/postgres.py",
+    "sha256": "9af34b136df9d925de027003273b951679925e734759bd7fdb8491a561837d88",
+    "lines": 99,
+    "symbols": [
+      {
+        "name": "ddl_statements",
+        "line": 26
+      },
+      {
+        "name": "validate_postgres",
+        "line": 53
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/adapters/structured.py",
+    "sha256": "a87ed880f0068a596327188507e9c73fd15d4c26575a46ba3fab25da0e883c70",
+    "lines": 22,
+    "symbols": [
+      {
+        "name": "schema_validator",
+        "line": 6
+      },
+      {
+        "name": "reject_constant",
+        "line": 13
+      },
+      {
+        "name": "looks_incomplete",
+        "line": 17
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/agents.py",
+    "sha256": "e22de55189042123f7f21fbc56ab8428a0f35d3b0e1538e51dda207749aaf849",
+    "lines": 266,
+    "symbols": [
+      {
+        "name": "_object",
+        "line": 12
+      },
+      {
+        "name": "AttributeInferenceError",
+        "line": 30
+      },
+      {
+        "name": "_attribute_list",
+        "line": 36
+      },
+      {
+        "name": "dictionary_schema",
+        "line": 43
+      },
+      {
+        "name": "coder_schema",
+        "line": 47
+      },
+      {
+        "name": "_required_object",
+        "line": 52
+      },
+      {
+        "name": "_text_list",
+        "line": 62
+      },
+      {
+        "name": "_validate_dependency_attributes",
+        "line": 68
+      },
+      {
+        "name": "_entity_name",
+        "line": 81
+      },
+      {
+        "name": "_validate_analysis",
+        "line": 86
+      },
+      {
+        "name": "analyst",
+        "line": 132
+      },
+      {
+        "name": "name_tables",
+        "line": 144
+      },
+      {
+        "name": "dictionary_agent",
+        "line": 178
+      },
+      {
+        "name": "validate_dictionary_response",
+        "line": 189
+      },
+      {
+        "name": "coder_agent",
+        "line": 213
+      },
+      {
+        "name": "validate_dictionary",
+        "line": 222
+      },
+      {
+        "name": "validate_coder",
+        "line": 242
+      },
+      {
+        "name": "single_agent",
+        "line": 256
+      },
+      {
+        "name": "validate_single_response",
+        "line": 262
+      },
+      {
+        "name": "__init__",
+        "line": 31
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/cli.py",
+    "sha256": "5bf514f2b0033ee6c6f0046491a6440f5ca2e1c3e46e09d6c0a40fc9200e2bd1",
+    "lines": 146,
+    "symbols": [
+      {
+        "name": "main",
+        "line": 18
+      },
+      {
+        "name": "progress",
+        "line": 55
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/core.py",
+    "sha256": "096637790a17edc2840bb802ed0f2f2c36cc14e26c11ccf33599e60c28e73be1",
+    "lines": 361,
+    "symbols": [
+      {
+        "name": "ModelError",
+        "line": 19
+      },
+      {
+        "name": "PrimaryKeyError",
+        "line": 23
+      },
+      {
+        "name": "ModelLimitError",
+        "line": 27
+      },
+      {
+        "name": "_check_table_width",
+        "line": 42
+      },
+      {
+        "name": "names",
+        "line": 47
+      },
+      {
+        "name": "parse_fds",
+        "line": 54
+      },
+      {
+        "name": "_Closure",
+        "line": 72
+      },
+      {
+        "name": "closure",
+        "line": 104
+      },
+      {
+        "name": "canonical_cover",
+        "line": 108
+      },
+      {
+        "name": "candidate_keys",
+        "line": 125
+      },
+      {
+        "name": "_candidate_keys",
+        "line": 132
+      },
+      {
+        "name": "projected_fds",
+        "line": 144
+      },
+      {
+        "name": "_projected_basis",
+        "line": 151
+      },
+      {
+        "name": "audit_3nf",
+        "line": 172
+      },
+      {
+        "name": "_audit_table",
+        "line": 180
+      },
+      {
+        "name": "synthesize_3nf",
+        "line": 210
+      },
+      {
+        "name": "_lossless_join",
+        "line": 252
+      },
+      {
+        "name": "audit_model",
+        "line": 290
+      },
+      {
+        "name": "require_coverage",
+        "line": 328
+      },
+      {
+        "name": "require_synthesis_audit",
+        "line": 336
+      },
+      {
+        "name": "audited_candidate_keys",
+        "line": 342
+      },
+      {
+        "name": "__init__",
+        "line": 30
+      },
+      {
+        "name": "__init__",
+        "line": 75
+      },
+      {
+        "name": "__call__",
+        "line": 89
+      },
+      {
+        "name": "root",
+        "line": 263
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/evaluation.py",
+    "sha256": "e4c4551e1971ac894b0848779b44e50a12496fc36598c832f17925d2ba716c19",
+    "lines": 134,
+    "symbols": [
+      {
+        "name": "_ollama_measurements",
+        "line": 21
+      },
+      {
+        "name": "score",
+        "line": 36
+      },
+      {
+        "name": "run_benchmark",
+        "line": 82
+      },
+      {
+        "name": "load_cases",
+        "line": 127
+      },
+      {
+        "name": "to_set",
+        "line": 48
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/export.py",
+    "sha256": "487b95d37c5d020bd52ada955739cabe4c804084071735af3c1fd422533a618f",
+    "lines": 79,
+    "symbols": [
+      {
+        "name": "mermaid_er",
+        "line": 12
+      },
+      {
+        "name": "export_design",
+        "line": 56
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/pipeline.py",
+    "sha256": "a95c7a178c2252de4d6fca87cfe79507d1a85ec673faa14a24e83787fe334299",
+    "lines": 277,
+    "symbols": [
+      {
+        "name": "_check_cancel",
+        "line": 34
+      },
+      {
+        "name": "_agent",
+        "line": 49
+      },
+      {
+        "name": "_ask_attempt",
+        "line": 72
+      },
+      {
+        "name": "_reject",
+        "line": 111
+      },
+      {
+        "name": "_retry_stage",
+        "line": 122
+      },
+      {
+        "name": "_design_multi",
+        "line": 152
+      },
+      {
+        "name": "_design_single",
+        "line": 191
+      },
+      {
+        "name": "design",
+        "line": 207
+      },
+      {
+        "name": "probe_openrouter",
+        "line": 255
+      },
+      {
+        "name": "analyze_and_audit",
+        "line": 155
+      },
+      {
+        "name": "compile_artifact",
+        "line": 171
+      },
+      {
+        "name": "code_and_render",
+        "line": 174
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/presentation.py",
+    "sha256": "242815a519555f1a3f53b1a523f9a4d5a2e4018c6520f1da40304c5a27c2ce09",
+    "lines": 94,
+    "symbols": [
+      {
+        "name": "_state",
+        "line": 18
+      },
+      {
+        "name": "present_design",
+        "line": 22
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/provenance.py",
+    "sha256": "4ca34146568c95ba70e0347c703dac0e806e04ab8ce24bfebad849125d1e8109",
+    "lines": 46,
+    "symbols": [
+      {
+        "name": "_digest",
+        "line": 17
+      },
+      {
+        "name": "benchmark_provenance",
+        "line": 21
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/sql.py",
+    "sha256": "62139a2bdfa0b82176d373b5f52dca9d0f066d33a882c67f5cc51a996770e0e2",
+    "lines": 149,
+    "symbols": [
+      {
+        "name": "quote_identifier",
+        "line": 12
+      },
+      {
+        "name": "_column_list",
+        "line": 18
+      },
+      {
+        "name": "derive_foreign_keys",
+        "line": 22
+      },
+      {
+        "name": "_reference_cycles",
+        "line": 44
+      },
+      {
+        "name": "_relationship_warnings",
+        "line": 69
+      },
+      {
+        "name": "compile_ddl",
+        "line": 89
+      },
+      {
+        "name": "render_ddl",
+        "line": 148
+      },
+      {
+        "name": "reachable",
+        "line": 49
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/web.py",
+    "sha256": "8d5a543330c8a5a2912456ff6b19ff87d0ce183b20944167bdc492d211a79aff",
+    "lines": 731,
+    "symbols": [
+      {
+        "name": "serve",
+        "line": 646
+      },
+      {
+        "name": "run_job",
+        "line": 652
+      },
+      {
+        "name": "Handler",
+        "line": 673
+      },
+      {
+        "name": "progress",
+        "line": 653
+      },
+      {
+        "name": "do_GET",
+        "line": 674
+      },
+      {
+        "name": "do_POST",
+        "line": 696
+      },
+      {
+        "name": "_json",
+        "line": 722
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/webapp/__init__.py",
+    "sha256": "0a4ef4400a355b1ac12fbaa1aa3fc5ec114ef00685ae8ee41b62374526bfb817",
+    "lines": 1,
+    "symbols": []
+  },
+  {
+    "path": "src/modelador/webapp/auth.py",
+    "sha256": "6deef606b15244ed6b8a2d9de6de4e8b37ec1cd17831250537205557bd3d5b63",
+    "lines": 213,
+    "symbols": [
+      {
+        "name": "production_mode",
+        "line": 36
+      },
+      {
+        "name": "_origin",
+        "line": 43
+      },
+      {
+        "name": "DemoAuth",
+        "line": 51
+      },
+      {
+        "name": "install_security",
+        "line": 158
+      },
+      {
+        "name": "secure_page",
+        "line": 206
+      },
+      {
+        "name": "__init__",
+        "line": 52
+      },
+      {
+        "name": "from_env",
+        "line": 66
+      },
+      {
+        "name": "_digest",
+        "line": 83
+      },
+      {
+        "name": "_cookie",
+        "line": 86
+      },
+      {
+        "name": "_delete",
+        "line": 89
+      },
+      {
+        "name": "_read",
+        "line": 93
+      },
+      {
+        "name": "matches",
+        "line": 100
+      },
+      {
+        "name": "same_origin",
+        "line": 103
+      },
+      {
+        "name": "session",
+        "line": 106
+      },
+      {
+        "name": "login_page",
+        "line": 109
+      },
+      {
+        "name": "login",
+        "line": 117
+      },
+      {
+        "name": "logout",
+        "line": 152
+      },
+      {
+        "name": "protect",
+        "line": 160
+      },
+      {
+        "name": "login_form",
+        "line": 194
+      },
+      {
+        "name": "login",
+        "line": 198
+      },
+      {
+        "name": "logout",
+        "line": 202
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/webapp/db.py",
+    "sha256": "c15a62975b11fb4cd60887dc0ed4d2f88dab1b78ffa2884860f8b953e4ba8b12",
+    "lines": 168,
+    "symbols": [
+      {
+        "name": "migration_paths",
+        "line": 15
+      },
+      {
+        "name": "DesignStore",
+        "line": 26
+      },
+      {
+        "name": "__init__",
+        "line": 27
+      },
+      {
+        "name": "connect",
+        "line": 30
+      },
+      {
+        "name": "migrate",
+        "line": 33
+      },
+      {
+        "name": "recover_interrupted",
+        "line": 51
+      },
+      {
+        "name": "interrupt_queued",
+        "line": 59
+      },
+      {
+        "name": "create",
+        "line": 65
+      },
+      {
+        "name": "start",
+        "line": 73
+      },
+      {
+        "name": "request_cancel",
+        "line": 78
+      },
+      {
+        "name": "is_cancelled",
+        "line": 87
+      },
+      {
+        "name": "finish",
+        "line": 92
+      },
+      {
+        "name": "add_version",
+        "line": 109
+      },
+      {
+        "name": "list_versions",
+        "line": 125
+      },
+      {
+        "name": "get",
+        "line": 130
+      },
+      {
+        "name": "list_recent",
+        "line": 144
+      },
+      {
+        "name": "quota_usage",
+        "line": 149
+      },
+      {
+        "name": "ping",
+        "line": 166
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/webapp/isolation.py",
+    "sha256": "599791f986249b756a38907221284e2f858ff70e66561dad9131df2be7d404ed",
+    "lines": 43,
+    "symbols": [
+      {
+        "name": "_can_connect",
+        "line": 13
+      },
+      {
+        "name": "verify_database_isolation",
+        "line": 20
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/webapp/jobs.py",
+    "sha256": "9923d6b5874ba71de01009952e449134edb7c78238cdeb661bad300c626ff578",
+    "lines": 76,
+    "symbols": [
+      {
+        "name": "validate_artifact",
+        "line": 14
+      },
+      {
+        "name": "JobRunner",
+        "line": 20
+      },
+      {
+        "name": "__init__",
+        "line": 21
+      },
+      {
+        "name": "submit",
+        "line": 30
+      },
+      {
+        "name": "events",
+        "line": 38
+      },
+      {
+        "name": "close",
+        "line": 42
+      },
+      {
+        "name": "_run",
+        "line": 47
+      },
+      {
+        "name": "on_progress",
+        "line": 50
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/webapp/main.py",
+    "sha256": "cf09d183573600750d6ce934e7ee59233ce337aebae73d9472c8eb1b900ea638",
+    "lines": 230,
+    "symbols": [
+      {
+        "name": "DesignInput",
+        "line": 28
+      },
+      {
+        "name": "DependencyInput",
+        "line": 37
+      },
+      {
+        "name": "VersionInput",
+        "line": 42
+      },
+      {
+        "name": "create_app",
+        "line": 47
+      },
+      {
+        "name": "lifespan",
+        "line": 69
+      },
+      {
+        "name": "visible",
+        "line": 92
+      },
+      {
+        "name": "database_unavailable",
+        "line": 96
+      },
+      {
+        "name": "invalid_input",
+        "line": 100
+      },
+      {
+        "name": "select_profile",
+        "line": 104
+      },
+      {
+        "name": "get_design",
+        "line": 110
+      },
+      {
+        "name": "snapshot",
+        "line": 116
+      },
+      {
+        "name": "health",
+        "line": 126
+      },
+      {
+        "name": "generation_options",
+        "line": 131
+      },
+      {
+        "name": "usage",
+        "line": 136
+      },
+      {
+        "name": "index",
+        "line": 148
+      },
+      {
+        "name": "recent_designs",
+        "line": 152
+      },
+      {
+        "name": "submit",
+        "line": 157
+      },
+      {
+        "name": "design_page",
+        "line": 168
+      },
+      {
+        "name": "design_status",
+        "line": 173
+      },
+      {
+        "name": "legacy_status",
+        "line": 177
+      },
+      {
+        "name": "cancel",
+        "line": 183
+      },
+      {
+        "name": "design_versions",
+        "line": 192
+      },
+      {
+        "name": "read_version",
+        "line": 197
+      },
+      {
+        "name": "save_version",
+        "line": 201
+      },
+      {
+        "name": "download",
+        "line": 218
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/webapp/providers.py",
+    "sha256": "35a45ea778c4033135a3d433a3c08a005eb8cd22b696e07afd946af99a67beed",
+    "lines": 49,
+    "symbols": [
+      {
+        "name": "profile_key",
+        "line": 10
+      },
+      {
+        "name": "configured_clients",
+        "line": 14
+      },
+      {
+        "name": "public_profile",
+        "line": 29
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/webapp/public_results.py",
+    "sha256": "932902d568a5b11cfed3be949396edcb4d193ba459b5940e61177dbb053e9c74",
+    "lines": 61,
+    "symbols": [
+      {
+        "name": "_safe_usage",
+        "line": 24
+      },
+      {
+        "name": "public_result",
+        "line": 28
+      },
+      {
+        "name": "public_event",
+        "line": 59
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/webapp/serve.py",
+    "sha256": "789601f44e565f4daa59f2d2bb1270943c840f38cf92a9240d8e3a14486d45d4",
+    "lines": 14,
+    "symbols": [
+      {
+        "name": "run",
+        "line": 8
+      }
+    ]
+  },
+  {
+    "path": "src/modelador/webapp/versions.py",
+    "sha256": "b00b47662ff8ac3e5e959077e99e24469bd90c4db7701a5235adb64b41e2596a",
+    "lines": 42,
+    "symbols": [
+      {
+        "name": "regenerate",
+        "line": 9
+      }
+    ]
+  },
+  {
+    "path": "tests/_bootstrap.py",
+    "sha256": "cd0a183724a41df657658e66bd7e5ee29ba90cfbf5702230ea2d77a910c1c8ae",
+    "lines": 6,
+    "symbols": []
+  },
+  {
+    "path": "tests/test_analyze_benchmark.py",
+    "sha256": "fd4da80444813f4b23e5d82a361576fc6b5e29fed51a12687229a4d08e3bb906",
+    "lines": 219,
+    "symbols": [
+      {
+        "name": "AnalyzeBenchmarkTests",
+        "line": 21
+      },
+      {
+        "name": "setUp",
+        "line": 22
+      },
+      {
+        "name": "measurement",
+        "line": 29
+      },
+      {
+        "name": "test_specific_error_codes_distinguish_failures_with_same_length_metadata",
+        "line": 72
+      },
+      {
+        "name": "test_structural_limit_has_its_own_failure_kind_and_agent",
+        "line": 91
+      },
+      {
+        "name": "test_timing_success_timeout_quality_and_resource_peaks",
+        "line": 99
+      },
+      {
+        "name": "test_configurations_and_unverified_experiments_never_share_groups",
+        "line": 130
+      },
+      {
+        "name": "test_raw_selection_fences_preliminary_runs_and_provenance_changes",
+        "line": 147
+      },
+      {
+        "name": "test_source_and_prompt_digests_are_used_for_grouping",
+        "line": 167
+      },
+      {
+        "name": "test_skips_unfinished_and_inconsistent_artifacts",
+        "line": 187
+      },
+      {
+        "name": "test_resource_samples_of_a_batch_are_attributed_to_the_correct_window",
+        "line": 201
+      },
+      {
+        "name": "test_report_generates_pdf_and_svg_with_failed_runs",
+        "line": 211
+      }
+    ]
+  },
+  {
+    "path": "tests/test_core_limits.py",
+    "sha256": "b6e3a9803cd228503fde005879f4bb7b29d235c422dcb6eb0c69c935840d8eac",
+    "lines": 137,
+    "symbols": [
+      {
+        "name": "subsets",
+        "line": 26
+      },
+      {
+        "name": "slow_closure",
+        "line": 31
+      },
+      {
+        "name": "chain",
+        "line": 41
+      },
+      {
+        "name": "CoreLimitsTests",
+        "line": 47
+      },
+      {
+        "name": "test_small_theories_have_equivalent_closures_keys_and_3nf_violations",
+        "line": 48
+      },
+      {
+        "name": "test_projection_follows_dependencies_through_attributes_outside_the_table",
+        "line": 76
+      },
+      {
+        "name": "test_audit_considers_dependencies_crossing_tables",
+        "line": 80
+      },
+      {
+        "name": "test_sparse_synthesis_and_audit_at_several_sizes",
+        "line": 93
+      },
+      {
+        "name": "test_dense_projection_at_exact_table_limit_keeps_minimal_basis",
+        "line": 105
+      },
+      {
+        "name": "test_domain_and_table_limits_stop_before_exact_enumeration",
+        "line": 116
+      },
+      {
+        "name": "test_case_within_limit_can_require_a_table_over_its_own_limit",
+        "line": 131
+      }
+    ]
+  },
+  {
+    "path": "tests/test_experimental_success.py",
+    "sha256": "70ddf7f8c52e260f21ad9446db4be04398cdda8fcf1672a55e6957ac54706f65",
+    "lines": 46,
+    "symbols": [
+      {
+        "name": "ExperimentalSuccessTests",
+        "line": 12
+      },
+      {
+        "name": "test_stored_pedidos_regressions_are_classified_without_redefining_success",
+        "line": 13
+      },
+      {
+        "name": "test_integral_success_requires_passed_ddl_even_after_all_other_checks",
+        "line": 31
+      }
+    ]
+  },
+  {
+    "path": "tests/test_export.py",
+    "sha256": "23f35fe19d7c31f2fed714816796a10987f2deb4a28365da7cc6e593814e0c39",
+    "lines": 57,
+    "symbols": [
+      {
+        "name": "ExportTests",
+        "line": 13
+      },
+      {
+        "name": "test_enrollment_er_matches_mermaid_subset_and_fk_metadata",
+        "line": 14
+      }
+    ]
+  },
+  {
+    "path": "tests/test_lossless_join.py",
+    "sha256": "d74e835dcca4848aea0925e516974cd8895a6348d9d2953999a03f8982e08a20",
+    "lines": 64,
+    "symbols": [
+      {
+        "name": "tables",
+        "line": 11
+      },
+      {
+        "name": "fd",
+        "line": 16
+      },
+      {
+        "name": "LosslessJoinTests",
+        "line": 20
+      },
+      {
+        "name": "test_binary_lossless_matches_intersection_criterion",
+        "line": 21
+      },
+      {
+        "name": "test_containing_a_key_is_insufficient_for_an_arbitrary_decomposition",
+        "line": 31
+      },
+      {
+        "name": "test_three_relations_prove_lossless_across_multiple_passes",
+        "line": 37
+      },
+      {
+        "name": "test_classical_synthesis_adds_the_missing_candidate_relation",
+        "line": 44
+      },
+      {
+        "name": "test_missing_coverage_and_bounded_work_are_unverified",
+        "line": 56
+      }
+    ]
+  },
+  {
+    "path": "tests/test_measure_ollama.py",
+    "sha256": "1fc4abacfd97f737611b6c64cbda31278f6fbfcf9d6099046125856d9c5add5a",
+    "lines": 72,
+    "symbols": [
+      {
+        "name": "MeasurementTests",
+        "line": 14
+      },
+      {
+        "name": "setUp",
+        "line": 15
+      },
+      {
+        "name": "test_cold_unloads_requested_model_and_verifies_empty_residency",
+        "line": 23
+      },
+      {
+        "name": "test_warm_uses_benchmark_context_and_records_warmup_separately",
+        "line": 34
+      },
+      {
+        "name": "test_unrelated_models_are_left_loaded_and_invalidate_the_setup",
+        "line": 46
+      },
+      {
+        "name": "test_resource_sample_keeps_all_four_measurements",
+        "line": 55
+      }
+    ]
+  },
+  {
+    "path": "tests/test_modelador.py",
+    "sha256": "3dbd4e71ebca00b7ef580b6b753b63ed7b3c83974ba5225289c0499f1600cf67",
+    "lines": 274,
+    "symbols": [
+      {
+        "name": "FakeOllama",
+        "line": 18
+      },
+      {
+        "name": "NormalizationTests",
+        "line": 46
+      },
+      {
+        "name": "__init__",
+        "line": 21
+      },
+      {
+        "name": "ask",
+        "line": 26
+      },
+      {
+        "name": "test_generic_client_receives_schemas_and_progress",
+        "line": 47
+      },
+      {
+        "name": "test_generic_llm_error_is_reported",
+        "line": 63
+      },
+      {
+        "name": "test_transitive_dependency_detected",
+        "line": 75
+      },
+      {
+        "name": "test_reference_cases_synthesize_and_verify",
+        "line": 81
+      },
+      {
+        "name": "test_full_pipeline_with_fake_local_model",
+        "line": 94
+      },
+      {
+        "name": "test_benchmark_exports_all_cases_and_modes",
+        "line": 105
+      },
+      {
+        "name": "test_echoed_input_is_rejected_then_corrected",
+        "line": 124
+      },
+      {
+        "name": "test_retries_only_dictionary_stage",
+        "line": 143
+      },
+      {
+        "name": "test_three_observed_dictionary_shapes_report_missing_and_unknown_names",
+        "line": 160
+      },
+      {
+        "name": "test_dictionary_remains_strict_after_three_attempts",
+        "line": 174
+      },
+      {
+        "name": "test_echo_retry_limit_is_explicit",
+        "line": 190
+      },
+      {
+        "name": "test_invalid_coder_output_retries_only_coder",
+        "line": 202
+      },
+      {
+        "name": "test_single_agent_echo_has_clear_error_without_retry",
+        "line": 219
+      },
+      {
+        "name": "test_captured_failure_recovers_ddl_and_marks_benchmark",
+        "line": 230
+      },
+      {
+        "name": "SchemaClient",
+        "line": 51
+      },
+      {
+        "name": "BrokenClient",
+        "line": 64
+      },
+      {
+        "name": "EchoFirst",
+        "line": 127
+      },
+      {
+        "name": "BadDictionaryOnce",
+        "line": 146
+      },
+      {
+        "name": "MissingDescription",
+        "line": 177
+      },
+      {
+        "name": "AlwaysEcho",
+        "line": 191
+      },
+      {
+        "name": "BadCoderOnce",
+        "line": 205
+      },
+      {
+        "name": "AlwaysEcho",
+        "line": 220
+      },
+      {
+        "name": "CapturedFailure",
+        "line": 233
+      },
+      {
+        "name": "ask",
+        "line": 54
+      },
+      {
+        "name": "ask",
+        "line": 68
+      },
+      {
+        "name": "ask",
+        "line": 128
+      },
+      {
+        "name": "ask",
+        "line": 147
+      },
+      {
+        "name": "ask",
+        "line": 178
+      },
+      {
+        "name": "ask",
+        "line": 193
+      },
+      {
+        "name": "ask",
+        "line": 206
+      },
+      {
+        "name": "ask",
+        "line": 222
+      },
+      {
+        "name": "__init__",
+        "line": 234
+      },
+      {
+        "name": "ask",
+        "line": 238
+      }
+    ]
+  },
+  {
+    "path": "tests/test_ollama_recovery.py",
+    "sha256": "b40e263b5b734b2ebbaeeb759a6ea8b217be7b566f7e88675ffa425b10b9ab5a",
+    "lines": 204,
+    "symbols": [
+      {
+        "name": "response",
+        "line": 47
+      },
+      {
+        "name": "client_for",
+        "line": 52
+      },
+      {
+        "name": "OllamaRecoveryTests",
+        "line": 57
+      },
+      {
+        "name": "test_classifies_syntax_eof_budget_context_and_strict_schema",
+        "line": 58
+      },
+      {
+        "name": "test_complex_restaurant_replays_exact_end_and_preserves_evidence",
+        "line": 79
+      },
+      {
+        "name": "test_recovery_uses_same_schema_once_after_malformed_json",
+        "line": 102
+      },
+      {
+        "name": "test_retry_budget_is_capped_by_context_and_does_not_change_initial_request",
+        "line": 119
+      },
+      {
+        "name": "test_no_retry_for_explicit_or_unattributed_context_pressure",
+        "line": 136
+      },
+      {
+        "name": "test_cancellation_between_attempts_preserves_the_first_error",
+        "line": 148
+      },
+      {
+        "name": "test_each_multi_agent_has_its_own_single_recovery",
+        "line": 163
+      },
+      {
+        "name": "test_benchmark_uses_original_attempt_without_interactive_recovery",
+        "line": 196
+      },
+      {
+        "name": "progress",
+        "line": 152
+      }
+    ]
+  },
+  {
+    "path": "tests/test_ollama_stabilization.py",
+    "sha256": "012a8d6ddd522bebed05231ddffab199ca8bfc219424a3a32730a330fc7cea55",
+    "lines": 176,
+    "symbols": [
+      {
+        "name": "OllamaStabilizationTests",
+        "line": 30
+      },
+      {
+        "name": "replay",
+        "line": 31
+      },
+      {
+        "name": "test_historical_counts_and_early_termination_without_server_finish_metrics",
+        "line": 36
+      },
+      {
+        "name": "test_incremental_scan_ignores_nested_arrays_and_handles_escaped_names",
+        "line": 64
+      },
+      {
+        "name": "test_strict_duplicates_and_array_limit_even_when_guard_and_provider_limits_are_off",
+        "line": 73
+      },
+      {
+        "name": "test_entity_cannot_introduce_attributes_outside_the_declared_universe",
+        "line": 86
+      },
+      {
+        "name": "test_guard_recovery_requests_one_new_complete_answer",
+        "line": 98
+      },
+      {
+        "name": "test_valid_json_at_the_exact_output_boundary_and_new_design_budget",
+        "line": 126
+      },
+      {
+        "name": "test_global_call_and_token_limits_block_recovery_before_a_second_send",
+        "line": 136
+      },
+      {
+        "name": "test_deadline_and_cancellation_preserve_received_fragments",
+        "line": 150
+      },
+      {
+        "name": "progress",
+        "line": 162
+      }
+    ]
+  },
+  {
+    "path": "tests/test_openrouter.py",
+    "sha256": "1be90627a9ee4c65f1381f5a837f5120ef3c1f3c60b6297b923c1a436517c01b",
+    "lines": 315,
+    "symbols": [
+      {
+        "name": "reply",
+        "line": 31
+      },
+      {
+        "name": "OpenRouterTests",
+        "line": 42
+      },
+      {
+        "name": "test_schemas_use_strict_objects",
+        "line": 43
+      },
+      {
+        "name": "setUp",
+        "line": 57
+      },
+      {
+        "name": "test_paid_or_missing_configuration_is_rejected",
+        "line": 63
+      },
+      {
+        "name": "test_request_uses_schema_zero_prices_and_records_usage",
+        "line": 68
+      },
+      {
+        "name": "test_transient_retries_count_towards_run_limit",
+        "line": 81
+      },
+      {
+        "name": "test_daily_quota_survives_restarts_and_blocks_concurrent_calls",
+        "line": 88
+      },
+      {
+        "name": "test_run_limits_become_readable_design_error",
+        "line": 101
+      },
+      {
+        "name": "usage_rows",
+        "line": 108
+      },
+      {
+        "name": "test_classifies_response_and_saves_usage_before_content_parsing",
+        "line": 114
+      },
+      {
+        "name": "test_http_decoding_is_distinct_from_missing_choices",
+        "line": 146
+      },
+      {
+        "name": "test_refusal_and_echoed_credentials_are_redacted_in_the_trace",
+        "line": 159
+      },
+      {
+        "name": "test_embedded_provider_error_precedes_missing_choices",
+        "line": 176
+      },
+      {
+        "name": "test_retry_after_preserves_attempts_and_deduplicates_generation",
+        "line": 186
+      },
+      {
+        "name": "test_excess_retry_after_does_not_retry_early",
+        "line": 206
+      },
+      {
+        "name": "test_transport_timeout_has_specific_code_and_does_not_expose_details",
+        "line": 220
+      },
+      {
+        "name": "test_non_transient_http_error_is_not_retried",
+        "line": 227
+      },
+      {
+        "name": "test_rate_limit_retries_are_bounded_and_each_attempt_is_reserved",
+        "line": 235
+      },
+      {
+        "name": "test_old_sqlite_ledger_is_upgraded_without_losing_rows",
+        "line": 252
+      },
+      {
+        "name": "test_structural_limit_spends_only_the_first_reserved_call",
+        "line": 260
+      },
+      {
+        "name": "test_multi_keeps_schema_rejections_in_trace",
+        "line": 273
+      },
+      {
+        "name": "test_cli_probe_uses_one_http_attempt_and_reserves_only_calls",
+        "line": 281
+      },
+      {
+        "name": "test_probe_accepts_exact_structured_reply",
+        "line": 305
+      },
+      {
+        "name": "check",
+        "line": 44
+      },
+      {
+        "name": "reserve",
+        "line": 89
+      },
+      {
+        "name": "rate_limit",
+        "line": 236
+      }
+    ]
+  },
+  {
+    "path": "tests/test_openrouter_catalog.py",
+    "sha256": "b4e66d715a70959d113bf6adabe4c7df5d274bdeebc9d965a0f416296f1cc508",
+    "lines": 40,
+    "symbols": [
+      {
+        "name": "OpenRouterCatalogTests",
+        "line": 12
+      },
+      {
+        "name": "test_requires_a_free_variant_and_a_zero_price_structured_endpoint",
+        "line": 13
+      }
+    ]
+  },
+  {
+    "path": "tests/test_postgres_isolation.py",
+    "sha256": "6a238fb1ec983731ef4b2a0d4b319285ab65cde680b0e0ee7dadd32b76b605fb",
+    "lines": 180,
+    "symbols": [
+      {
+        "name": "DDLPolicyTests",
+        "line": 29
+      },
+      {
+        "name": "PostgresIsolationTests",
+        "line": 55
+      },
+      {
+        "name": "test_full_batch_is_rejected_before_opening_a_connection",
+        "line": 30
+      },
+      {
+        "name": "test_batch_bounds_reject_without_postgres",
+        "line": 47
+      },
+      {
+        "name": "test_credentials_and_rollback_with_real_separate_databases",
+        "line": 56
+      },
+      {
+        "name": "test_production_api_keeps_trace_private_and_preserves_design_after_restart",
+        "line": 80
+      },
+      {
+        "name": "test_production_generation_exports_and_quota_survive_restart",
+        "line": 122
+      },
+      {
+        "name": "TestRouter",
+        "line": 87
+      }
+    ]
+  },
+  {
+    "path": "tests/test_postgres_quota.py",
+    "sha256": "9cf73b78c251645624022d81fbe55b3bcb699d97734fdc90859950cf653d1a3a",
+    "lines": 164,
+    "symbols": [
+      {
+        "name": "PostgresQuotaTests",
+        "line": 53
+      },
+      {
+        "name": "setUp",
+        "line": 54
+      },
+      {
+        "name": "drop_schema",
+        "line": 70
+      },
+      {
+        "name": "snapshot",
+        "line": 75
+      },
+      {
+        "name": "workers",
+        "line": 81
+      },
+      {
+        "name": "test_restart",
+        "line": 107
+      },
+      {
+        "name": "test_concurrent_designs",
+        "line": 118
+      },
+      {
+        "name": "test_concurrent_daily_calls",
+        "line": 126
+      },
+      {
+        "name": "test_multi_limit",
+        "line": 134
+      },
+      {
+        "name": "test_retry_limit",
+        "line": 142
+      },
+      {
+        "name": "test_failed_response_usage_is_deduplicated_across_processes",
+        "line": 150
+      },
+      {
+        "name": "test_missing_usage_migration_blocks_http",
+        "line": 158
+      }
+    ]
+  },
+  {
+    "path": "tests/test_presentation.py",
+    "sha256": "d9d102ed54015d24118d99bd7c69280d44d7258527681e3f487f743c81fc06cf",
+    "lines": 46,
+    "symbols": [
+      {
+        "name": "PresentationTests",
+        "line": 8
+      },
+      {
+        "name": "test_failure_statuses_distinguish_json_schema_and_provider_errors",
+        "line": 9
+      },
+      {
+        "name": "test_ddl_can_pass_for_a_lossy_decomposition",
+        "line": 28
+      },
+      {
+        "name": "test_manual_edit_has_no_llm_json_and_legacy_join_is_unknown",
+        "line": 39
+      }
+    ]
+  },
+  {
+    "path": "tests/test_relational_ddl.py",
+    "sha256": "d864e24d4b82e64776064eb731f3f165e2151878f4397a6ae0e2bb154716f841",
+    "lines": 178,
+    "symbols": [
+      {
+        "name": "dictionary",
+        "line": 26
+      },
+      {
+        "name": "table",
+        "line": 30
+      },
+      {
+        "name": "RelationalDDLTests",
+        "line": 34
+      },
+      {
+        "name": "test_quoted_order_in_all_four_recorded_failures",
+        "line": 35
+      },
+      {
+        "name": "test_all_four_corrected_ddls_execute_in_postgres",
+        "line": 49
+      },
+      {
+        "name": "test_complete_primary_keys_only_and_expected_case_references",
+        "line": 63
+      },
+      {
+        "name": "test_reserved_identifiers_unique_indexes_cycles_and_cardinality",
+        "line": 78
+      },
+      {
+        "name": "test_candidate_keys_and_reserved_columns_execute_in_postgres",
+        "line": 100
+      },
+      {
+        "name": "test_rejects_unsafe_identifiers_types_and_invalid_primary_keys",
+        "line": 110
+      },
+      {
+        "name": "test_names_prefer_exact_then_overlap_avoid_collisions_and_mark_fallbacks",
+        "line": 126
+      },
+      {
+        "name": "test_incomplete_historical_designs_remain_distinct_from_ddl_failures",
+        "line": 138
+      },
+      {
+        "name": "test_rejects_missing_declared_attribute_and_unpreserved_declared_dependency",
+        "line": 157
+      },
+      {
+        "name": "Client",
+        "line": 162
+      },
+      {
+        "name": "ask",
+        "line": 165
+      }
+    ]
+  },
+  {
+    "path": "tests/test_restaurant_limit.py",
+    "sha256": "8629ef97cd73205dae46384aae1fb650bb48f119afa50e7cb36242c6dce075d7",
+    "lines": 134,
+    "symbols": [
+      {
+        "name": "read_evidence",
+        "line": 20
+      },
+      {
+        "name": "RecordedAnalyst",
+        "line": 24
+      },
+      {
+        "name": "scoped_restaurant",
+        "line": 39
+      },
+      {
+        "name": "RestaurantLimitTests",
+        "line": 57
+      },
+      {
+        "name": "__init__",
+        "line": 29
+      },
+      {
+        "name": "ask",
+        "line": 34
+      },
+      {
+        "name": "test_recorded_multi_response_stops_after_one_analyst_call",
+        "line": 58
+      },
+      {
+        "name": "test_wide_synthesized_table_also_stops_without_retry",
+        "line": 81
+      },
+      {
+        "name": "test_scoped_tables_pass_local_checks_and_show_the_global_key_gap",
+        "line": 95
+      },
+      {
+        "name": "test_postgres_applies_scoped_ddl_and_enforces_the_payment_reference",
+        "line": 107
+      }
+    ]
+  },
+  {
+    "path": "tests/test_restaurant_regression.py",
+    "sha256": "ca4cda306c7f4724b6d9148bea9765ae75225c5389f4263da95266b1f11d2cb9",
+    "lines": 100,
+    "symbols": [
+      {
+        "name": "RestaurantRegressionTests",
+        "line": 23
+      },
+      {
+        "name": "setUp",
+        "line": 24
+      },
+      {
+        "name": "test_audit_explains_why_order_id_is_not_a_primary_key",
+        "line": 30
+      },
+      {
+        "name": "test_new_single_run_retains_original_output_and_rejects_sql",
+        "line": 47
+      },
+      {
+        "name": "test_synthesis_can_use_original_dependencies_without_rewriting_them",
+        "line": 66
+      },
+      {
+        "name": "test_postgres_accepted_the_historical_ddl_even_with_failed_3nf",
+        "line": 76
+      },
+      {
+        "name": "test_rejects_nonminimal_primary_keys_and_audit_of_different_tables",
+        "line": 81
+      },
+      {
+        "name": "test_invalid_dependency_shapes_and_names_have_explicit_errors",
+        "line": 94
+      },
+      {
+        "name": "RecordedClient",
+        "line": 50
+      },
+      {
+        "name": "ask",
+        "line": 53
+      }
+    ]
+  },
+  {
+    "path": "tests/test_streaming.py",
+    "sha256": "334925e7654c081415424b317a08318b152ac6712f8ef829d7b14a9b8b16d283",
+    "lines": 282,
+    "symbols": [
+      {
+        "name": "StreamingTests",
+        "line": 22
+      },
+      {
+        "name": "test_streamed_json_and_options",
+        "line": 23
+      },
+      {
+        "name": "test_configured_generation_options_are_sent_and_recorded",
+        "line": 60
+      },
+      {
+        "name": "test_deepseek_prefill_requests_same_schema_via_generate",
+        "line": 78
+      },
+      {
+        "name": "test_deadline_preserves_partial_response",
+        "line": 98
+      },
+      {
+        "name": "test_invalid_final_json_keeps_partial_text_and_done_metrics",
+        "line": 115
+      },
+      {
+        "name": "test_reasoning_only_completion_reports_the_server_finish_reason",
+        "line": 131
+      },
+      {
+        "name": "test_worker_forwards_both_channels_and_final_telemetry",
+        "line": 146
+      },
+      {
+        "name": "test_worker_preserves_http_error_body",
+        "line": 164
+      },
+      {
+        "name": "test_worker_timeout_keeps_its_code_instead_of_a_json_error",
+        "line": 175
+      },
+      {
+        "name": "test_generate_worker_keeps_thinking_and_response_separate",
+        "line": 192
+      },
+      {
+        "name": "test_benchmark_diagnoses_one_case_and_mode",
+        "line": 209
+      },
+      {
+        "name": "test_pipeline_passes_each_agent_schema_to_worker",
+        "line": 234
+      },
+      {
+        "name": "test_cancelled_design_has_no_traceback_and_keeps_trace",
+        "line": 258
+      },
+      {
+        "name": "InterruptingClient",
+        "line": 259
+      },
+      {
+        "name": "ask",
+        "line": 262
+      }
+    ]
+  },
+  {
+    "path": "tests/test_web_security.py",
+    "sha256": "382bc6d6b23e224093e50cc852d0182884c92ab64d5efa22561ec821a6a62afe",
+    "lines": 144,
+    "symbols": [
+      {
+        "name": "LocalProfile",
+        "line": 22
+      },
+      {
+        "name": "html_token",
+        "line": 27
+      },
+      {
+        "name": "sign_in",
+        "line": 33
+      },
+      {
+        "name": "WebSecurityTests",
+        "line": 38
+      },
+      {
+        "name": "setUp",
+        "line": 39
+      },
+      {
+        "name": "test_guests_cannot_reach_designs_exports_settings_or_quota",
+        "line": 54
+      },
+      {
+        "name": "test_login_requires_origin_and_csrf_and_auth_cookie_has_safe_flags",
+        "line": 69
+      },
+      {
+        "name": "test_mutations_reject_missing_or_cross_origin_token_and_logout_clears_cookie",
+        "line": 91
+      },
+      {
+        "name": "test_expired_and_invalid_signed_cookies_do_not_grant_access",
+        "line": 103
+      },
+      {
+        "name": "test_login_is_rate_limited_after_five_failures",
+        "line": 111
+      },
+      {
+        "name": "test_rotating_password_or_secret_invalidates_existing_session",
+        "line": 117
+      },
+      {
+        "name": "test_production_rejects_missing_or_insecure_configuration",
+        "line": 126
+      },
+      {
+        "name": "test_container_entry_reads_port_and_timeout",
+        "line": 137
+      },
+      {
+        "name": "without_database",
+        "line": 48
+      }
+    ]
+  },
+  {
+    "path": "tests/test_webapp_postgres.py",
+    "sha256": "a1586d3c720d95d5d2798e571f27b5ff7f1e53dd83f512a891cd76bf677e7bc7",
+    "lines": 408,
+    "symbols": [
+      {
+        "name": "FakeClient",
+        "line": 28
+      },
+      {
+        "name": "WebAppTests",
+        "line": 46
+      },
+      {
+        "name": "ask",
+        "line": 33
+      },
+      {
+        "name": "setUp",
+        "line": 47
+      },
+      {
+        "name": "wait_for_result",
+        "line": 70
+      },
+      {
+        "name": "test_persists_design_and_version_across_app_instances",
+        "line": 80
+      },
+      {
+        "name": "test_restaurant_historical_view_and_new_run_report_distinct_checks",
+        "line": 106
+      },
+      {
+        "name": "test_manual_version_returns_typed_limit_and_preserves_existing_version",
+        "line": 146
+      },
+      {
+        "name": "test_ollama_retry_attempts_survive_a_fastapi_restart",
+        "line": 162
+      },
+      {
+        "name": "test_openrouter_usage_reports_daily_balances_and_lifetime_tokens",
+        "line": 184
+      },
+      {
+        "name": "test_profiles_use_server_allowlist_and_quota_is_global_and_live",
+        "line": 215
+      },
+      {
+        "name": "test_recovers_orphans_without_marking_another_active_worker",
+        "line": 290
+      },
+      {
+        "name": "test_shutdown_marks_queued_designs_without_restarting_them",
+        "line": 321
+      },
+      {
+        "name": "test_rejects_invalid_input_and_persists_provider_failure",
+        "line": 335
+      },
+      {
+        "name": "test_manual_version_exports_and_preserves_the_original",
+        "line": 351
+      },
+      {
+        "name": "test_concurrent_manual_versions_reject_a_stale_base",
+        "line": 398
+      },
+      {
+        "name": "drop_schema",
+        "line": 61
+      },
+      {
+        "name": "RecordedClient",
+        "line": 116
+      },
+      {
+        "name": "RouterClient",
+        "line": 185
+      },
+      {
+        "name": "LocalClient",
+        "line": 221
+      },
+      {
+        "name": "send",
+        "line": 233
+      },
+      {
+        "name": "SlowClient",
+        "line": 293
+      },
+      {
+        "name": "ExhaustedClient",
+        "line": 336
+      },
+      {
+        "name": "CountingClient",
+        "line": 354
+      },
+      {
+        "name": "ask",
+        "line": 117
+      },
+      {
+        "name": "ask",
+        "line": 190
+      },
+      {
+        "name": "ask",
+        "line": 294
+      },
+      {
+        "name": "start_run",
+        "line": 337
+      },
+      {
+        "name": "ask",
+        "line": 355
+      },
+      {
+        "name": "save",
+        "line": 404
+      }
+    ]
+  },
+  {
+    "path": "scripts/analyze_benchmark.py",
+    "sha256": "cbabd225f698dc10eb65ac2435bc7a57946898ba205f39843130978cc49012a9",
+    "lines": 590,
+    "symbols": [
+      {
+        "name": "csv_rows",
+        "line": 53
+      },
+      {
+        "name": "json_object",
+        "line": 58
+      },
+      {
+        "name": "number",
+        "line": 65
+      },
+      {
+        "name": "boolean",
+        "line": 75
+      },
+      {
+        "name": "timestamp",
+        "line": 83
+      },
+      {
+        "name": "canonical",
+        "line": 91
+      },
+      {
+        "name": "configuration_options",
+        "line": 95
+      },
+      {
+        "name": "measurement_directory",
+        "line": 118
+      },
+      {
+        "name": "case_samples",
+        "line": 125
+      },
+      {
+        "name": "check_monitor",
+        "line": 135
+      },
+      {
+        "name": "failure_diagnostics",
+        "line": 165
+      },
+      {
+        "name": "profile_row",
+        "line": 197
+      },
+      {
+        "name": "collect",
+        "line": 312
+      },
+      {
+        "name": "timing_stats",
+        "line": 368
+      },
+      {
+        "name": "aggregate",
+        "line": 376
+      },
+      {
+        "name": "write_csv",
+        "line": 411
+      },
+      {
+        "name": "select_matrix",
+        "line": 418
+      },
+      {
+        "name": "compare_models",
+        "line": 460
+      },
+      {
+        "name": "report",
+        "line": 482
+      },
+      {
+        "name": "plot",
+        "line": 502
+      },
+      {
+        "name": "main",
+        "line": 556
+      },
+      {
+        "name": "note",
+        "line": 315
+      }
+    ]
+  },
+  {
+    "path": "scripts/benchmark_core.py",
+    "sha256": "23b49aac4a9ead8c161794e5c226fda8432616f3992122eb1c4958ad277e3800",
+    "lines": 68,
+    "symbols": [
+      {
+        "name": "chain",
+        "line": 14
+      },
+      {
+        "name": "evaluate",
+        "line": 22
+      },
+      {
+        "name": "measure",
+        "line": 37
+      },
+      {
+        "name": "main",
+        "line": 52
+      }
+    ]
+  },
+  {
+    "path": "scripts/list_openrouter_free.py",
+    "sha256": "c5a1982b20da5c0c3a0bb6e01155296b4be64ad2102e0dda2b617d87cefea036",
+    "lines": 69,
+    "symbols": [
+      {
+        "name": "get_data",
+        "line": 14
+      },
+      {
+        "name": "is_free_structured",
+        "line": 19
+      },
+      {
+        "name": "main",
+        "line": 29
+      }
+    ]
+  },
+  {
+    "path": "scripts/measure_ollama.py",
+    "sha256": "1835141dfb9225e6abb16b177aa93821cd230dff6e3e02ba68ca6f6d70b22e00",
+    "lines": 212,
+    "symbols": [
+      {
+        "name": "request_json",
+        "line": 26
+      },
+      {
+        "name": "prepare_model",
+        "line": 38
+      },
+      {
+        "name": "cpu_ticks",
+        "line": 80
+      },
+      {
+        "name": "ram_mib",
+        "line": 86
+      },
+      {
+        "name": "gpu_rows",
+        "line": 96
+      },
+      {
+        "name": "sample",
+        "line": 113
+      },
+      {
+        "name": "main",
+        "line": 142
+      }
+    ]
+  },
+  {
+    "path": "docs/architecture/README.md",
+    "sha256": "ccd2477b8164d6e4f8749bcfa38fff6a49cb5daf447a6a4d69d2c413eecbc502",
+    "lines": 39,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/adr/001-organizacion-modular.md",
+    "sha256": "ced6c5e613294d7fa4182c134f12d24362c537f7a33ddeaddaee2f906e5cae46",
+    "lines": 31,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/adr/002-interfaz-llm.md",
+    "sha256": "975e60bdaaa5f458917e5100aac014b26e20aa1e3785a1d21aba2366dda289ec",
+    "lines": 30,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/adr/003-proveedores-modelos.md",
+    "sha256": "3252d9b974e1a139dd700f12597df0a0f8f6a5ab7407fb63e58efc0a3a9bf3b7",
+    "lines": 41,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/adr/004-diagnostico-ollama.md",
+    "sha256": "7c09820082f1fdeb72cb2b2cc2c1e718d40d1b98e038ba9956875263475c0449",
+    "lines": 46,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/adr/005-persistencia-diseno-web.md",
+    "sha256": "3422211ee28154b619af9fad49178e325199d7c2173cbf2e650e840f0e95e11d",
+    "lines": 29,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/adr/006-ddl-relacional.md",
+    "sha256": "5ef2f4eb71cfe7ff9f51a127f3db45a409ec6e24baad3cc50a8cbb315fdd8417",
+    "lines": 38,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/adr/007-seguridad-despliegue.md",
+    "sha256": "e586960bccce1c683f1f1bbcee278990638a2b09b7946128440bdd73ae4a3b18",
+    "lines": 33,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/adr/008-limites-de-generacion-ollama.md",
+    "sha256": "a4ed11176a9e257f8c7759527b63813998e689a91a8e475c6ab81b23297a88a5",
+    "lines": 38,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/interfaz-web.md",
+    "sha256": "3bcd1568cda46214fdb31776fab23726705414290cd505ca301827a99e3adb33",
+    "lines": 152,
+    "symbols": []
+  },
+  {
+    "path": "docs/architecture/limites-y-modulos.md",
+    "sha256": "1cba835278238c43810f5d38494b47b9b0a4768aefc03b7103584a991f71fe29",
+    "lines": 158,
+    "symbols": []
+  },
+  {
+    "path": "docs/despliegue-render.md",
+    "sha256": "66251f98bb4239017ce3872368d898a4b9926b552be0f4a034a3e27adfb5e419",
+    "lines": 242,
+    "symbols": []
+  },
+  {
+    "path": "docs/estabilizacion.md",
+    "sha256": "ee279309506cc7faf0760a9d1a1b872a21115b03eea0764ba7bb493e1e883342",
+    "lines": 254,
+    "symbols": []
+  },
+  {
+    "path": "docs/experiments/ollama.md",
+    "sha256": "e7e0b78bb35e7cc3b3b57415013a0d83d96575d4ea301dc65287bf7284cae893",
+    "lines": 220,
+    "symbols": []
+  },
+  {
+    "path": "docs/seguridad.md",
+    "sha256": "2c25a8f7758d683ee42d5dc890fad6666aaeefadd9a6ff0ce5d98f56d1c328f9",
+    "lines": 41,
+    "symbols": []
+  }
+]

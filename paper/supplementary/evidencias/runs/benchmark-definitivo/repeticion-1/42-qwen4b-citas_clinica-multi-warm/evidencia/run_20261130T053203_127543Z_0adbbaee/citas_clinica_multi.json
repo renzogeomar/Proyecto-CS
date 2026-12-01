@@ -1,0 +1,1010 @@
+{
+  "run": {
+    "requirements": "Una clínica registra pacientes, médicos y citas. patient_id determina patient_name y patient_phone. doctor_id determina doctor_name y specialty_id. specialty_id determina specialty_name. appointment_id determina patient_id, doctor_id, appointment_date y room_id. room_id determina room_name. Un paciente o médico puede participar en muchas citas. Conserva los identificadores y nombres indicados.",
+    "mode": "multi",
+    "model": "qwen3.5:4b",
+    "provider": "ollama",
+    "started_at": "2026-11-30T05:32:03.142742+00:00",
+    "trace": [
+      {
+        "agent": "analyst",
+        "status": "ok",
+        "started_at": "2026-11-30T05:32:03.142773+00:00",
+        "attempt": 1,
+        "ollama_options": {
+          "num_ctx": 4096,
+          "temperature": 0.0,
+          "seed": 42,
+          "num_predict": 1536,
+          "think": false,
+          "timeout_seconds": 300.0
+        },
+        "seconds": 19.873,
+        "usage": {
+          "headers_seconds": 0.31,
+          "first_frame_seconds": 0.31,
+          "first_chunk_seconds": 0.31,
+          "first_response_seconds": 0.31,
+          "first_thinking_seconds": null,
+          "response_chars": 2538,
+          "thinking_chars": 0,
+          "thinking_with_think_disabled": false,
+          "requested_output_tokens": 1536,
+          "done_reason": "stop",
+          "total_duration": 19819003035,
+          "load_duration": 770959,
+          "prompt_eval_count": 253,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_duration": 248622000,
+          "eval_count": 718,
+          "eval_duration": 19552115000,
+          "input_tokens": 253,
+          "output_tokens": 718,
+          "total_seconds": 19.819003035,
+          "load_seconds": 0.000770959,
+          "prompt_eval_seconds": 0.248622,
+          "generation_seconds": 19.552115,
+          "observed_prompt_and_output_tokens": 971,
+          "observed_context_budget_reached": false
+        },
+        "output": {
+          "attributes": [
+            "patient_id",
+            "patient_name",
+            "patient_phone",
+            "doctor_id",
+            "doctor_name",
+            "specialty_id",
+            "specialty_name",
+            "appointment_id",
+            "appointment_date",
+            "room_id",
+            "room_name"
+          ],
+          "functional_dependencies": [
+            {
+              "determinant": [
+                "patient_id"
+              ],
+              "dependent": [
+                "patient_name",
+                "patient_phone"
+              ]
+            },
+            {
+              "determinant": [
+                "doctor_id"
+              ],
+              "dependent": [
+                "doctor_name",
+                "specialty_id"
+              ]
+            },
+            {
+              "determinant": [
+                "specialty_id"
+              ],
+              "dependent": [
+                "specialty_name"
+              ]
+            },
+            {
+              "determinant": [
+                "appointment_id"
+              ],
+              "dependent": [
+                "patient_id",
+                "doctor_id",
+                "appointment_date",
+                "room_id"
+              ]
+            },
+            {
+              "determinant": [
+                "room_id"
+              ],
+              "dependent": [
+                "room_name"
+              ]
+            }
+          ],
+          "entities": [
+            {
+              "name": "Patient",
+              "attributes": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ]
+            },
+            {
+              "name": "Doctor",
+              "attributes": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ]
+            },
+            {
+              "name": "Specialty",
+              "attributes": [
+                "specialty_id",
+                "specialty_name"
+              ]
+            },
+            {
+              "name": "Appointment",
+              "attributes": [
+                "appointment_id",
+                "patient_id",
+                "doctor_id",
+                "appointment_date",
+                "room_id"
+              ]
+            },
+            {
+              "name": "Room",
+              "attributes": [
+                "room_id",
+                "room_name"
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from_entity": "Patient",
+              "to_entity": "Appointment",
+              "cardinality": "1:N"
+            },
+            {
+              "from_entity": "Doctor",
+              "to_entity": "Appointment",
+              "cardinality": "1:N"
+            }
+          ],
+          "assumptions": [
+            "La relación entre Doctor y Appointment se asume como 1:N basándose en el requisito 'Un médico puede participar en muchas citas', aunque el texto original menciona explícitamente solo a los pacientes y médicos; se infiere la simetría para el médico.",
+            "No se especifica si un paciente o un médico pueden tener múltiples especialidades, por lo que se asume una relación 1:1 entre Doctor y Specialty (un doctor tiene una especialidad definida por su ID).",
+            "No se menciona explícitamente la cardinalidad de Room en Appointment, aunque el requisito implica que una cita ocurre en una sala; se asume 1:N (una cita en una sola sala, una sala puede tener muchas citas), pero esto no está estrictamente respaldado por el texto como lo están las otras.",
+            "No se especifica si un paciente o médico pueden ser múltiples tipos de entidades (ej. un doctor que también es paciente), por lo que se asume independencia total entre los conjuntos de datos."
+          ]
+        }
+      },
+      {
+        "agent": "dictionary",
+        "status": "ok",
+        "started_at": "2026-11-30T05:32:23.017311+00:00",
+        "attempt": 1,
+        "ollama_options": {
+          "num_ctx": 4096,
+          "temperature": 0.0,
+          "seed": 42,
+          "num_predict": 1536,
+          "think": false,
+          "timeout_seconds": 300.0
+        },
+        "seconds": 13.874,
+        "usage": {
+          "headers_seconds": 0.392,
+          "first_frame_seconds": 0.392,
+          "first_chunk_seconds": 0.392,
+          "first_response_seconds": 0.392,
+          "first_thinking_seconds": null,
+          "response_chars": 1847,
+          "thinking_chars": 0,
+          "thinking_with_think_disabled": false,
+          "requested_output_tokens": 1536,
+          "done_reason": "stop",
+          "total_duration": 13812639698,
+          "load_duration": 835770,
+          "prompt_eval_count": 440,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_duration": 315718000,
+          "eval_count": 496,
+          "eval_duration": 13464368000,
+          "input_tokens": 440,
+          "output_tokens": 496,
+          "total_seconds": 13.812639698,
+          "load_seconds": 0.00083577,
+          "prompt_eval_seconds": 0.315718,
+          "generation_seconds": 13.464368,
+          "observed_prompt_and_output_tokens": 936,
+          "observed_context_budget_reached": false
+        },
+        "output": {
+          "columns": {
+            "patient_id": {
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único que determina el nombre y teléfono de un paciente."
+            },
+            "patient_name": {
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre del paciente determinado por su identificador único."
+            },
+            "patient_phone": {
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Número de teléfono del paciente determinado por su identificador único."
+            },
+            "doctor_id": {
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único que determina el nombre y especialidad de un médico."
+            },
+            "doctor_name": {
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre del médico determinado por su identificador único."
+            },
+            "specialty_id": {
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único que determina el nombre de una especialidad médica."
+            },
+            "specialty_name": {
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre de la especialidad médica determinada por su identificador único."
+            },
+            "appointment_id": {
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único que determina el paciente, médico, fecha y sala de una cita."
+            },
+            "appointment_date": {
+              "type": "DATE",
+              "nullable": false,
+              "description": "Fecha de la cita determinada por su identificador único."
+            },
+            "room_id": {
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único que determina el nombre de una sala."
+            },
+            "room_name": {
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre de la sala determinada por su identificador único."
+            }
+          }
+        }
+      },
+      {
+        "agent": "coder",
+        "status": "ok",
+        "started_at": "2026-11-30T05:32:36.891460+00:00",
+        "attempt": 1,
+        "ollama_options": {
+          "num_ctx": 4096,
+          "temperature": 0.0,
+          "seed": 42,
+          "num_predict": 1536,
+          "think": false,
+          "timeout_seconds": 300.0
+        },
+        "seconds": 6.452,
+        "usage": {
+          "headers_seconds": 0.584,
+          "first_frame_seconds": 0.584,
+          "first_chunk_seconds": 0.584,
+          "first_response_seconds": 0.584,
+          "first_thinking_seconds": null,
+          "response_chars": 744,
+          "thinking_chars": 0,
+          "thinking_with_think_disabled": false,
+          "requested_output_tokens": 1536,
+          "done_reason": "stop",
+          "total_duration": 6399845205,
+          "load_duration": 784555,
+          "prompt_eval_count": 684,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_duration": 502246000,
+          "eval_count": 216,
+          "eval_duration": 5860037000,
+          "input_tokens": 684,
+          "output_tokens": 216,
+          "total_seconds": 6.399845205,
+          "load_seconds": 0.000784555,
+          "prompt_eval_seconds": 0.502246,
+          "generation_seconds": 5.860037,
+          "observed_prompt_and_output_tokens": 900,
+          "observed_context_budget_reached": false
+        },
+        "output": {
+          "column_types": {
+            "patient_id": "BIGINT",
+            "patient_name": "TEXT",
+            "patient_phone": "TEXT",
+            "doctor_id": "BIGINT",
+            "doctor_name": "TEXT",
+            "specialty_id": "BIGINT",
+            "specialty_name": "TEXT",
+            "appointment_id": "BIGINT",
+            "appointment_date": "DATE",
+            "room_id": "BIGINT",
+            "room_name": "TEXT"
+          },
+          "notes": [
+            "Se han mapeado todos los atributos del diccionario proporcionado a sus tipos de columna correspondientes.",
+            "Los tipos seleccionados (BIGINT, TEXT, DATE) coinciden con las especificaciones del diccionario y son compatibles con el compilador determinista.",
+            "Las claves primarias definidas en la estructura de tablas se asumen como no nulas según los datos del diccionario."
+          ]
+        }
+      }
+    ],
+    "ollama_options": {
+      "num_ctx": 4096,
+      "temperature": 0.0,
+      "seed": 42,
+      "num_predict": 1536,
+      "think": false,
+      "timeout_seconds": 300.0
+    },
+    "ollama_limits": {
+      "seconds": 900,
+      "calls": 12,
+      "output_tokens": 24576,
+      "agent_output_tokens": {
+        "analyst": 1536,
+        "dictionary": 1536,
+        "coder": 1536,
+        "single": 1536
+      },
+      "stream_guard": true,
+      "send_array_limits": true,
+      "json_recovery": false,
+      "retry_num_predict": null
+    },
+    "artifact": {
+      "analysis": {
+        "attributes": [
+          "patient_id",
+          "patient_name",
+          "patient_phone",
+          "doctor_id",
+          "doctor_name",
+          "specialty_id",
+          "specialty_name",
+          "appointment_id",
+          "appointment_date",
+          "room_id",
+          "room_name"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "patient_id"
+            ],
+            "dependent": [
+              "patient_name",
+              "patient_phone"
+            ]
+          },
+          {
+            "determinant": [
+              "doctor_id"
+            ],
+            "dependent": [
+              "doctor_name",
+              "specialty_id"
+            ]
+          },
+          {
+            "determinant": [
+              "specialty_id"
+            ],
+            "dependent": [
+              "specialty_name"
+            ]
+          },
+          {
+            "determinant": [
+              "appointment_id"
+            ],
+            "dependent": [
+              "patient_id",
+              "doctor_id",
+              "appointment_date",
+              "room_id"
+            ]
+          },
+          {
+            "determinant": [
+              "room_id"
+            ],
+            "dependent": [
+              "room_name"
+            ]
+          }
+        ],
+        "entities": [
+          {
+            "name": "patient",
+            "attributes": [
+              "patient_id",
+              "patient_name",
+              "patient_phone"
+            ]
+          },
+          {
+            "name": "doctor",
+            "attributes": [
+              "doctor_id",
+              "doctor_name",
+              "specialty_id"
+            ]
+          },
+          {
+            "name": "specialty",
+            "attributes": [
+              "specialty_id",
+              "specialty_name"
+            ]
+          },
+          {
+            "name": "appointment",
+            "attributes": [
+              "appointment_id",
+              "patient_id",
+              "doctor_id",
+              "appointment_date",
+              "room_id"
+            ]
+          },
+          {
+            "name": "room",
+            "attributes": [
+              "room_id",
+              "room_name"
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "from_entity": "patient",
+            "to_entity": "appointment",
+            "cardinality": "1:N"
+          },
+          {
+            "from_entity": "doctor",
+            "to_entity": "appointment",
+            "cardinality": "1:N"
+          }
+        ],
+        "assumptions": [
+          "La relación entre Doctor y Appointment se asume como 1:N basándose en el requisito 'Un médico puede participar en muchas citas', aunque el texto original menciona explícitamente solo a los pacientes y médicos; se infiere la simetría para el médico.",
+          "No se especifica si un paciente o un médico pueden tener múltiples especialidades, por lo que se asume una relación 1:1 entre Doctor y Specialty (un doctor tiene una especialidad definida por su ID).",
+          "No se menciona explícitamente la cardinalidad de Room en Appointment, aunque el requisito implica que una cita ocurre en una sala; se asume 1:N (una cita en una sola sala, una sala puede tener muchas citas), pero esto no está estrictamente respaldado por el texto como lo están las otras.",
+          "No se especifica si un paciente o médico pueden ser múltiples tipos de entidades (ej. un doctor que también es paciente), por lo que se asume independencia total entre los conjuntos de datos."
+        ],
+        "entity_name_changes": [
+          {
+            "from": "Patient",
+            "to": "patient"
+          },
+          {
+            "from": "Doctor",
+            "to": "doctor"
+          },
+          {
+            "from": "Specialty",
+            "to": "specialty"
+          },
+          {
+            "from": "Appointment",
+            "to": "appointment"
+          },
+          {
+            "from": "Room",
+            "to": "room"
+          }
+        ]
+      },
+      "tables": [
+        {
+          "name": "appointment",
+          "columns": [
+            "appointment_date",
+            "appointment_id",
+            "doctor_id",
+            "patient_id",
+            "room_id"
+          ],
+          "primary_key": [
+            "appointment_id"
+          ]
+        },
+        {
+          "name": "doctor",
+          "columns": [
+            "doctor_id",
+            "doctor_name",
+            "specialty_id"
+          ],
+          "primary_key": [
+            "doctor_id"
+          ]
+        },
+        {
+          "name": "patient",
+          "columns": [
+            "patient_id",
+            "patient_name",
+            "patient_phone"
+          ],
+          "primary_key": [
+            "patient_id"
+          ]
+        },
+        {
+          "name": "room",
+          "columns": [
+            "room_id",
+            "room_name"
+          ],
+          "primary_key": [
+            "room_id"
+          ]
+        },
+        {
+          "name": "specialty",
+          "columns": [
+            "specialty_id",
+            "specialty_name"
+          ],
+          "primary_key": [
+            "specialty_id"
+          ]
+        }
+      ],
+      "dictionary": [
+        {
+          "name": "patient_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único que determina el nombre y teléfono de un paciente."
+        },
+        {
+          "name": "patient_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre del paciente determinado por su identificador único."
+        },
+        {
+          "name": "patient_phone",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Número de teléfono del paciente determinado por su identificador único."
+        },
+        {
+          "name": "doctor_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único que determina el nombre y especialidad de un médico."
+        },
+        {
+          "name": "doctor_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre del médico determinado por su identificador único."
+        },
+        {
+          "name": "specialty_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único que determina el nombre de una especialidad médica."
+        },
+        {
+          "name": "specialty_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre de la especialidad médica determinada por su identificador único."
+        },
+        {
+          "name": "appointment_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único que determina el paciente, médico, fecha y sala de una cita."
+        },
+        {
+          "name": "appointment_date",
+          "type": "DATE",
+          "nullable": false,
+          "description": "Fecha de la cita determinada por su identificador único."
+        },
+        {
+          "name": "room_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único que determina el nombre de una sala."
+        },
+        {
+          "name": "room_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre de la sala determinada por su identificador único."
+        }
+      ],
+      "coder": {
+        "column_types": {
+          "patient_id": "BIGINT",
+          "patient_name": "TEXT",
+          "patient_phone": "TEXT",
+          "doctor_id": "BIGINT",
+          "doctor_name": "TEXT",
+          "specialty_id": "BIGINT",
+          "specialty_name": "TEXT",
+          "appointment_id": "BIGINT",
+          "appointment_date": "DATE",
+          "room_id": "BIGINT",
+          "room_name": "TEXT"
+        },
+        "notes": [
+          "Se han mapeado todos los atributos del diccionario proporcionado a sus tipos de columna correspondientes.",
+          "Los tipos seleccionados (BIGINT, TEXT, DATE) coinciden con las especificaciones del diccionario y son compatibles con el compilador determinista.",
+          "Las claves primarias definidas en la estructura de tablas se asumen como no nulas según los datos del diccionario."
+        ]
+      },
+      "coder_status": "ok",
+      "coder_error": null,
+      "audit": {
+        "lossless_join": true,
+        "lossless_join_reason": "distinguished_row",
+        "valid_3nf": true,
+        "tables": [
+          {
+            "table": "appointment",
+            "columns": [
+              "appointment_date",
+              "appointment_id",
+              "doctor_id",
+              "patient_id",
+              "room_id"
+            ],
+            "valid": true,
+            "primary_key": [
+              "appointment_id"
+            ],
+            "primary_key_closure": [
+              "appointment_date",
+              "appointment_id",
+              "doctor_id",
+              "patient_id",
+              "room_id"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "appointment_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "doctor",
+            "columns": [
+              "doctor_id",
+              "doctor_name",
+              "specialty_id"
+            ],
+            "valid": true,
+            "primary_key": [
+              "doctor_id"
+            ],
+            "primary_key_closure": [
+              "doctor_id",
+              "doctor_name",
+              "specialty_id"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "doctor_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "patient",
+            "columns": [
+              "patient_id",
+              "patient_name",
+              "patient_phone"
+            ],
+            "valid": true,
+            "primary_key": [
+              "patient_id"
+            ],
+            "primary_key_closure": [
+              "patient_id",
+              "patient_name",
+              "patient_phone"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "patient_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "room",
+            "columns": [
+              "room_id",
+              "room_name"
+            ],
+            "valid": true,
+            "primary_key": [
+              "room_id"
+            ],
+            "primary_key_closure": [
+              "room_id",
+              "room_name"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "room_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "specialty",
+            "columns": [
+              "specialty_id",
+              "specialty_name"
+            ],
+            "valid": true,
+            "primary_key": [
+              "specialty_id"
+            ],
+            "primary_key_closure": [
+              "specialty_id",
+              "specialty_name"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "specialty_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          }
+        ],
+        "missing_attributes": [],
+        "unpreserved_dependencies": [],
+        "contains_candidate_key": true,
+        "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+      },
+      "ddl": "CREATE TABLE \"appointment\" (\n    \"appointment_date\" DATE NOT NULL,\n    \"appointment_id\" BIGINT NOT NULL,\n    \"doctor_id\" BIGINT NOT NULL,\n    \"patient_id\" BIGINT NOT NULL,\n    \"room_id\" BIGINT NOT NULL,\n    PRIMARY KEY (\"appointment_id\")\n);\n\nCREATE TABLE \"doctor\" (\n    \"doctor_id\" BIGINT NOT NULL,\n    \"doctor_name\" TEXT NOT NULL,\n    \"specialty_id\" BIGINT NOT NULL,\n    PRIMARY KEY (\"doctor_id\")\n);\n\nCREATE TABLE \"patient\" (\n    \"patient_id\" BIGINT NOT NULL,\n    \"patient_name\" TEXT NOT NULL,\n    \"patient_phone\" TEXT NOT NULL,\n    PRIMARY KEY (\"patient_id\")\n);\n\nCREATE TABLE \"room\" (\n    \"room_id\" BIGINT NOT NULL,\n    \"room_name\" TEXT NOT NULL,\n    PRIMARY KEY (\"room_id\")\n);\n\nCREATE TABLE \"specialty\" (\n    \"specialty_id\" BIGINT NOT NULL,\n    \"specialty_name\" TEXT NOT NULL,\n    PRIMARY KEY (\"specialty_id\")\n);\n\nALTER TABLE \"appointment\" ADD FOREIGN KEY (\"doctor_id\") REFERENCES \"doctor\" (\"doctor_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"appointment\" (\"doctor_id\");\n\nALTER TABLE \"appointment\" ADD FOREIGN KEY (\"patient_id\") REFERENCES \"patient\" (\"patient_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"appointment\" (\"patient_id\");\n\nALTER TABLE \"appointment\" ADD FOREIGN KEY (\"room_id\") REFERENCES \"room\" (\"room_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"appointment\" (\"room_id\");\n\nALTER TABLE \"doctor\" ADD FOREIGN KEY (\"specialty_id\") REFERENCES \"specialty\" (\"specialty_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"doctor\" (\"specialty_id\");\n",
+      "foreign_keys": [
+        {
+          "source_table": "appointment",
+          "target_table": "doctor",
+          "columns": [
+            "doctor_id"
+          ],
+          "referenced_columns": [
+            "doctor_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        },
+        {
+          "source_table": "appointment",
+          "target_table": "patient",
+          "columns": [
+            "patient_id"
+          ],
+          "referenced_columns": [
+            "patient_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        },
+        {
+          "source_table": "appointment",
+          "target_table": "room",
+          "columns": [
+            "room_id"
+          ],
+          "referenced_columns": [
+            "room_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        },
+        {
+          "source_table": "doctor",
+          "target_table": "specialty",
+          "columns": [
+            "specialty_id"
+          ],
+          "referenced_columns": [
+            "specialty_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        }
+      ],
+      "foreign_key_cycles": [],
+      "ddl_warnings": []
+    },
+    "status": "ok",
+    "ollama_budget_usage": {
+      "calls": 3,
+      "charged_output_tokens": 1430,
+      "attempts_without_token_report": 0
+    },
+    "seconds": 40.202
+  },
+  "metrics": {
+    "generation_success": true,
+    "structural_success": true,
+    "ddl_success": true,
+    "integral_success": true,
+    "reference_missing_attributes": [],
+    "reference_unpreserved_dependencies": [],
+    "success": true,
+    "schema_success": true,
+    "ddl_generated": true,
+    "agents_completed": true,
+    "full_agent_success": true,
+    "fd_precision": 1.0,
+    "fd_recall": 1.0,
+    "inferred_3nf": true,
+    "lossless_join": true,
+    "gold_3nf": true,
+    "gold_audit": {
+      "lossless_join": true,
+      "lossless_join_reason": "distinguished_row",
+      "valid_3nf": true,
+      "tables": [
+        {
+          "table": "appointment",
+          "columns": [
+            "appointment_date",
+            "appointment_id",
+            "doctor_id",
+            "patient_id",
+            "room_id"
+          ],
+          "valid": true,
+          "primary_key": [
+            "appointment_id"
+          ],
+          "primary_key_closure": [
+            "appointment_date",
+            "appointment_id",
+            "doctor_id",
+            "patient_id",
+            "room_id"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "appointment_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "doctor",
+          "columns": [
+            "doctor_id",
+            "doctor_name",
+            "specialty_id"
+          ],
+          "valid": true,
+          "primary_key": [
+            "doctor_id"
+          ],
+          "primary_key_closure": [
+            "doctor_id",
+            "doctor_name",
+            "specialty_id"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "doctor_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "patient",
+          "columns": [
+            "patient_id",
+            "patient_name",
+            "patient_phone"
+          ],
+          "valid": true,
+          "primary_key": [
+            "patient_id"
+          ],
+          "primary_key_closure": [
+            "patient_id",
+            "patient_name",
+            "patient_phone"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "patient_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "room",
+          "columns": [
+            "room_id",
+            "room_name"
+          ],
+          "valid": true,
+          "primary_key": [
+            "room_id"
+          ],
+          "primary_key_closure": [
+            "room_id",
+            "room_name"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "room_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "specialty",
+          "columns": [
+            "specialty_id",
+            "specialty_name"
+          ],
+          "valid": true,
+          "primary_key": [
+            "specialty_id"
+          ],
+          "primary_key_closure": [
+            "specialty_id",
+            "specialty_name"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "specialty_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        }
+      ],
+      "missing_attributes": [],
+      "unpreserved_dependencies": [],
+      "contains_candidate_key": true,
+      "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+    }
+  },
+  "postgres": {
+    "status": "passed",
+    "detail": "DDL ejecutado y revertido en PostgreSQL"
+  },
+  "provenance": {
+    "git_commit": "f6bba9deae2b36911f796329687e200912bf3325",
+    "code_sha256": "90c74d12abc60d621d34d11aef716e7d3729ae27ba0da7d24767f91df7bfae82",
+    "prompts_sha256": "40fbbb64ca4ffbeb9fca89ebd7a0ddfe6becd2a1caa0ba41ee92392cb7d76c5c",
+    "cases_sha256": "f53bd6594946bdb74313a26a53179c7710fa127322539877b1368c5486424904"
+  }
+}

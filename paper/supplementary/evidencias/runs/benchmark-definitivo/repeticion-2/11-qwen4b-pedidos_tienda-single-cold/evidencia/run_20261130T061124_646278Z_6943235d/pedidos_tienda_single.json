@@ -1,0 +1,789 @@
+{
+  "run": {
+    "requirements": "Una tienda guarda pedidos. order_id determina customer_id y order_date. customer_id determina customer_name. product_id determina product_name y unit_price. Cada pedido contiene varios productos; la pareja order_id y product_id determina quantity. Un cliente puede realizar muchos pedidos y un producto puede figurar en muchos pedidos. Los atributos son order_id, customer_id, order_date, customer_name, product_id, product_name, unit_price y quantity.",
+    "mode": "single",
+    "model": "qwen3.5:4b",
+    "provider": "ollama",
+    "started_at": "2026-11-30T06:11:24.656708+00:00",
+    "trace": [
+      {
+        "agent": "single",
+        "status": "ok",
+        "started_at": "2026-11-30T06:11:24.656749+00:00",
+        "attempt": 1,
+        "ollama_options": {
+          "num_ctx": 4096,
+          "temperature": 0.0,
+          "seed": 42,
+          "num_predict": 1536,
+          "think": false,
+          "timeout_seconds": 300.0
+        },
+        "seconds": 42.174,
+        "usage": {
+          "headers_seconds": 17.191,
+          "first_frame_seconds": 17.191,
+          "first_chunk_seconds": 17.191,
+          "first_response_seconds": 17.191,
+          "first_thinking_seconds": null,
+          "response_chars": 3076,
+          "thinking_chars": 0,
+          "thinking_with_think_disabled": false,
+          "requested_output_tokens": 1536,
+          "done_reason": "stop",
+          "total_duration": 42115735427,
+          "load_duration": 16697666144,
+          "prompt_eval_count": 252,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_duration": 444493000,
+          "eval_count": 921,
+          "eval_duration": 24970403000,
+          "input_tokens": 252,
+          "output_tokens": 921,
+          "total_seconds": 42.115735427,
+          "load_seconds": 16.697666144,
+          "prompt_eval_seconds": 0.444493,
+          "generation_seconds": 24.970403,
+          "observed_prompt_and_output_tokens": 1173,
+          "observed_context_budget_reached": false
+        },
+        "output": {
+          "attributes": [
+            "order_id",
+            "customer_id",
+            "order_date",
+            "customer_name",
+            "product_id",
+            "product_name",
+            "unit_price",
+            "quantity"
+          ],
+          "functional_dependencies": [
+            {
+              "determinant": [
+                "order_id"
+              ],
+              "dependent": [
+                "customer_id",
+                "order_date"
+              ]
+            },
+            {
+              "determinant": [
+                "customer_id"
+              ],
+              "dependent": [
+                "customer_name"
+              ]
+            },
+            {
+              "determinant": [
+                "product_id"
+              ],
+              "dependent": [
+                "product_name",
+                "unit_price"
+              ]
+            },
+            {
+              "determinant": [
+                "order_id",
+                "product_id"
+              ],
+              "dependent": [
+                "quantity"
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "name": "clientes",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key": [
+                "customer_id"
+              ]
+            },
+            {
+              "name": "productos",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key": [
+                "product_id"
+              ]
+            },
+            {
+              "name": "pedidos",
+              "columns": [
+                "order_id",
+                "customer_id",
+                "order_date"
+              ],
+              "primary_key": [
+                "order_id"
+              ]
+            },
+            {
+              "name": "detalle_pedidos",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ]
+            }
+          ],
+          "dictionary": [
+            {
+              "name": "customer_id",
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único del cliente."
+            },
+            {
+              "name": "customer_name",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre completo del cliente."
+            },
+            {
+              "name": "order_id",
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único del pedido."
+            },
+            {
+              "name": "order_date",
+              "type": "TIMESTAMP",
+              "nullable": false,
+              "description": "Fecha y hora en que se realizó el pedido."
+            },
+            {
+              "name": "product_id",
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único del producto."
+            },
+            {
+              "name": "product_name",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre o descripción del producto."
+            },
+            {
+              "name": "unit_price",
+              "type": "NUMERIC",
+              "nullable": false,
+              "description": "Precio unitario del producto."
+            },
+            {
+              "name": "quantity",
+              "type": "INTEGER",
+              "nullable": false,
+              "description": "Cantidad de unidades del producto en el pedido."
+            }
+          ],
+          "assumptions": [
+            "Se asume que cada cliente tiene un nombre único.",
+            "Se asume que cada producto tiene un precio unitario constante para la transacción.",
+            "La cantidad es siempre un número entero positivo.",
+            "Los pedidos se realizan en una sola fecha y hora.",
+            "No hay descuentos ni impuestos aplicados directamente en los datos de entrada."
+          ]
+        },
+        "generation_complete": true,
+        "design_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "clientes",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "customer_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "customer_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "productos",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "pedidos",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "detalle_pedidos",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        }
+      }
+    ],
+    "ollama_options": {
+      "num_ctx": 4096,
+      "temperature": 0.0,
+      "seed": 42,
+      "num_predict": 1536,
+      "think": false,
+      "timeout_seconds": 300.0
+    },
+    "ollama_limits": {
+      "seconds": 900,
+      "calls": 12,
+      "output_tokens": 24576,
+      "agent_output_tokens": {
+        "analyst": 1536,
+        "dictionary": 1536,
+        "coder": 1536,
+        "single": 1536
+      },
+      "stream_guard": true,
+      "send_array_limits": true,
+      "json_recovery": false,
+      "retry_num_predict": null
+    },
+    "artifact": {
+      "analysis": {
+        "attributes": [
+          "order_id",
+          "customer_id",
+          "order_date",
+          "customer_name",
+          "product_id",
+          "product_name",
+          "unit_price",
+          "quantity"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "order_id"
+            ],
+            "dependent": [
+              "customer_id",
+              "order_date"
+            ]
+          },
+          {
+            "determinant": [
+              "customer_id"
+            ],
+            "dependent": [
+              "customer_name"
+            ]
+          },
+          {
+            "determinant": [
+              "product_id"
+            ],
+            "dependent": [
+              "product_name",
+              "unit_price"
+            ]
+          },
+          {
+            "determinant": [
+              "order_id",
+              "product_id"
+            ],
+            "dependent": [
+              "quantity"
+            ]
+          }
+        ],
+        "assumptions": [
+          "Se asume que cada cliente tiene un nombre único.",
+          "Se asume que cada producto tiene un precio unitario constante para la transacción.",
+          "La cantidad es siempre un número entero positivo.",
+          "Los pedidos se realizan en una sola fecha y hora.",
+          "No hay descuentos ni impuestos aplicados directamente en los datos de entrada."
+        ]
+      },
+      "tables": [
+        {
+          "name": "clientes",
+          "columns": [
+            "customer_id",
+            "customer_name"
+          ],
+          "primary_key": [
+            "customer_id"
+          ]
+        },
+        {
+          "name": "productos",
+          "columns": [
+            "product_id",
+            "product_name",
+            "unit_price"
+          ],
+          "primary_key": [
+            "product_id"
+          ]
+        },
+        {
+          "name": "pedidos",
+          "columns": [
+            "order_id",
+            "customer_id",
+            "order_date"
+          ],
+          "primary_key": [
+            "order_id"
+          ]
+        },
+        {
+          "name": "detalle_pedidos",
+          "columns": [
+            "order_id",
+            "product_id",
+            "quantity"
+          ],
+          "primary_key": [
+            "order_id",
+            "product_id"
+          ]
+        }
+      ],
+      "dictionary": [
+        {
+          "name": "customer_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único del cliente."
+        },
+        {
+          "name": "customer_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre completo del cliente."
+        },
+        {
+          "name": "order_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único del pedido."
+        },
+        {
+          "name": "order_date",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "description": "Fecha y hora en que se realizó el pedido."
+        },
+        {
+          "name": "product_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único del producto."
+        },
+        {
+          "name": "product_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre o descripción del producto."
+        },
+        {
+          "name": "unit_price",
+          "type": "NUMERIC",
+          "nullable": false,
+          "description": "Precio unitario del producto."
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "nullable": false,
+          "description": "Cantidad de unidades del producto en el pedido."
+        }
+      ],
+      "audit": {
+        "lossless_join": true,
+        "lossless_join_reason": "distinguished_row",
+        "valid_3nf": true,
+        "tables": [
+          {
+            "table": "clientes",
+            "columns": [
+              "customer_id",
+              "customer_name"
+            ],
+            "valid": true,
+            "primary_key": [
+              "customer_id"
+            ],
+            "primary_key_closure": [
+              "customer_id",
+              "customer_name"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "customer_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "productos",
+            "columns": [
+              "product_id",
+              "product_name",
+              "unit_price"
+            ],
+            "valid": true,
+            "primary_key": [
+              "product_id"
+            ],
+            "primary_key_closure": [
+              "product_id",
+              "product_name",
+              "unit_price"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "product_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "pedidos",
+            "columns": [
+              "customer_id",
+              "order_date",
+              "order_id"
+            ],
+            "valid": true,
+            "primary_key": [
+              "order_id"
+            ],
+            "primary_key_closure": [
+              "customer_id",
+              "order_date",
+              "order_id"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "order_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "detalle_pedidos",
+            "columns": [
+              "order_id",
+              "product_id",
+              "quantity"
+            ],
+            "valid": true,
+            "primary_key": [
+              "order_id",
+              "product_id"
+            ],
+            "primary_key_closure": [
+              "order_id",
+              "product_id",
+              "quantity"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "order_id",
+                "product_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          }
+        ],
+        "missing_attributes": [],
+        "unpreserved_dependencies": [],
+        "contains_candidate_key": true,
+        "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+      },
+      "ddl": "CREATE TABLE \"clientes\" (\n    \"customer_id\" BIGINT NOT NULL,\n    \"customer_name\" TEXT NOT NULL,\n    PRIMARY KEY (\"customer_id\")\n);\n\nCREATE TABLE \"productos\" (\n    \"product_id\" BIGINT NOT NULL,\n    \"product_name\" TEXT NOT NULL,\n    \"unit_price\" NUMERIC NOT NULL,\n    PRIMARY KEY (\"product_id\")\n);\n\nCREATE TABLE \"pedidos\" (\n    \"order_id\" BIGINT NOT NULL,\n    \"customer_id\" BIGINT NOT NULL,\n    \"order_date\" TIMESTAMP NOT NULL,\n    PRIMARY KEY (\"order_id\")\n);\n\nCREATE TABLE \"detalle_pedidos\" (\n    \"order_id\" BIGINT NOT NULL,\n    \"product_id\" BIGINT NOT NULL,\n    \"quantity\" INTEGER NOT NULL,\n    PRIMARY KEY (\"order_id\", \"product_id\")\n);\n\nALTER TABLE \"pedidos\" ADD FOREIGN KEY (\"customer_id\") REFERENCES \"clientes\" (\"customer_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"pedidos\" (\"customer_id\");\n\nALTER TABLE \"detalle_pedidos\" ADD FOREIGN KEY (\"product_id\") REFERENCES \"productos\" (\"product_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"detalle_pedidos\" (\"product_id\");\n\nALTER TABLE \"detalle_pedidos\" ADD FOREIGN KEY (\"order_id\") REFERENCES \"pedidos\" (\"order_id\") ON DELETE RESTRICT;\n",
+      "foreign_keys": [
+        {
+          "source_table": "pedidos",
+          "target_table": "clientes",
+          "columns": [
+            "customer_id"
+          ],
+          "referenced_columns": [
+            "customer_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        },
+        {
+          "source_table": "detalle_pedidos",
+          "target_table": "productos",
+          "columns": [
+            "product_id"
+          ],
+          "referenced_columns": [
+            "product_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        },
+        {
+          "source_table": "detalle_pedidos",
+          "target_table": "pedidos",
+          "columns": [
+            "order_id"
+          ],
+          "referenced_columns": [
+            "order_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        }
+      ],
+      "foreign_key_cycles": [],
+      "ddl_warnings": []
+    },
+    "status": "ok",
+    "ollama_budget_usage": {
+      "calls": 1,
+      "charged_output_tokens": 921,
+      "attempts_without_token_report": 0
+    },
+    "seconds": 42.175
+  },
+  "metrics": {
+    "generation_success": true,
+    "structural_success": true,
+    "ddl_success": true,
+    "integral_success": true,
+    "reference_missing_attributes": [],
+    "reference_unpreserved_dependencies": [],
+    "success": true,
+    "schema_success": true,
+    "ddl_generated": true,
+    "agents_completed": true,
+    "full_agent_success": true,
+    "fd_precision": 1.0,
+    "fd_recall": 1.0,
+    "inferred_3nf": true,
+    "lossless_join": true,
+    "gold_3nf": true,
+    "gold_audit": {
+      "lossless_join": true,
+      "lossless_join_reason": "distinguished_row",
+      "valid_3nf": true,
+      "tables": [
+        {
+          "table": "clientes",
+          "columns": [
+            "customer_id",
+            "customer_name"
+          ],
+          "valid": true,
+          "primary_key": [
+            "customer_id"
+          ],
+          "primary_key_closure": [
+            "customer_id",
+            "customer_name"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "customer_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "productos",
+          "columns": [
+            "product_id",
+            "product_name",
+            "unit_price"
+          ],
+          "valid": true,
+          "primary_key": [
+            "product_id"
+          ],
+          "primary_key_closure": [
+            "product_id",
+            "product_name",
+            "unit_price"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "product_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "pedidos",
+          "columns": [
+            "customer_id",
+            "order_date",
+            "order_id"
+          ],
+          "valid": true,
+          "primary_key": [
+            "order_id"
+          ],
+          "primary_key_closure": [
+            "customer_id",
+            "order_date",
+            "order_id"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "order_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "detalle_pedidos",
+          "columns": [
+            "order_id",
+            "product_id",
+            "quantity"
+          ],
+          "valid": true,
+          "primary_key": [
+            "order_id",
+            "product_id"
+          ],
+          "primary_key_closure": [
+            "order_id",
+            "product_id",
+            "quantity"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "order_id",
+              "product_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        }
+      ],
+      "missing_attributes": [],
+      "unpreserved_dependencies": [],
+      "contains_candidate_key": true,
+      "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+    }
+  },
+  "postgres": {
+    "status": "passed",
+    "detail": "DDL ejecutado y revertido en PostgreSQL"
+  },
+  "provenance": {
+    "git_commit": "f6bba9deae2b36911f796329687e200912bf3325",
+    "code_sha256": "90c74d12abc60d621d34d11aef716e7d3729ae27ba0da7d24767f91df7bfae82",
+    "prompts_sha256": "40fbbb64ca4ffbeb9fca89ebd7a0ddfe6becd2a1caa0ba41ee92392cb7d76c5c",
+    "cases_sha256": "f53bd6594946bdb74313a26a53179c7710fa127322539877b1368c5486424904"
+  }
+}

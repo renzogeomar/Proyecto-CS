@@ -1,0 +1,83 @@
+{
+  "slot": {
+    "slot": "09-qwen9b-matricula_universitaria-multi-warm",
+    "repetition": 1,
+    "configuration": "qwen9b",
+    "model": "qwen3.5:9b",
+    "profile": "",
+    "digest_prefix": "56671c2ab938",
+    "case": "matricula_universitaria",
+    "mode": "multi",
+    "thermal": "warm"
+  },
+  "state": "recorded",
+  "started_utc": "2026-11-30T04:43:46.578943+00:00",
+  "returncode": 0,
+  "original_evidence": "runs/fase1-mediciones/qwen3.5-9b/run_20261130T044346_683361Z_c0uu02y5",
+  "summary": {
+    "case_id": "matricula_universitaria",
+    "mode": "multi",
+    "model": "qwen3.5:9b",
+    "provider": "ollama",
+    "think": "False",
+    "temperature": "0.0",
+    "seed": "42",
+    "timeout_seconds": "300.0",
+    "num_ctx": "4096",
+    "num_predict": "1536",
+    "top_p": "",
+    "deepseek_profile": "",
+    "status": "ok",
+    "coder_status": "ok",
+    "seconds": "112.504",
+    "success": "True",
+    "schema_success": "True",
+    "ddl_generated": "True",
+    "agents_completed": "True",
+    "full_agent_success": "True",
+    "generation_success": "True",
+    "structural_success": "True",
+    "ddl_success": "True",
+    "integral_success": "True",
+    "fd_precision": "1.0",
+    "fd_recall": "1.0",
+    "inferred_3nf": "True",
+    "lossless_join": "True",
+    "gold_3nf": "True",
+    "postgres_status": "passed",
+    "error": "",
+    "first_chunk_seconds": "0.816",
+    "thinking_with_think_disabled": "False",
+    "response_chars": "4207",
+    "thinking_chars": "0",
+    "input_tokens": "1196",
+    "output_tokens": "1174",
+    "load_seconds": "0.035718",
+    "prompt_eval_seconds": "2.328056",
+    "generation_seconds": "109.637959"
+  },
+  "sample_count": 115,
+  "residents_before_benchmark": [
+    {
+      "name": "qwen3.5:9b",
+      "model": "qwen3.5:9b",
+      "size": 6254997009,
+      "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "9.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2026-11-29T23:54:11.330918556-05:00",
+      "size_vram": 4224586873,
+      "context_length": 4096,
+      "runner": "llamacpp"
+    }
+  ],
+  "finished_utc": "2026-11-30T04:46:04.618809+00:00"
+}

@@ -1,0 +1,16 @@
+\section{Fundamentos teóricos}
+Sea $U$ un conjunto de atributos y $F$ un conjunto de DF. Una dependencia $X\to A$ exige que dos tuplas que coinciden en $X$ coincidan también en $A$. El cierre se define como
+\begin{equation}
+ X_F^+=\{A\in U\mid F\models X\to A\}.
+\end{equation}
+$X$ es superclave cuando $X_F^+=U$ y clave candidata cuando, además, ningún subconjunto propio satisface esa condición. Un atributo primo pertenece a alguna clave candidata. La distinción entre entidades y vínculos del modelo ER ayuda a interpretar el dominio antes de seleccionar su representación relacional \cite{chen1976}.
+
+Para cada relación $R_i$, la proyección $F_i$ contiene las dependencias de $F^+$ cuyos atributos pertenecen a $R_i$. La tercera forma normal exige que, para toda DF no trivial $X\to A$ de esa proyección, $X$ sea superclave de $R_i$ o $A$ sea primo. Una cubierta mínima elimina atributos extraños de determinantes y DF redundantes. La síntesis clásica construye relaciones a partir de esa cubierta y añade una relación que contenga una clave cuando hace falta \cite{bernstein1976}.
+
+La preservación exige que las DF originales puedan verificarse a través de las relaciones resultantes. Para una descomposición $D=\{R_1,\ldots,R_k\}$ se comprueba
+\begin{equation}
+ F\subseteq\left(\bigcup_{i=1}^{k}F_i\right)^+.
+\end{equation}
+La unión sin pérdida exige que, para toda instancia $r$ que satisfaga $F$, la reunión de sus proyecciones reconstruya $r$ sin tuplas espurias. El chase opera sobre un tableau simbólico, unifica símbolos según las dependencias y permite comprobar esta propiedad \cite{maier1979}. Ambas verificaciones dependen de las restricciones declaradas.
+
+Un modelo de lenguaje genera secuencias condicionadas por la entrada. La decodificación restringida limita las secuencias a una estructura admisible, como un contrato JSON \cite{geng2023}. La interpretación de cardinalidades y DF necesita controles adicionales sobre el contenido. En este trabajo, multiagente designa una secuencia de roles especializados ejecutados con el mismo modelo local, con artefactos intermedios explícitos y verificación entre etapas.

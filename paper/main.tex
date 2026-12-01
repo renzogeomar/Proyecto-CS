@@ -1,0 +1,37 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,balance}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\input{generated/metrics}
+\newcommand{\code}[1]{\texttt{#1}}
+\begin{document}
+\title{Generación local de esquemas relacionales en 3FN con modelos de lenguaje y validación determinista}
+\author{\IEEEauthorblockN{Renzo Geomar Mamani Quispe}
+\IEEEauthorblockA{Escuela Profesional de Ingeniería de Sistemas\\
+Facultad de Ingeniería de Producción y Servicios\\
+Universidad Nacional de San Agustín de Arequipa\\
+Arequipa, Perú\\remamaniq@unsa.edu.pe}}
+\maketitle
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/related_work}
+\input{sections/methodology}
+\input{sections/experimental_design}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/validity}
+\input{sections/conclusion}
+\section*{Disponibilidad y reproducibilidad}
+El código del sistema se encuentra en \url{https://github.com/renzogeomar/Proyecto-CS}. La revisión experimental es \code{f6bba9d}; el manifiesto complementario conserva el identificador completo y los hashes de código, prompts, casos y modelos. El paquete del artículo contiene los datos derivados, scripts, figuras y tablas regenerables. El corte de \TotalRuns{} ejecuciones queda fijado mediante un manifiesto de pertenencia y hashes SHA-256 de las evidencias. La aplicación \url{https://modelador-3fn.onrender.com/} ofrece una interfaz del sistema. Las observaciones de este estudio proceden del equipo local.
+\section*{Declaración de uso de IA}
+Se utilizó OpenAI Codex para asistir en la inspección del código y las evidencias, elaborar scripts de análisis y figuras, y preparar y revisar la redacción de todas las secciones del manuscrito. Las cifras se obtuvieron mediante procesamiento de registros experimentales existentes. La revisión científica y la responsabilidad sobre la versión presentada corresponden a la autoría humana.
+\bibliographystyle{IEEEtran}
+\balance
+\bibliography{references}
+\end{document}

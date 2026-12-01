@@ -1,0 +1,83 @@
+{
+  "slot": {
+    "slot": "19-deepseek-raw-pedidos_tienda-single-warm",
+    "repetition": 1,
+    "configuration": "deepseek-raw",
+    "model": "deepseek-r1:8b",
+    "profile": "raw-prefill",
+    "digest_prefix": "6995872bfe4c",
+    "case": "pedidos_tienda",
+    "mode": "single",
+    "thermal": "warm"
+  },
+  "state": "recorded",
+  "started_utc": "2026-11-30T04:59:18.651620+00:00",
+  "returncode": 0,
+  "original_evidence": "runs/fase1-mediciones/deepseek-r1-8b/run_20261130T045918_749274Z_awquipo1",
+  "summary": {
+    "case_id": "pedidos_tienda",
+    "mode": "single",
+    "model": "deepseek-r1:8b",
+    "provider": "ollama",
+    "think": "False",
+    "temperature": "0.0",
+    "seed": "42",
+    "timeout_seconds": "300.0",
+    "num_ctx": "4096",
+    "num_predict": "1536",
+    "top_p": "",
+    "deepseek_profile": "raw-prefill",
+    "status": "error",
+    "coder_status": "not_applicable",
+    "seconds": "37.352",
+    "success": "False",
+    "schema_success": "False",
+    "ddl_generated": "False",
+    "agents_completed": "False",
+    "full_agent_success": "False",
+    "generation_success": "True",
+    "structural_success": "False",
+    "ddl_success": "False",
+    "integral_success": "False",
+    "fd_precision": "",
+    "fd_recall": "",
+    "inferred_3nf": "",
+    "lossless_join": "",
+    "gold_3nf": "",
+    "postgres_status": "not_run",
+    "error": "Atributos declarados ausentes: ['customer_name']. Dependencias declaradas no preservadas: [{'determinant': ['customer_id'], 'dependent': 'customer_name'}]",
+    "first_chunk_seconds": "0.412",
+    "thinking_with_think_disabled": "False",
+    "response_chars": "2475",
+    "thinking_chars": "0",
+    "input_tokens": "254",
+    "output_tokens": "626",
+    "load_seconds": "0.00075",
+    "prompt_eval_seconds": "0.362603",
+    "generation_seconds": "36.929051"
+  },
+  "sample_count": 39,
+  "residents_before_benchmark": [
+    {
+      "name": "deepseek-r1:8b",
+      "model": "deepseek-r1:8b",
+      "size": 5986551070,
+      "digest": "6995872bfe4c521a67b32da386cd21d5c6e819b6e0d62f79f64ec83be99f5763",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "8.2B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2026-11-30T00:09:23.675334509-05:00",
+      "size_vram": 4889373573,
+      "context_length": 4096,
+      "runner": "llamacpp"
+    }
+  ],
+  "finished_utc": "2026-11-30T05:00:01.228077+00:00"
+}

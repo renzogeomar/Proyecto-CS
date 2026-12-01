@@ -1,0 +1,5 @@
+configuration,model,model_digest,quantization,family,parameters,resident_size_bytes,resident_vram_bytes
+qwen4b,qwen3.5:4b,d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04,Q4_K_M,qwen35,4.2B,3140495604,3140495604
+qwen9b,qwen3.5:9b,56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90,Q4_K_M,qwen35,9.0B,6254997009,4224586873
+deepseek-estandar,deepseek-r1:8b,6995872bfe4c521a67b32da386cd21d5c6e819b6e0d62f79f64ec83be99f5763,Q4_K_M,qwen3,8.2B,5986551070,4889373573
+deepseek-raw,deepseek-r1:8b,6995872bfe4c521a67b32da386cd21d5c6e819b6e0d62f79f64ec83be99f5763,Q4_K_M,qwen3,8.2B,5986551070,4889373573

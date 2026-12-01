@@ -1,0 +1,348 @@
+{
+  "run": {
+    "requirements": "Una tienda guarda pedidos. order_id determina customer_id y order_date. customer_id determina customer_name. product_id determina product_name y unit_price. Cada pedido contiene varios productos; la pareja order_id y product_id determina quantity. Un cliente puede realizar muchos pedidos y un producto puede figurar en muchos pedidos. Los atributos son order_id, customer_id, order_date, customer_name, product_id, product_name, unit_price y quantity.",
+    "mode": "single",
+    "model": "deepseek-r1:8b",
+    "provider": "ollama",
+    "started_at": "2026-11-30T05:02:25.363188+00:00",
+    "trace": [
+      {
+        "agent": "single",
+        "status": "rejected",
+        "started_at": "2026-11-30T05:02:25.363214+00:00",
+        "attempt": 1,
+        "ollama_options": {
+          "num_ctx": 4096,
+          "temperature": 0.0,
+          "seed": 42,
+          "num_predict": 1536,
+          "think": false,
+          "timeout_seconds": 300.0,
+          "deepseek_profile": "raw-prefill"
+        },
+        "seconds": 41.169,
+        "usage": {
+          "headers_seconds": 4.018,
+          "first_frame_seconds": 4.019,
+          "first_chunk_seconds": 4.019,
+          "first_response_seconds": 4.019,
+          "first_thinking_seconds": null,
+          "response_chars": 2475,
+          "thinking_chars": 0,
+          "thinking_with_think_disabled": false,
+          "requested_output_tokens": 1536,
+          "done_reason": "stop",
+          "total_duration": 41112787414,
+          "load_duration": 3548381312,
+          "prompt_eval_count": 254,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_duration": 421437000,
+          "eval_count": 626,
+          "eval_duration": 37140268000,
+          "input_tokens": 254,
+          "output_tokens": 626,
+          "total_seconds": 41.112787414,
+          "load_seconds": 3.548381312,
+          "prompt_eval_seconds": 0.421437,
+          "generation_seconds": 37.140268,
+          "observed_prompt_and_output_tokens": 880,
+          "observed_context_budget_reached": false
+        },
+        "output": {
+          "attributes": [
+            "order_id",
+            "customer_id",
+            "order_date",
+            "customer_name",
+            "product_id",
+            "product_name",
+            "unit_price",
+            "quantity"
+          ],
+          "functional_dependencies": [
+            {
+              "determinant": [
+                "order_id"
+              ],
+              "dependent": [
+                "customer_id",
+                "order_date"
+              ]
+            },
+            {
+              "determinant": [
+                "customer_id"
+              ],
+              "dependent": [
+                "customer_name"
+              ]
+            },
+            {
+              "determinant": [
+                "product_id"
+              ],
+              "dependent": [
+                "product_name",
+                "unit_price"
+              ]
+            },
+            {
+              "determinant": [
+                "order_id",
+                "product_id"
+              ],
+              "dependent": [
+                "quantity"
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "name": "orders",
+              "columns": [
+                "order_id",
+                "customer_id",
+                "order_date"
+              ],
+              "primary_key": [
+                "order_id"
+              ]
+            },
+            {
+              "name": "products",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key": [
+                "product_id"
+              ]
+            },
+            {
+              "name": "order_products",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ]
+            }
+          ],
+          "dictionary": [
+            {
+              "name": "order_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "Identificador único del pedido."
+            },
+            {
+              "name": "customer_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "Identificador único del cliente."
+            },
+            {
+              "name": "order_date",
+              "type": "TIMESTAMP",
+              "nullable": false,
+              "description": "Fecha y hora del pedido."
+            },
+            {
+              "name": "customer_name",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre del cliente."
+            },
+            {
+              "name": "product_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "Identificador único del producto."
+            },
+            {
+              "name": "product_name",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre del producto."
+            },
+            {
+              "name": "unit_price",
+              "type": "NUMERIC",
+              "nullable": false,
+              "description": "Precio unitario del producto."
+            },
+            {
+              "name": "quantity",
+              "type": "INTEGER",
+              "nullable": false,
+              "description": "Cantidad del producto en el pedido."
+            }
+          ],
+          "assumptions": [
+            "Se utilizan UUIDs para los identificadores primarios de orders, customers y products para garantizar unicidad y evitar conflictos.",
+            "La relación entre orders y customers se maneja mediante la tabla orders que referencia customer_id.",
+            "La relación entre orders y products se maneja mediante la tabla order_products que referencia order_id y product_id.",
+            "Los atributos se definen con tipos de datos específicos para optimizar el almacenamiento y asegurar integridad de datos.",
+            "No se incluyen atributos adicionales como estado del pedido o detalles de envío para mantener la simplicidad del modelo."
+          ]
+        },
+        "generation_complete": true,
+        "design_audit": {
+          "lossless_join": null,
+          "lossless_join_reason": "missing_attributes",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "orders",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "products",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order_products",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [
+            "customer_name"
+          ],
+          "unpreserved_dependencies": [
+            {
+              "determinant": [
+                "customer_id"
+              ],
+              "dependent": "customer_name"
+            }
+          ],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "validation_error": "Atributos declarados ausentes: ['customer_name']. Dependencias declaradas no preservadas: [{'determinant': ['customer_id'], 'dependent': 'customer_name'}]"
+      }
+    ],
+    "ollama_options": {
+      "num_ctx": 4096,
+      "temperature": 0.0,
+      "seed": 42,
+      "num_predict": 1536,
+      "think": false,
+      "timeout_seconds": 300.0,
+      "deepseek_profile": "raw-prefill"
+    },
+    "ollama_limits": {
+      "seconds": 900,
+      "calls": 12,
+      "output_tokens": 24576,
+      "agent_output_tokens": {
+        "analyst": 1536,
+        "dictionary": 1536,
+        "coder": 1536,
+        "single": 1536
+      },
+      "stream_guard": true,
+      "send_array_limits": true,
+      "json_recovery": false,
+      "retry_num_predict": null
+    },
+    "status": "error",
+    "error": "Atributos declarados ausentes: ['customer_name']. Dependencias declaradas no preservadas: [{'determinant': ['customer_id'], 'dependent': 'customer_name'}]",
+    "ollama_budget_usage": {
+      "calls": 1,
+      "charged_output_tokens": 626,
+      "attempts_without_token_report": 0
+    },
+    "seconds": 41.169
+  },
+  "metrics": {
+    "generation_success": true,
+    "structural_success": false,
+    "ddl_success": false,
+    "integral_success": false,
+    "success": false,
+    "schema_success": false,
+    "ddl_generated": false,
+    "agents_completed": false,
+    "full_agent_success": false,
+    "error": "Atributos declarados ausentes: ['customer_name']. Dependencias declaradas no preservadas: [{'determinant': ['customer_id'], 'dependent': 'customer_name'}]"
+  },
+  "postgres": {
+    "status": "not_run"
+  },
+  "provenance": {
+    "git_commit": "f6bba9deae2b36911f796329687e200912bf3325",
+    "code_sha256": "90c74d12abc60d621d34d11aef716e7d3729ae27ba0da7d24767f91df7bfae82",
+    "prompts_sha256": "40fbbb64ca4ffbeb9fca89ebd7a0ddfe6becd2a1caa0ba41ee92392cb7d76c5c",
+    "cases_sha256": "f53bd6594946bdb74313a26a53179c7710fa127322539877b1368c5486424904"
+  }
+}

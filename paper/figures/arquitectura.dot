@@ -1,0 +1,12 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.12", nodesep="0.25", ranksep="0.32"]; node [shape=box, style="rounded,filled", fillcolor="#f1f5f7", fontname="DejaVu Sans", fontsize=10, margin="0.12"]; edge [fontname="DejaVu Sans", fontsize=8, color="#3b5360"];
+req [label="Requisitos en lenguaje natural"];
+ single [label="Single · una respuesta\nAtributos, DF, tablas y diccionario", fillcolor="#dcecf5"];
+ analyst [label="Multi · analista\nAtributos, DF y entidades", fillcolor="#dcecf5"];
+ synth [label="Síntesis 3FN determinista"];
+ audit [label="Auditoría formal\nClaves · 3FN · preservación · chase"];
+ dict [label="Multi · diccionario y codificador\nDefiniciones y tipos", fillcolor="#dcecf5"];
+ sql [label="Compilador DDL determinista"];
+ pg [label="PostgreSQL\nEsquema transitorio y rollback"];
+ req -> single; req -> analyst; analyst -> synth; synth -> audit; single -> audit;
+ audit -> dict [label="Multi"]; dict -> sql; audit -> sql [label="Single"]; sql -> pg;
+}

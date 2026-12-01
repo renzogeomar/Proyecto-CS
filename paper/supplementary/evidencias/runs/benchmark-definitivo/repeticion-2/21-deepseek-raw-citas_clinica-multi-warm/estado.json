@@ -1,0 +1,16 @@
+{
+  "slot": {
+    "slot": "21-deepseek-raw-citas_clinica-multi-warm",
+    "repetition": 2,
+    "configuration": "deepseek-raw",
+    "model": "deepseek-r1:8b",
+    "profile": "raw-prefill",
+    "digest_prefix": "6995872bfe4c",
+    "case": "citas_clinica",
+    "mode": "multi",
+    "thermal": "warm"
+  },
+  "state": "incomplete",
+  "started_utc": "2026-11-30T06:25:37.442589+00:00",
+  "issue": "KeyboardInterrupt"
+}

@@ -1,0 +1,28 @@
+\section{Metodología propuesta}
+\subsection{Contratos y flujos de generación}
+La Fig.~\ref{fig:architecture} muestra los dos recorridos del sistema. Los contratos JSON definen atributos, determinantes y dependientes como listas de identificadores. El adaptador solicita salida estructurada a Ollama y valida la respuesta antes de procesarla \cite{ollamastruct}. También comprueba unicidad, pertenencia al universo de atributos y consistencia del diccionario. Las trazas conservan parámetros, duración, respuesta parcial, canal de razonamiento, causa de terminación y error de cada intento.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.96\columnwidth,height=6.2cm,keepaspectratio]{figures/arquitectura.pdf}
+\caption{Flujos implementados. Los nodos azules corresponden a decisiones del modelo. Los restantes procesan o verifican artefactos mediante reglas deterministas.}
+\label{fig:architecture}
+\end{figure}
+
+En Single, una consulta devuelve atributos, DF, tablas, claves primarias, supuestos y diccionario. El núcleo audita las tablas propuestas y exige cobertura de atributos y preservación de las DF declaradas. Antes del DDL, comprueba que cada clave primaria sea candidata según la auditoría. El flujo conserva los diseños rechazados en las trazas.
+
+En Multi, el analista extrae atributos, DF, entidades, relaciones y supuestos. La síntesis determinista construye las tablas. El agente del diccionario describe las columnas aprobadas y propone tipos y nulabilidad. El codificador propone tipos PostgreSQL dentro de una lista permitida. El SQL final lo construye el compilador a partir de esos artefactos. El código admite hasta dos correcciones por etapa ante ciertos errores de validación, además de una recuperación específica de JSON configurable. En la campaña, la recuperación JSON estuvo desactivada. Las ejecuciones registraron una llamada por Single, tres por Multi completado y una por Multi detenido en el analista.
+
+\subsection{Síntesis y auditoría}
+El núcleo calcula cierres mediante reglas indexadas. Reduce la cubierta, agrupa atributos por determinante y elimina relaciones estrictamente contenidas en otras. Cuando ninguna relación contiene una superclave del universo, agrega una relación con una clave candidata. Cada tabla recibe una clave candidata calculada sobre sus DF proyectadas. La selección favorece cardinalidad mínima y orden lexicográfico dentro de las claves obtenidas.
+
+La auditoría deriva una base exacta de la proyección, calcula claves candidatas y comprueba las condiciones de 3FN. El campo implementado \code{valid\_3nf} exige, además, que la clave primaria propuesta pertenezca a ese conjunto de claves. Así, el indicador combina normalización y consistencia de la PK. La cobertura compara el universo declarado con la unión de columnas. La preservación aplica cierres sobre la unión de las bases proyectadas.
+
+Para la unión sin pérdida, una fila del tableau representa cada relación. Las columnas presentes reciben símbolos distinguidos y las ausentes símbolos específicos. Las DF agrupan filas que coinciden en sus determinantes y unifican los símbolos dependientes. Una fila completamente distinguida confirma el resultado. Un punto fijo sin esa fila lo rechaza. El agotamiento del presupuesto o la falta de atributos produce un valor indeterminado. Se admiten hasta 30 atributos para la síntesis, 14 por tabla para la auditoría exacta y 250\,000 unidades del presupuesto interno del chase. Estos límites hacen explícita la restricción computacional de enumerar subconjuntos.
+
+\subsection{DDL y comprobación aislada}
+El compilador delimita identificadores con comillas y limita su longitud. Deriva claves foráneas cuando una tabla contiene la PK completa de otra, detecta ciclos y genera las referencias después de crear las tablas. Emite restricciones \code{UNIQUE} para claves candidatas alternativas e índices de FK cuando corresponde. Esta derivación conserva su origen en el artefacto y puede requerir revisión semántica de cardinalidades. PostgreSQL documenta las propiedades de PK, unicidad e integridad referencial usadas por el compilador \cite{postgres}.
+
+La validación acepta únicamente la gramática del DDL emitido, con tipos permitidos, hasta 100\,000 caracteres ASCII y 250 sentencias. Ejecuta el lote en un esquema transitorio con límites de tiempo y revierte la transacción. La evidencia registra \code{passed}, \code{failed} o ausencia de ejecución. El despliegue web añade autenticación y separación de roles. La campaña local acredita ejecución y reversión del DDL, sin aportar una auditoría independiente de permisos del servidor experimental.
+
+\subsection{Perfil raw-prefill}
+El perfil estándar utiliza \code{/api/chat}. Raw-prefill utiliza \code{/api/generate}, activa \code{raw=true} y construye un prefijo con marcadores de usuario y asistente y un bloque \code{<think>} ya cerrado. Conserva el contrato JSON y los límites, pero modifica la plantilla y la ruta de inferencia. La documentación de Ollama distingue los canales de razonamiento y respuesta y explica que la posibilidad de desactivar razonamiento depende del modelo \cite{ollamathink}. Por tanto, el contraste de perfiles evalúa ese conjunto de decisiones de implementación.

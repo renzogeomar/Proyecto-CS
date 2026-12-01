@@ -1,0 +1,83 @@
+{
+  "slot": {
+    "slot": "43-qwen9b-citas_clinica-multi-warm",
+    "repetition": 1,
+    "configuration": "qwen9b",
+    "model": "qwen3.5:9b",
+    "profile": "",
+    "digest_prefix": "56671c2ab938",
+    "case": "citas_clinica",
+    "mode": "multi",
+    "thermal": "warm"
+  },
+  "state": "recorded",
+  "started_utc": "2026-11-30T05:32:43.776316+00:00",
+  "returncode": 0,
+  "original_evidence": "runs/fase1-mediciones/qwen3.5-9b/run_20261130T053243_882266Z_2986fscg",
+  "summary": {
+    "case_id": "citas_clinica",
+    "mode": "multi",
+    "model": "qwen3.5:9b",
+    "provider": "ollama",
+    "think": "False",
+    "temperature": "0.0",
+    "seed": "42",
+    "timeout_seconds": "300.0",
+    "num_ctx": "4096",
+    "num_predict": "1536",
+    "top_p": "",
+    "deepseek_profile": "",
+    "status": "ok",
+    "coder_status": "ok",
+    "seconds": "126.284",
+    "success": "True",
+    "schema_success": "True",
+    "ddl_generated": "True",
+    "agents_completed": "True",
+    "full_agent_success": "True",
+    "generation_success": "True",
+    "structural_success": "True",
+    "ddl_success": "True",
+    "integral_success": "True",
+    "fd_precision": "1.0",
+    "fd_recall": "1.0",
+    "inferred_3nf": "True",
+    "lossless_join": "True",
+    "gold_3nf": "True",
+    "postgres_status": "passed",
+    "error": "",
+    "first_chunk_seconds": "1.075",
+    "thinking_with_think_disabled": "False",
+    "response_chars": "5029",
+    "thinking_chars": "0",
+    "input_tokens": "1373",
+    "output_tokens": "1410",
+    "load_seconds": "0.023273",
+    "prompt_eval_seconds": "2.923219",
+    "generation_seconds": "123.027464"
+  },
+  "sample_count": 128,
+  "residents_before_benchmark": [
+    {
+      "name": "qwen3.5:9b",
+      "model": "qwen3.5:9b",
+      "size": 6254997009,
+      "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "9.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "expires_at": "2026-11-30T00:43:15.70685891-05:00",
+      "size_vram": 4224586873,
+      "context_length": 4096,
+      "runner": "llamacpp"
+    }
+  ],
+  "finished_utc": "2026-11-30T05:35:22.949669+00:00"
+}

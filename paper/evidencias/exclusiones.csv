@@ -1,0 +1,3 @@
+evidence,state,reason
+runs/benchmark-definitivo/repeticion-2/21-deepseek-raw-citas_clinica-multi-warm/estado.json,incomplete,KeyboardInterrupt
+runs/benchmark-incidencias/02-qwen9b-20261129_233224/estado.json,incomplete,No se confirma estado cold sin modelos residentes.

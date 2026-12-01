@@ -1,0 +1,830 @@
+{
+  "run": {
+    "requirements": "Una universidad registra estudiantes (student_id, student_name) y cursos (course_id, course_name). Cada curso lo dicta un profesor (professor_id, professor_name), aunque un profesor puede dictar varios cursos. La nota grade de una matrícula depende de la pareja student_id y course_id. Un estudiante puede matricularse en varios cursos y cada curso tiene varios estudiantes. student_id determina student_name; course_id determina course_name y professor_id; professor_id determina professor_name; la pareja student_id, course_id determina grade.",
+    "mode": "multi",
+    "model": "qwen3.5:4b",
+    "provider": "ollama",
+    "started_at": "2026-11-30T04:49:23.346923+00:00",
+    "trace": [
+      {
+        "agent": "analyst",
+        "status": "ok",
+        "started_at": "2026-11-30T04:49:23.346956+00:00",
+        "attempt": 1,
+        "ollama_options": {
+          "num_ctx": 4096,
+          "temperature": 0.0,
+          "seed": 42,
+          "num_predict": 1536,
+          "think": false,
+          "timeout_seconds": 300.0
+        },
+        "seconds": 21.013,
+        "usage": {
+          "headers_seconds": 0.394,
+          "first_frame_seconds": 0.394,
+          "first_chunk_seconds": 0.394,
+          "first_response_seconds": 0.394,
+          "first_thinking_seconds": null,
+          "response_chars": 2791,
+          "thinking_chars": 0,
+          "thinking_with_think_disabled": false,
+          "requested_output_tokens": 1536,
+          "done_reason": "stop",
+          "total_duration": 20945935794,
+          "load_duration": 852375,
+          "prompt_eval_count": 286,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_duration": 308097000,
+          "eval_count": 754,
+          "eval_duration": 20607505000,
+          "input_tokens": 286,
+          "output_tokens": 754,
+          "total_seconds": 20.945935794,
+          "load_seconds": 0.000852375,
+          "prompt_eval_seconds": 0.308097,
+          "generation_seconds": 20.607505,
+          "observed_prompt_and_output_tokens": 1040,
+          "observed_context_budget_reached": false
+        },
+        "output": {
+          "attributes": [
+            "student_id",
+            "student_name",
+            "course_id",
+            "course_name",
+            "professor_id",
+            "professor_name",
+            "grade"
+          ],
+          "functional_dependencies": [
+            {
+              "determinant": [
+                "student_id"
+              ],
+              "dependent": [
+                "student_name"
+              ]
+            },
+            {
+              "determinant": [
+                "course_id"
+              ],
+              "dependent": [
+                "course_name",
+                "professor_id"
+              ]
+            },
+            {
+              "determinant": [
+                "professor_id"
+              ],
+              "dependent": [
+                "professor_name"
+              ]
+            },
+            {
+              "determinant": [
+                "student_id",
+                "course_id"
+              ],
+              "dependent": [
+                "grade"
+              ]
+            }
+          ],
+          "entities": [
+            {
+              "name": "Estudiante",
+              "attributes": [
+                "student_id",
+                "student_name"
+              ]
+            },
+            {
+              "name": "Curso",
+              "attributes": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ]
+            },
+            {
+              "name": "Profesor",
+              "attributes": [
+                "professor_id",
+                "professor_name"
+              ]
+            },
+            {
+              "name": "Matrícula",
+              "attributes": [
+                "student_id",
+                "course_id",
+                "grade"
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from_entity": "Estudiante",
+              "to_entity": "Curso",
+              "cardinality": "1:N"
+            },
+            {
+              "from_entity": "Curso",
+              "to_entity": "Profesor",
+              "cardinality": "1:N"
+            }
+          ],
+          "assumptions": [
+            "Se asume que la relación entre Estudiante y Curso es de cardinalidad 1:N (un estudiante puede tomar múltiples cursos, pero un curso tiene un único estudiante) basándose en el texto 'Un estudiante puede matricularse en varios cursos y cada curso tiene varios estudiantes'. Sin embargo, este enunciado describe una relación N:M teóricamente; la cardinalidad '1:N' se aplica estrictamente solo al lado del Estudiante si se interpreta que 'cada curso tiene varios estudiantes' implica que el curso es el nodo central de la relación uno-a-muchos desde la perspectiva del estudiante, o bien existe ambigüedad en la redacción original que podría permitir una N:M real. Se documenta como 1:N para cumplir con la restricción de formato solicitado, pero se asume implícitamente que no existen estudiantes ni cursos duplicados.",
+            "Se asume que un profesor dicta exactamente un curso por cada registro de 'professor_id' en la entidad Curso, aunque el texto dice 'un profesor puede dictar varios cursos', lo cual es consistente con una relación 1:N donde un Profesor (1) puede tener muchos Cursos (N).",
+            "Se asume que la entidad 'Matrícula' no se menciona explícitamente como nombre de entidad en los requisitos, pero se infiere su existencia a partir de la dependencia funcional de la pareja (student_id, course_id) para determinar el grade.",
+            "No se especifica si un estudiante puede repetir un curso en el mismo semestre o año académico; por lo tanto, no se asume restricción de unicidad de la combinación (student_id, course_id) más allá de la determinación del grade."
+          ]
+        }
+      },
+      {
+        "agent": "dictionary",
+        "status": "ok",
+        "started_at": "2026-11-30T04:49:44.360615+00:00",
+        "attempt": 1,
+        "ollama_options": {
+          "num_ctx": 4096,
+          "temperature": 0.0,
+          "seed": 42,
+          "num_predict": 1536,
+          "think": false,
+          "timeout_seconds": 300.0
+        },
+        "seconds": 9.339,
+        "usage": {
+          "headers_seconds": 0.408,
+          "first_frame_seconds": 0.408,
+          "first_chunk_seconds": 0.408,
+          "first_response_seconds": 0.408,
+          "first_thinking_seconds": null,
+          "response_chars": 1188,
+          "thinking_chars": 0,
+          "thinking_with_think_disabled": false,
+          "requested_output_tokens": 1536,
+          "done_reason": "stop",
+          "total_duration": 9280176116,
+          "load_duration": 762074,
+          "prompt_eval_count": 427,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_duration": 317986000,
+          "eval_count": 327,
+          "eval_duration": 8918594000,
+          "input_tokens": 427,
+          "output_tokens": 327,
+          "total_seconds": 9.280176116,
+          "load_seconds": 0.000762074,
+          "prompt_eval_seconds": 0.317986,
+          "generation_seconds": 8.918594,
+          "observed_prompt_and_output_tokens": 754,
+          "observed_context_budget_reached": false
+        },
+        "output": {
+          "columns": {
+            "student_id": {
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único que determina el nombre del estudiante."
+            },
+            "student_name": {
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre del estudiante asociado a su identificador único."
+            },
+            "course_id": {
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único que determina el nombre del curso y al profesor que lo dicta."
+            },
+            "course_name": {
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre del curso asociado a su identificador único."
+            },
+            "professor_id": {
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "Identificador único que determina el nombre del profesor que dicta el curso."
+            },
+            "professor_name": {
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Nombre del profesor asociado a su identificador único."
+            },
+            "grade": {
+              "type": "NUMERIC",
+              "nullable": false,
+              "description": "Nota de la matrícula determinada por la pareja de identificadores estudiante_id y course_id."
+            }
+          }
+        }
+      },
+      {
+        "agent": "coder",
+        "status": "ok",
+        "started_at": "2026-11-30T04:49:53.699707+00:00",
+        "attempt": 1,
+        "ollama_options": {
+          "num_ctx": 4096,
+          "temperature": 0.0,
+          "seed": 42,
+          "num_predict": 1536,
+          "think": false,
+          "timeout_seconds": 300.0
+        },
+        "seconds": 6.727,
+        "usage": {
+          "headers_seconds": 0.488,
+          "first_frame_seconds": 0.488,
+          "first_chunk_seconds": 0.488,
+          "first_response_seconds": 0.488,
+          "first_thinking_seconds": null,
+          "response_chars": 806,
+          "thinking_chars": 0,
+          "thinking_with_think_disabled": false,
+          "requested_output_tokens": 1536,
+          "done_reason": "stop",
+          "total_duration": 6670431340,
+          "load_duration": 644162,
+          "prompt_eval_count": 514,
+          "prompt_eval_cached_count": 0,
+          "prompt_eval_duration": 406312000,
+          "eval_count": 228,
+          "eval_duration": 6231766000,
+          "input_tokens": 514,
+          "output_tokens": 228,
+          "total_seconds": 6.67043134,
+          "load_seconds": 0.000644162,
+          "prompt_eval_seconds": 0.406312,
+          "generation_seconds": 6.231766,
+          "observed_prompt_and_output_tokens": 742,
+          "observed_context_budget_reached": false
+        },
+        "output": {
+          "column_types": {
+            "student_id": "BIGINT",
+            "student_name": "TEXT",
+            "course_id": "BIGINT",
+            "course_name": "TEXT",
+            "professor_id": "BIGINT",
+            "professor_name": "TEXT",
+            "grade": "NUMERIC"
+          },
+          "notes": [
+            "Se han mapeado las columnas de la tabla `matricula` al diccionario proporcionado, respetando los tipos definidos (BIGINT para IDs y NUMERIC para notas).",
+            "Las columnas del diccionario (`student_name`, `course_name`, `professor_name`) no existen físicamente en la tabla `matricula`; se asume que el compilador generará las tablas base (`estudiante`, `curso`, `profesor`) o se utilizarán mediante referencias externas para completar el esquema.",
+            "Se han conservado todas las claves primarias definidas en el diccionario como restricciones de integridad."
+          ]
+        }
+      }
+    ],
+    "ollama_options": {
+      "num_ctx": 4096,
+      "temperature": 0.0,
+      "seed": 42,
+      "num_predict": 1536,
+      "think": false,
+      "timeout_seconds": 300.0
+    },
+    "ollama_limits": {
+      "seconds": 900,
+      "calls": 12,
+      "output_tokens": 24576,
+      "agent_output_tokens": {
+        "analyst": 1536,
+        "dictionary": 1536,
+        "coder": 1536,
+        "single": 1536
+      },
+      "stream_guard": true,
+      "send_array_limits": true,
+      "json_recovery": false,
+      "retry_num_predict": null
+    },
+    "artifact": {
+      "analysis": {
+        "attributes": [
+          "student_id",
+          "student_name",
+          "course_id",
+          "course_name",
+          "professor_id",
+          "professor_name",
+          "grade"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "student_id"
+            ],
+            "dependent": [
+              "student_name"
+            ]
+          },
+          {
+            "determinant": [
+              "course_id"
+            ],
+            "dependent": [
+              "course_name",
+              "professor_id"
+            ]
+          },
+          {
+            "determinant": [
+              "professor_id"
+            ],
+            "dependent": [
+              "professor_name"
+            ]
+          },
+          {
+            "determinant": [
+              "student_id",
+              "course_id"
+            ],
+            "dependent": [
+              "grade"
+            ]
+          }
+        ],
+        "entities": [
+          {
+            "name": "estudiante",
+            "attributes": [
+              "student_id",
+              "student_name"
+            ]
+          },
+          {
+            "name": "curso",
+            "attributes": [
+              "course_id",
+              "course_name",
+              "professor_id"
+            ]
+          },
+          {
+            "name": "profesor",
+            "attributes": [
+              "professor_id",
+              "professor_name"
+            ]
+          },
+          {
+            "name": "matricula",
+            "attributes": [
+              "student_id",
+              "course_id",
+              "grade"
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "from_entity": "estudiante",
+            "to_entity": "curso",
+            "cardinality": "1:N"
+          },
+          {
+            "from_entity": "curso",
+            "to_entity": "profesor",
+            "cardinality": "1:N"
+          }
+        ],
+        "assumptions": [
+          "Se asume que la relación entre Estudiante y Curso es de cardinalidad 1:N (un estudiante puede tomar múltiples cursos, pero un curso tiene un único estudiante) basándose en el texto 'Un estudiante puede matricularse en varios cursos y cada curso tiene varios estudiantes'. Sin embargo, este enunciado describe una relación N:M teóricamente; la cardinalidad '1:N' se aplica estrictamente solo al lado del Estudiante si se interpreta que 'cada curso tiene varios estudiantes' implica que el curso es el nodo central de la relación uno-a-muchos desde la perspectiva del estudiante, o bien existe ambigüedad en la redacción original que podría permitir una N:M real. Se documenta como 1:N para cumplir con la restricción de formato solicitado, pero se asume implícitamente que no existen estudiantes ni cursos duplicados.",
+          "Se asume que un profesor dicta exactamente un curso por cada registro de 'professor_id' en la entidad Curso, aunque el texto dice 'un profesor puede dictar varios cursos', lo cual es consistente con una relación 1:N donde un Profesor (1) puede tener muchos Cursos (N).",
+          "Se asume que la entidad 'Matrícula' no se menciona explícitamente como nombre de entidad en los requisitos, pero se infiere su existencia a partir de la dependencia funcional de la pareja (student_id, course_id) para determinar el grade.",
+          "No se especifica si un estudiante puede repetir un curso en el mismo semestre o año académico; por lo tanto, no se asume restricción de unicidad de la combinación (student_id, course_id) más allá de la determinación del grade."
+        ],
+        "entity_name_changes": [
+          {
+            "from": "Estudiante",
+            "to": "estudiante"
+          },
+          {
+            "from": "Curso",
+            "to": "curso"
+          },
+          {
+            "from": "Profesor",
+            "to": "profesor"
+          },
+          {
+            "from": "Matrícula",
+            "to": "matricula"
+          }
+        ]
+      },
+      "tables": [
+        {
+          "name": "curso",
+          "columns": [
+            "course_id",
+            "course_name",
+            "professor_id"
+          ],
+          "primary_key": [
+            "course_id"
+          ]
+        },
+        {
+          "name": "matricula",
+          "columns": [
+            "course_id",
+            "grade",
+            "student_id"
+          ],
+          "primary_key": [
+            "course_id",
+            "student_id"
+          ]
+        },
+        {
+          "name": "profesor",
+          "columns": [
+            "professor_id",
+            "professor_name"
+          ],
+          "primary_key": [
+            "professor_id"
+          ]
+        },
+        {
+          "name": "estudiante",
+          "columns": [
+            "student_id",
+            "student_name"
+          ],
+          "primary_key": [
+            "student_id"
+          ]
+        }
+      ],
+      "dictionary": [
+        {
+          "name": "student_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único que determina el nombre del estudiante."
+        },
+        {
+          "name": "student_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre del estudiante asociado a su identificador único."
+        },
+        {
+          "name": "course_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único que determina el nombre del curso y al profesor que lo dicta."
+        },
+        {
+          "name": "course_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre del curso asociado a su identificador único."
+        },
+        {
+          "name": "professor_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "Identificador único que determina el nombre del profesor que dicta el curso."
+        },
+        {
+          "name": "professor_name",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Nombre del profesor asociado a su identificador único."
+        },
+        {
+          "name": "grade",
+          "type": "NUMERIC",
+          "nullable": false,
+          "description": "Nota de la matrícula determinada por la pareja de identificadores estudiante_id y course_id."
+        }
+      ],
+      "coder": {
+        "column_types": {
+          "student_id": "BIGINT",
+          "student_name": "TEXT",
+          "course_id": "BIGINT",
+          "course_name": "TEXT",
+          "professor_id": "BIGINT",
+          "professor_name": "TEXT",
+          "grade": "NUMERIC"
+        },
+        "notes": [
+          "Se han mapeado las columnas de la tabla `matricula` al diccionario proporcionado, respetando los tipos definidos (BIGINT para IDs y NUMERIC para notas).",
+          "Las columnas del diccionario (`student_name`, `course_name`, `professor_name`) no existen físicamente en la tabla `matricula`; se asume que el compilador generará las tablas base (`estudiante`, `curso`, `profesor`) o se utilizarán mediante referencias externas para completar el esquema.",
+          "Se han conservado todas las claves primarias definidas en el diccionario como restricciones de integridad."
+        ]
+      },
+      "coder_status": "ok",
+      "coder_error": null,
+      "audit": {
+        "lossless_join": true,
+        "lossless_join_reason": "distinguished_row",
+        "valid_3nf": true,
+        "tables": [
+          {
+            "table": "curso",
+            "columns": [
+              "course_id",
+              "course_name",
+              "professor_id"
+            ],
+            "valid": true,
+            "primary_key": [
+              "course_id"
+            ],
+            "primary_key_closure": [
+              "course_id",
+              "course_name",
+              "professor_id"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "course_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "matricula",
+            "columns": [
+              "course_id",
+              "grade",
+              "student_id"
+            ],
+            "valid": true,
+            "primary_key": [
+              "course_id",
+              "student_id"
+            ],
+            "primary_key_closure": [
+              "course_id",
+              "grade",
+              "student_id"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "course_id",
+                "student_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "profesor",
+            "columns": [
+              "professor_id",
+              "professor_name"
+            ],
+            "valid": true,
+            "primary_key": [
+              "professor_id"
+            ],
+            "primary_key_closure": [
+              "professor_id",
+              "professor_name"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "professor_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          },
+          {
+            "table": "estudiante",
+            "columns": [
+              "student_id",
+              "student_name"
+            ],
+            "valid": true,
+            "primary_key": [
+              "student_id"
+            ],
+            "primary_key_closure": [
+              "student_id",
+              "student_name"
+            ],
+            "primary_key_missing_attributes": [],
+            "candidate_keys": [
+              [
+                "student_id"
+              ]
+            ],
+            "violations": [],
+            "primary_key_is_candidate": true
+          }
+        ],
+        "missing_attributes": [],
+        "unpreserved_dependencies": [],
+        "contains_candidate_key": true,
+        "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+      },
+      "ddl": "CREATE TABLE \"curso\" (\n    \"course_id\" BIGINT NOT NULL,\n    \"course_name\" TEXT NOT NULL,\n    \"professor_id\" BIGINT NOT NULL,\n    PRIMARY KEY (\"course_id\")\n);\n\nCREATE TABLE \"matricula\" (\n    \"course_id\" BIGINT NOT NULL,\n    \"grade\" NUMERIC NOT NULL,\n    \"student_id\" BIGINT NOT NULL,\n    PRIMARY KEY (\"course_id\", \"student_id\")\n);\n\nCREATE TABLE \"profesor\" (\n    \"professor_id\" BIGINT NOT NULL,\n    \"professor_name\" TEXT NOT NULL,\n    PRIMARY KEY (\"professor_id\")\n);\n\nCREATE TABLE \"estudiante\" (\n    \"student_id\" BIGINT NOT NULL,\n    \"student_name\" TEXT NOT NULL,\n    PRIMARY KEY (\"student_id\")\n);\n\nALTER TABLE \"curso\" ADD FOREIGN KEY (\"professor_id\") REFERENCES \"profesor\" (\"professor_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"curso\" (\"professor_id\");\n\nALTER TABLE \"matricula\" ADD FOREIGN KEY (\"course_id\") REFERENCES \"curso\" (\"course_id\") ON DELETE RESTRICT;\n\nALTER TABLE \"matricula\" ADD FOREIGN KEY (\"student_id\") REFERENCES \"estudiante\" (\"student_id\") ON DELETE RESTRICT;\n\nCREATE INDEX ON \"matricula\" (\"student_id\");\n",
+      "foreign_keys": [
+        {
+          "source_table": "curso",
+          "target_table": "profesor",
+          "columns": [
+            "professor_id"
+          ],
+          "referenced_columns": [
+            "professor_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        },
+        {
+          "source_table": "matricula",
+          "target_table": "curso",
+          "columns": [
+            "course_id"
+          ],
+          "referenced_columns": [
+            "course_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        },
+        {
+          "source_table": "matricula",
+          "target_table": "estudiante",
+          "columns": [
+            "student_id"
+          ],
+          "referenced_columns": [
+            "student_id"
+          ],
+          "fk_origin": "complete_target_primary_key"
+        }
+      ],
+      "foreign_key_cycles": [],
+      "ddl_warnings": [
+        "Cardinalidad inferida estudiante → curso (1:N) sin respaldo en las FK derivadas",
+        "Cardinalidad inferida curso → profesor (1:N) sin respaldo en las FK derivadas"
+      ]
+    },
+    "status": "ok",
+    "ollama_budget_usage": {
+      "calls": 3,
+      "charged_output_tokens": 1309,
+      "attempts_without_token_report": 0
+    },
+    "seconds": 37.08
+  },
+  "metrics": {
+    "generation_success": true,
+    "structural_success": true,
+    "ddl_success": true,
+    "integral_success": true,
+    "reference_missing_attributes": [],
+    "reference_unpreserved_dependencies": [],
+    "success": true,
+    "schema_success": true,
+    "ddl_generated": true,
+    "agents_completed": true,
+    "full_agent_success": true,
+    "fd_precision": 1.0,
+    "fd_recall": 1.0,
+    "inferred_3nf": true,
+    "lossless_join": true,
+    "gold_3nf": true,
+    "gold_audit": {
+      "lossless_join": true,
+      "lossless_join_reason": "distinguished_row",
+      "valid_3nf": true,
+      "tables": [
+        {
+          "table": "curso",
+          "columns": [
+            "course_id",
+            "course_name",
+            "professor_id"
+          ],
+          "valid": true,
+          "primary_key": [
+            "course_id"
+          ],
+          "primary_key_closure": [
+            "course_id",
+            "course_name",
+            "professor_id"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "course_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "matricula",
+          "columns": [
+            "course_id",
+            "grade",
+            "student_id"
+          ],
+          "valid": true,
+          "primary_key": [
+            "course_id",
+            "student_id"
+          ],
+          "primary_key_closure": [
+            "course_id",
+            "grade",
+            "student_id"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "course_id",
+              "student_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "profesor",
+          "columns": [
+            "professor_id",
+            "professor_name"
+          ],
+          "valid": true,
+          "primary_key": [
+            "professor_id"
+          ],
+          "primary_key_closure": [
+            "professor_id",
+            "professor_name"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "professor_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        },
+        {
+          "table": "estudiante",
+          "columns": [
+            "student_id",
+            "student_name"
+          ],
+          "valid": true,
+          "primary_key": [
+            "student_id"
+          ],
+          "primary_key_closure": [
+            "student_id",
+            "student_name"
+          ],
+          "primary_key_missing_attributes": [],
+          "candidate_keys": [
+            [
+              "student_id"
+            ]
+          ],
+          "violations": [],
+          "primary_key_is_candidate": true
+        }
+      ],
+      "missing_attributes": [],
+      "unpreserved_dependencies": [],
+      "contains_candidate_key": true,
+      "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+    }
+  },
+  "postgres": {
+    "status": "passed",
+    "detail": "DDL ejecutado y revertido en PostgreSQL"
+  },
+  "provenance": {
+    "git_commit": "f6bba9deae2b36911f796329687e200912bf3325",
+    "code_sha256": "90c74d12abc60d621d34d11aef716e7d3729ae27ba0da7d24767f91df7bfae82",
+    "prompts_sha256": "40fbbb64ca4ffbeb9fca89ebd7a0ddfe6becd2a1caa0ba41ee92392cb7d76c5c",
+    "cases_sha256": "f53bd6594946bdb74313a26a53179c7710fa127322539877b1368c5486424904"
+  }
+}

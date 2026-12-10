@@ -1,0 +1,5510 @@
+{
+  "runs": 68,
+  "distinct_designs": 24,
+  "summary": {
+    "deepseek-estandar": {
+      "designs": 6,
+      "outcomes": {
+        "False": 6
+      },
+      "same_payload": 0,
+      "successful_latency_pairs": 0,
+      "median_warm_minus_cold": null,
+      "latency_quartiles": null
+    },
+    "deepseek-raw": {
+      "designs": 6,
+      "outcomes": {
+        "True": 5,
+        "False": 1
+      },
+      "same_payload": 6,
+      "successful_latency_pairs": 5,
+      "median_warm_minus_cold": -0.4230000000000018,
+      "latency_quartiles": [
+        -1.8840000000000003,
+        -0.4230000000000018,
+        -0.10099999999999909
+      ]
+    },
+    "qwen4b": {
+      "designs": 6,
+      "outcomes": {
+        "True": 6
+      },
+      "same_payload": 6,
+      "successful_latency_pairs": 6,
+      "median_warm_minus_cold": -14.783999999999997,
+      "latency_quartiles": [
+        -18.104749999999996,
+        -14.783999999999997,
+        -13.30375
+      ]
+    },
+    "qwen9b": {
+      "designs": 6,
+      "outcomes": {
+        "True": 5,
+        "False": 1
+      },
+      "same_payload": 6,
+      "successful_latency_pairs": 5,
+      "median_warm_minus_cold": -19.98400000000001,
+      "latency_quartiles": [
+        -20.063999999999993,
+        -19.98400000000001,
+        -17.465999999999994
+      ]
+    }
+  },
+  "designs": [
+    {
+      "configuration": "deepseek-estandar",
+      "case": "citas_clinica",
+      "mode": "multi",
+      "success": false,
+      "same_payload": false,
+      "same_outcome": true,
+      "pairs": 2,
+      "warm_minus_cold_seconds": -18.321000000000012,
+      "warm_minus_cold_load_seconds": -18.040379712,
+      "cold_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      },
+      "warm_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      }
+    },
+    {
+      "configuration": "deepseek-estandar",
+      "case": "citas_clinica",
+      "mode": "single",
+      "success": false,
+      "same_payload": false,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -3.0379999999999967,
+      "warm_minus_cold_load_seconds": -4.248948175000001,
+      "cold_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      },
+      "warm_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      }
+    },
+    {
+      "configuration": "deepseek-estandar",
+      "case": "matricula_universitaria",
+      "mode": "multi",
+      "success": false,
+      "same_payload": false,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -2.513999999999996,
+      "warm_minus_cold_load_seconds": -6.306695652999999,
+      "cold_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      },
+      "warm_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      }
+    },
+    {
+      "configuration": "deepseek-estandar",
+      "case": "matricula_universitaria",
+      "mode": "single",
+      "success": false,
+      "same_payload": false,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -15.344999999999999,
+      "warm_minus_cold_load_seconds": -20.342008415000002,
+      "cold_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      },
+      "warm_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      }
+    },
+    {
+      "configuration": "deepseek-estandar",
+      "case": "pedidos_tienda",
+      "mode": "multi",
+      "success": false,
+      "same_payload": false,
+      "same_outcome": true,
+      "pairs": 3,
+      "warm_minus_cold_seconds": -16.223,
+      "warm_minus_cold_load_seconds": -19.414944956,
+      "cold_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      },
+      "warm_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      }
+    },
+    {
+      "configuration": "deepseek-estandar",
+      "case": "pedidos_tienda",
+      "mode": "single",
+      "success": false,
+      "same_payload": false,
+      "same_outcome": true,
+      "pairs": 3,
+      "warm_minus_cold_seconds": -6.825999999999993,
+      "warm_minus_cold_load_seconds": -8.517050804,
+      "cold_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      },
+      "warm_metrics": {
+        "attributes": null,
+        "functional_dependencies": null,
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      }
+    },
+    {
+      "configuration": "deepseek-raw",
+      "case": "citas_clinica",
+      "mode": "multi",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 2,
+      "warm_minus_cold_seconds": -0.4230000000000018,
+      "warm_minus_cold_load_seconds": -4.262615443,
+      "cold_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "appointment",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctor",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "patient",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "room",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialty",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "appointment",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctor",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "patient",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "room",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialty",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "deepseek-raw",
+      "case": "citas_clinica",
+      "mode": "single",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -5.6540000000000035,
+      "warm_minus_cold_load_seconds": -3.4887987359999997,
+      "cold_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "patients",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctors",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialties",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "appointments",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "rooms",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "patients",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctors",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialties",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "appointments",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "rooms",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "deepseek-raw",
+      "case": "matricula_universitaria",
+      "mode": "multi",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -0.10099999999999909,
+      "warm_minus_cold_load_seconds": -3.1150795249999996,
+      "cold_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "course",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "course_id_data_2",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id",
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "professor",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "student",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "course",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "course_id_data_2",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id",
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "professor",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "student",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "deepseek-raw",
+      "case": "matricula_universitaria",
+      "mode": "single",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -1.8840000000000003,
+      "warm_minus_cold_load_seconds": -3.608445303,
+      "cold_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "students",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "courses",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "professors",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "enrollments",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id",
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "students",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "courses",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "professors",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "enrollments",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id",
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "deepseek-raw",
+      "case": "pedidos_tienda",
+      "mode": "multi",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 3,
+      "warm_minus_cold_seconds": 2.4649999999999963,
+      "warm_minus_cold_load_seconds": -3.3474297859999997,
+      "cold_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "customer",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "customer_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "customer_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order_id_data_3",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "product",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "customer",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "customer_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "customer_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order_id_data_3",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "product",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "deepseek-raw",
+      "case": "pedidos_tienda",
+      "mode": "single",
+      "success": false,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 3,
+      "warm_minus_cold_seconds": -3.817,
+      "warm_minus_cold_load_seconds": -3.547631173,
+      "cold_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      }
+    },
+    {
+      "configuration": "qwen4b",
+      "case": "citas_clinica",
+      "mode": "multi",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 2,
+      "warm_minus_cold_seconds": -19.689,
+      "warm_minus_cold_load_seconds": -19.464867190999996,
+      "cold_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "appointment",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctor",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "patient",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "room",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialty",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "appointment",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctor",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "patient",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "room",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialty",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen4b",
+      "case": "citas_clinica",
+      "mode": "single",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -19.046999999999997,
+      "warm_minus_cold_load_seconds": -18.296208289,
+      "cold_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "patients",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctors",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialties",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "appointments",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "rooms",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "patients",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctors",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialties",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "appointments",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "rooms",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen4b",
+      "case": "matricula_universitaria",
+      "mode": "multi",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -15.277999999999999,
+      "warm_minus_cold_load_seconds": -15.674757519,
+      "cold_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "curso",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "matricula",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id",
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "profesor",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "estudiante",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "curso",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "matricula",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id",
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "profesor",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "estudiante",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen4b",
+      "case": "matricula_universitaria",
+      "mode": "single",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -14.289999999999996,
+      "warm_minus_cold_load_seconds": -14.01979887,
+      "cold_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "estudiantes",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "cursos",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "profesores",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "matriculas",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id",
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "estudiantes",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "cursos",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "profesores",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "matriculas",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id",
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen4b",
+      "case": "pedidos_tienda",
+      "mode": "multi",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 3,
+      "warm_minus_cold_seconds": -12.975000000000001,
+      "warm_minus_cold_load_seconds": -15.831592487,
+      "cold_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "customer",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "customer_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "customer_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order_id_data_3",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "product",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "customer",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "customer_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "customer_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order_id_data_3",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "product",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen4b",
+      "case": "pedidos_tienda",
+      "mode": "single",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 3,
+      "warm_minus_cold_seconds": -11.318000000000001,
+      "warm_minus_cold_load_seconds": -11.251455595000001,
+      "cold_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "clientes",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "customer_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "customer_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "productos",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "pedidos",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "detalle_pedidos",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "clientes",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "customer_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "customer_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "productos",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "pedidos",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "detalle_pedidos",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen9b",
+      "case": "citas_clinica",
+      "mode": "multi",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 2,
+      "warm_minus_cold_seconds": -16.033,
+      "warm_minus_cold_load_seconds": -16.897879944,
+      "cold_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "appointment",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctor",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "patient",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "room",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialty",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "appointment",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctor",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "patient",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "room",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialty",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen9b",
+      "case": "citas_clinica",
+      "mode": "single",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -19.98400000000001,
+      "warm_minus_cold_load_seconds": -24.629935069000002,
+      "cold_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "patients",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctors",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialties",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "rooms",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "appointments",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 11,
+          "expected": 11,
+          "matched": 11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 10,
+            "expected": 10,
+            "matched": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 4,
+          "expected": 4,
+          "matched": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "patients",
+              "columns": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "valid": true,
+              "primary_key": [
+                "patient_id"
+              ],
+              "primary_key_closure": [
+                "patient_id",
+                "patient_name",
+                "patient_phone"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "patient_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "doctors",
+              "columns": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "doctor_id"
+              ],
+              "primary_key_closure": [
+                "doctor_id",
+                "doctor_name",
+                "specialty_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "doctor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "specialties",
+              "columns": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "specialty_id"
+              ],
+              "primary_key_closure": [
+                "specialty_id",
+                "specialty_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "specialty_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "rooms",
+              "columns": [
+                "room_id",
+                "room_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "room_id"
+              ],
+              "primary_key_closure": [
+                "room_id",
+                "room_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "room_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "appointments",
+              "columns": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "appointment_id"
+              ],
+              "primary_key_closure": [
+                "appointment_date",
+                "appointment_id",
+                "doctor_id",
+                "patient_id",
+                "room_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "appointment_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen9b",
+      "case": "matricula_universitaria",
+      "mode": "multi",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -17.465999999999994,
+      "warm_minus_cold_load_seconds": -23.189056267999998,
+      "cold_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "course",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "course_id_data_2",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id",
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "professor",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "student",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "course",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "course_id_data_2",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id",
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "professor",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "student",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen9b",
+      "case": "matricula_universitaria",
+      "mode": "single",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 1,
+      "warm_minus_cold_seconds": -20.063999999999993,
+      "warm_minus_cold_load_seconds": -25.61330406,
+      "cold_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "students",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "courses",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "professors",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "enrollments",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id",
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 7,
+          "expected": 7,
+          "matched": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 5,
+            "matched": 5,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "students",
+              "columns": [
+                "student_id",
+                "student_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id"
+              ],
+              "primary_key_closure": [
+                "student_id",
+                "student_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "courses",
+              "columns": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "course_name",
+                "professor_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "professors",
+              "columns": [
+                "professor_id",
+                "professor_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "professor_id"
+              ],
+              "primary_key_closure": [
+                "professor_id",
+                "professor_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "professor_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "enrollments",
+              "columns": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "student_id",
+                "course_id"
+              ],
+              "primary_key_closure": [
+                "course_id",
+                "grade",
+                "student_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "course_id",
+                  "student_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen9b",
+      "case": "pedidos_tienda",
+      "mode": "multi",
+      "success": true,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 3,
+      "warm_minus_cold_seconds": -32.03999999999999,
+      "warm_minus_cold_load_seconds": -25.61924196,
+      "cold_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "customer",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "customer_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "customer_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order_id_data_3",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "product",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 6,
+            "expected": 6,
+            "matched": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 1.0,
+          "equivalent": true
+        },
+        "foreign_keys": {
+          "found": 3,
+          "expected": 3,
+          "matched": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "reference_audit": {
+          "lossless_join": true,
+          "lossless_join_reason": "distinguished_row",
+          "valid_3nf": true,
+          "tables": [
+            {
+              "table": "customer",
+              "columns": [
+                "customer_id",
+                "customer_name"
+              ],
+              "valid": true,
+              "primary_key": [
+                "customer_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "customer_name"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "customer_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order",
+              "columns": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id"
+              ],
+              "primary_key_closure": [
+                "customer_id",
+                "order_date",
+                "order_id"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "order_id_data_3",
+              "columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "valid": true,
+              "primary_key": [
+                "order_id",
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "order_id",
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            },
+            {
+              "table": "product",
+              "columns": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "valid": true,
+              "primary_key": [
+                "product_id"
+              ],
+              "primary_key_closure": [
+                "product_id",
+                "product_name",
+                "unit_price"
+              ],
+              "primary_key_missing_attributes": [],
+              "candidate_keys": [
+                [
+                  "product_id"
+                ]
+              ],
+              "violations": [],
+              "primary_key_is_candidate": true
+            }
+          ],
+          "missing_attributes": [],
+          "unpreserved_dependencies": [],
+          "contains_candidate_key": true,
+          "note": "La 3FN se verifica respecto de las dependencias declaradas, no de toda la semántica del negocio."
+        },
+        "structural_success": true,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": true
+      }
+    },
+    {
+      "configuration": "qwen9b",
+      "case": "pedidos_tienda",
+      "mode": "single",
+      "success": false,
+      "same_payload": true,
+      "same_outcome": true,
+      "pairs": 3,
+      "warm_minus_cold_seconds": -17.605000000000004,
+      "warm_minus_cold_load_seconds": -23.78782906,
+      "cold_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 6,
+            "matched": 4,
+            "precision": 0.8,
+            "recall": 0.6666666666666666,
+            "f1": 0.7272727272727272
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 0.6666666666666666,
+          "equivalent": false
+        },
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      },
+      "warm_metrics": {
+        "attributes": {
+          "found": 8,
+          "expected": 8,
+          "matched": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "functional_dependencies": {
+          "literal": {
+            "found": 5,
+            "expected": 6,
+            "matched": 4,
+            "precision": 0.8,
+            "recall": 0.6666666666666666,
+            "f1": 0.7272727272727272
+          },
+          "entailed_precision": 1.0,
+          "entailed_recall": 0.6666666666666666,
+          "equivalent": false
+        },
+        "foreign_keys": null,
+        "reference_audit": null,
+        "structural_success": false,
+        "metric_error": null,
+        "integral_v2_applicable": true,
+        "integral_v2": false
+      }
+    }
+  ]
+}

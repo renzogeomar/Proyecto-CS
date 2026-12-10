@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-06",
+  "tests": 149,
+  "subtests": 148,
+  "skipped": 0,
+  "failures": 0,
+  "errors": 0,
+  "postgres": "18.7",
+  "isolation_tests": [
+    "test_credentials_and_rollback_with_real_separate_databases",
+    "test_production_api_keeps_trace_private_and_preserves_design_after_restart",
+    "test_production_generation_exports_and_quota_survive_restart"
+  ]
+}

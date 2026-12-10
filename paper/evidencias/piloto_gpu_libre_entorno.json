@@ -1,0 +1,25 @@
+{
+  "collected_at_utc": "2026-12-06T13:04:27.157974+00:00",
+  "kernel": "7.3.5-2-cachyos-eac",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU, 620.73.04, 4096 MiB",
+  "cardwire": null,
+  "ollama": "0.40.17",
+  "models": [
+    {
+      "tag": "qwen3.5:9b",
+      "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "quantization": "Q4_K_M"
+    },
+    {
+      "tag": "deepseek-r1:8b",
+      "digest": "6995872bfe4c521a67b32da386cd21d5c6e819b6e0d62f79f64ec83be99f5763",
+      "quantization": "Q4_K_M"
+    },
+    {
+      "tag": "qwen3.5:4b",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "quantization": "Q4_K_M"
+    }
+  ],
+  "postgres": "PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+}

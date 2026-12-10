@@ -10,3 +10,5 @@ runs/
 *.egg-info/
 build/
 dist/
+
+.revision/

@@ -1,0 +1,16 @@
+\section{Fundamentos teóricos}
+Una dependencia funcional $X\to A$ expresa una regla sobre los valores de una relación. Dos tuplas que coincidan en los atributos de $X$ deben coincidir también en $A$. Dado un universo de atributos $U$ y un conjunto de dependencias $F$, el cierre de $X$ reúne los atributos cuyos valores quedan determinados por $X$ según $F$ por las reglas de inferencia de Armstrong \cite{armstrong1974}. Se define como
+\begin{equation}
+ X_F^+=\{A\in U\mid F\models X\to A\}.
+\end{equation}
+Si $X_F^+=U$, $X$ es una superclave. Es, además, una clave candidata si al quitarle cualquier atributo pierde esa propiedad. Se llama primo a un atributo que pertenece a alguna clave candidata. En el plano conceptual, el modelo entidad--relación (ER) distingue las entidades de sus vínculos \cite{chen1976}. En el ejemplo de matrícula, estudiante y curso son entidades y la nota es un dato de la matrícula que los vincula.
+
+Al descomponer un esquema, cada relación $R_i$ hereda las dependencias de $F^+$ que pueden expresarse con sus propios atributos. Esa proyección es $F_i$. Para que la relación esté en tercera forma normal (3FN), toda DF no trivial $X\to A$ de la proyección debe tener una superclave de $R_i$ como determinante, o bien $A$ debe ser un atributo primo. La síntesis de Bernstein parte de una cubierta mínima \cite{foundations1995}, en la que se han eliminado los atributos extraños de los determinantes y las DF redundantes. A partir de ella se construyen las relaciones y, si hace falta, se añade una que contenga una clave del esquema \cite{bernstein1976}.
+
+Las tablas resultantes también deben conservar las reglas del conjunto de partida. En una descomposición $D=\{R_1,\ldots,R_k\}$ hay preservación de dependencias cuando de las proyecciones se deducen todas las DF originales. Esta condición se escribe
+\begin{equation}
+ F\subseteq\left(\bigcup_{i=1}^{k}F_i\right)^+.
+\end{equation}
+Otra propiedad se refiere a los datos que se recuperan al reunir las tablas. Para cualquier instancia $r$ que satisfaga $F$, una unión sin pérdida reconstruye exactamente $r$ a partir de sus proyecciones. El \emph{chase} comprueba esta propiedad aplicando las DF en un tablero de símbolos (\emph{tableau}) \cite{maier1979}. El resultado de la prueba depende de las reglas con las que se construyó ese tablero.
+
+Una gramática de generación puede imponer la estructura de un objeto JSON a la salida del modelo \cite{geng2023}. Un objeto que cumple ese contrato puede omitir una columna que el enunciado exige. Por eso el sistema distingue el contrato de respuesta de las verificaciones del diseño. El término multiagente designa aquí varios roles que usan el mismo modelo local, se ejecutan en secuencia e intercambian resultados que el programa puede inspeccionar.

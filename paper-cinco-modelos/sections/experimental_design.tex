@@ -1,0 +1,17 @@
+\section{Diseño experimental}
+\subsection{Casos y configuraciones}
+Los enunciados de matrícula universitaria, pedidos de tienda y citas clínicas contienen 7, 8 y 11 atributos, respectivamente. Sus referencias abarcan 5, 6 y 10 DF con un atributo dependiente. Entregamos a cada modelo el enunciado y reservamos las referencias para el evaluador. El piloto incluye Qwen 3.5 4B y 9B \cite{qwen4,qwen9}, Gemma 3 4B Instruct \cite{gemma4}, Llama 3.1 8B Instruct \cite{llama8} y Ministral 3 3B Instruct \cite{ministral3}.
+
+Para cada combinación de modelo, caso y modo, programamos una ejecución de calidad y dos de latencia. El diseño suma 30 ejecuciones de calidad y 30 pares cold/warm. Fijamos 4096 tokens de contexto, 1536 tokens máximos de salida por agente, temperatura 0 y semilla 42. Ejecutamos Ollama 0.40.17 en el equipo local con una NVIDIA GeForce RTX 3050 Laptop, y usamos PostgreSQL 18.7 para la prueba de DDL.
+
+A cada combinación en los tres casos originales añadimos dos ensayos con temperatura 0,3 y semillas 11 y 23. También comparamos 1536 y 3072 tokens de salida en Single con Llama 3.1 8B, en pedidos y citas, manteniendo el contexto de 4096 tokens, la semilla 42 y la temperatura 0.
+
+\subsection{Evaluación externa}
+Tomamos seis requisitos de RSchema, el conjunto publicado con Text2Schema \cite{text2schema}. Seleccionamos al azar con semilla 42 tres casos con DF proyectables de claves publicadas y tres con una referencia relacional que admite evaluar tablas y FK pero carece de una referencia inequívoca para el conjunto completo de DF. Los seis disponen de DDL publicado y se eligieron entre requisitos de hasta 2200 caracteres y esquemas de hasta 25 atributos. Usamos los enunciados originales en inglés. Los casos con DF proyectadas aportan un criterio derivado de las claves del esquema de referencia.
+
+Para el contraste con SchemaAgent fijamos los mismos seis enunciados, Qwen 3.5 4B, temperatura 0, semilla 42 y 1536 tokens de salida por solicitud. La adaptación conserva sus roles, prompts y herramientas de diseño y usa la interfaz local de Ollama. Comparamos los esquemas lógicos mediante $F_1$ de tablas y FK. La firma de cada tabla recoge sus columnas y clave primaria. La de una FK recoge los extremos y pares de columnas. A un intento sin esquema interpretable le asignamos cero para este cálculo. Registramos aparte la ejecución del DDL generado por el Modelador.
+
+\subsection{Calidad y latencia}
+Para separar un formato válido de un diseño aceptable, registramos si la generación se completa, si el esquema satisface las comprobaciones estructurales y si PostgreSQL ejecuta el DDL. El criterio integral exige ejecutar el DDL y aprobar la auditoría tanto con las DF extraídas como con las de referencia. También exige equivalencia lógica entre ambos conjuntos de DF y coincidencia de las claves foráneas esperadas. Para evaluar equivalencia, comprobamos que las DF de cada conjunto se deduzcan por cierres de las del otro \cite{maier1980}. Como medida descriptiva adicional contamos la precisión y la cobertura del cotejo literal de las DF con un atributo dependiente.
+
+En cold, Ollama empieza sin un modelo residente. Para warm, lo precargamos y comprobamos su residencia antes de medir. El cronómetro empieza con el diseño y se detiene antes de ejecutar el DDL, por lo que el tiempo de precarga queda fuera de la medición warm. Para cada pareja calculamos $t_{\mathrm{warm}}-t_{\mathrm{cold}}$. Resumimos esta diferencia por modelo y modo para las parejas en que ambos resultados cumplen el criterio integral.

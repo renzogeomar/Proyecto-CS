@@ -1,0 +1,46 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,spanish,es-tabla,es-nodecimaldot]{babel}
+\addto\captionsspanish{\renewcommand{\figurename}{Fig.}\renewcommand{\IEEEkeywordsname}{Palabras clave}}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\input{generated/conteo}
+\input{generated/estado-campana}
+\newcommand{\code}[1]{\texttt{#1}}
+\begin{document}
+\title{Generación local de esquemas relacionales en 3FN con modelos de lenguaje y validación determinista}
+\author{
+\IEEEauthorblockN{Renzo Geomar Mamani Quispe}
+\IEEEauthorblockA{Escuela Profesional de Ingeniería de Sistemas\\
+Facultad de Ingeniería de Producción y Servicios\\
+Universidad Nacional de San Agustín de Arequipa\\
+Arequipa, Perú\\
+\href{mailto:remamaniq@unsa.edu.pe}{remamaniq@unsa.edu.pe}}
+\and
+\IEEEauthorblockN{Alberth Edwar Riveros Vilca}
+\IEEEauthorblockA{Escuela Profesional de Ingeniería de Sistemas\\
+Facultad de Ingeniería de Producción y Servicios\\
+Universidad Nacional de San Agustín de Arequipa\\
+Arequipa, Perú\\
+\href{mailto:ariveros@unsa.edu.pe}{ariveros@unsa.edu.pe}}
+}
+\maketitle
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/related_work}
+\input{sections/methodology}
+\input{sections/experimental_design}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\section*{Disponibilidad y reproducibilidad}
+El repositorio del Modelador está disponible en \url{https://github.com/renzogeomar/Proyecto-CS}. El suplemento incluye los recuentos por modelo, las diferencias de latencia y el cotejo con DF fijas. Los manifiestos locales identifican la revisión experimental, las opciones de inferencia y los requisitos evaluados.
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

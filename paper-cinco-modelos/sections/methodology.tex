@@ -1,0 +1,28 @@
+\section{Metodología propuesta}
+\subsection{Contratos y flujos de generación}
+Pedimos a Ollama una respuesta en formato JSON para poder examinar los atributos y ambos lados de cada DF \cite{ollamastruct}. El contrato fija la estructura. El modelador comprueba después que los identificadores pertenezcan al conjunto declarado, que las listas de elementos únicos estén libres de duplicados y que el diccionario coincida con las columnas. Conservamos los parámetros y la duración de cada intento junto con el texto recibido, el canal de razonamiento y el motivo de terminación. Una respuesta incompleta también deja evidencia.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.96\columnwidth,height=6.2cm,keepaspectratio]{figures/arquitectura.pdf}
+\caption{Recorrido de un enunciado en Single y Multi. En azul aparecen las decisiones que toma el modelo. Los demás nodos aplican reglas del programa.}
+\label{fig:architecture}
+\end{figure}
+
+En la rama Single de la Fig.~\ref{fig:architecture}, una consulta devuelve los atributos, las DF, las tablas con sus claves primarias (PK), los supuestos y el diccionario. El núcleo comprueba si las tablas cubren los atributos y preservan las DF, y si cada PK figura entre las claves candidatas de su tabla. Las propuestas que se detienen en esta etapa quedan en la traza.
+
+En Multi, el analista identifica atributos, DF, entidades, relaciones y supuestos. A partir de ese análisis, el núcleo sintetiza las tablas. El agente del diccionario recibe las columnas ya fijadas y describe su contenido, sus tipos y si admiten valores nulos. El codificador elige tipos admitidos por PostgreSQL. El compilador usa estos resultados para escribir el SQL. Multi admite hasta dos correcciones por etapa ante ciertos errores de validación. Durante la campaña desactivamos la opción de recuperar respuestas JSON incompletas. Single realiza una consulta. Multi consulta a los tres agentes en secuencia y registra también los intentos de corrección.
+
+\subsection{Síntesis y auditoría}
+En Multi, las DF del analista determinan qué columnas deben quedar juntas. Para construir las tablas partimos de una cubierta mínima, que el núcleo obtiene calculando cierres con un índice de reglas. Las DF con el mismo determinante dan lugar a una relación. Descartamos las relaciones estrictamente contenidas en otra y, si ninguna de las restantes contiene una clave del universo de atributos, añadimos una relación con una clave candidata. Dentro de cada tabla, elegimos la PK entre las claves candidatas de menor cardinalidad según sus DF proyectadas. El orden lexicográfico resuelve el empate cuando hay varias.
+
+Una tabla puede satisfacer la 3FN y llevar una PK mal elegida. Para comprobar ambas propiedades, el auditor deriva una base exacta de las DF proyectadas en esa tabla y enumera sus claves candidatas. Definimos el campo \code{valid\_3nf} de modo que solo sea verdadero si cada tabla cumple la 3FN y su PK es candidata. La cobertura y la preservación se evalúan sobre el esquema completo. Para la primera reunimos las columnas de todas las tablas y las comparamos con el universo de atributos. Para la segunda comprobamos por cierres si de las bases proyectadas se deduce cada DF original.
+
+Para saber si al reunir las tablas se recupera la relación original sin tuplas espurias, aplicamos el chase. Su tablero tiene una fila por relación y una columna por atributo. Cuando un atributo pertenece a la relación, la celda recibe el símbolo distinguido de esa columna. Las demás celdas reciben símbolos propios. Si dos filas coinciden en el determinante de una DF, se unifican sus símbolos dependientes. Una fila enteramente distinguida demuestra la unión sin pérdida. Alcanzar un punto fijo sin esa fila da un resultado negativo. La prueba queda indeterminada si falta un atributo o se agota el presupuesto de cálculo. La síntesis admite 30 atributos, la auditoría exacta hasta 14 por tabla y el chase hasta 250\,000 unidades de trabajo.
+
+\subsection{DDL y comprobación aislada}
+Para trasladar los vínculos entre tablas a PostgreSQL, elegimos derivar una clave foránea (FK) cuando la tabla de origen contiene, con los mismos nombres, todas las columnas de la PK de destino. Excluimos las autorreferencias y los pares de tablas con idéntica PK. En el ensayo de matrícula con Qwen 4B y Multi, el esquema del suplemento incluye una tabla \code{matricula} con clave compuesta por curso y estudiante. El DDL enlaza esa tabla con \code{curso} y con \code{estudiante}.
+
+Para que las claves candidatas alternativas conserven su unicidad en PostgreSQL, las expresamos mediante \code{UNIQUE} \cite{postgres}. Las FK plantean un problema distinto. Si dos tablas se referencian mutuamente, declarar la FK al crear la primera la haría apuntar a una tabla que todavía no existe. El compilador identifica los ciclos y emite las FK, con sus índices cuando corresponde, una vez creadas todas las tablas.
+
+Para probar el DDL sin dejar tablas de un ensayo en el siguiente, usamos un esquema transitorio y revertimos la transacción al terminar. Antes de abrirla, el validador comprueba la gramática y los tipos de todo el lote. El compilador delimita los identificadores con comillas y restringe su longitud. Los límites para el lote son 100\,000 caracteres ASCII y 250 sentencias. La ejecución tiene límites de tiempo. La traza distingue un lote ejecutado con éxito (\code{passed}), uno rechazado (\code{failed}) y un diseño que nunca llegó a la prueba. La autenticación y los roles pertenecen al despliegue web.
+

@@ -6,12 +6,9 @@ maier1979,https://doi.org/10.1145/320107.320115,https://www.comp.nus.edu.sg/~lin
 text2schema,https://arxiv.org/abs/2503.23886,https://arxiv.org/abs/2503.23886v2,Metadatos y resumen de preprint,SchemaAgent y requisitos a esquemas,2026-11-30
 guimaraes2026,https://doi.org/10.1007/978-3-032-12063-2_8,https://link.springer.com/chapter/10.1007/978-3-032-12063-2_8,Resumen y metadatos editoriales; texto completo restringido,Datos semiestructurados y refinamiento humano; no se extrapolan resultados,2026-11-30
 attributeforge,https://doi.org/10.18653/v1/2025.emnlp-industry.148,https://aclanthology.org/2025.emnlp-industry.148/,Resumen y ficha bibliográfica,Esquemas de productos y agentes,2026-11-30
-spider,https://doi.org/10.18653/v1/D18-1425,https://aclanthology.org/D18-1425/,Resumen y ficha bibliográfica,Text-to-SQL sobre bases existentes,2026-11-30
 erbench,https://doi.org/10.52202/079017-1681,https://proceedings.nips.cc/paper_files/paper/2024/hash/5ef9853a6cdea40ae3e301a6d8dc32b5-Abstract-Datasets_and_Benchmarks_Track.html,"Resumen, artículo y metadatos",Uso de DF y FK para evaluar respuestas,2026-11-30
-autogen,https://arxiv.org/abs/2308.08155,https://arxiv.org/abs/2308.08155v2,Versión preprint consultada,Marco general de conversación entre agentes,2026-11-30
 metagpt,https://arxiv.org/abs/2308.00352,https://arxiv.org/abs/2308.00352v7,Versión preprint consultada,Roles y procedimientos de ingeniería de software,2026-11-30
 geng2023,https://doi.org/10.18653/v1/2023.emnlp-main.674,https://aclanthology.org/2023.emnlp-main.674/,"Resumen, metadatos y artículo",Restricción gramatical de salidas,2026-11-30
-xgrammar,https://proceedings.mlsys.org/paper_files/paper/2025/hash/5c20ca4b0b20b0bd2f1d839dc605e70f-Abstract-Conference.html,https://proceedings.mlsys.org/paper_files/paper/2025/file/5c20ca4b0b20b0bd2f1d839dc605e70f-Paper-Conference.pdf,Artículo publicado; orden de autores tomado del PDF,Eficiencia de decodificación estructurada,2026-11-30
 deepseek,https://arxiv.org/abs/2501.12948,https://arxiv.org/abs/2501.12948,Informe técnico; autor colectivo y colaboradores,Entrenamiento de razonamiento; la etiqueta 8B se identifica por ficha y digest,2026-11-30
 qwen4,https://huggingface.co/Qwen/Qwen3.5-4B,https://huggingface.co/Qwen/Qwen3.5-4B,Ficha oficial,Identidad de la familia; digest experimental en protocolo,2026-11-30
 qwen9,https://huggingface.co/Qwen/Qwen3.5-9B,https://huggingface.co/Qwen/Qwen3.5-9B,Ficha oficial,Identidad de la familia; digest experimental en protocolo,2026-11-30
@@ -19,3 +16,7 @@ ollamads,https://ollama.com/library/deepseek-r1:8b,https://ollama.com/library/de
 ollamastruct,https://docs.ollama.com/capabilities/structured-outputs,https://docs.ollama.com/capabilities/structured-outputs,Documentación oficial consultada,Solicitud de JSON Schema,2026-11-30
 ollamathink,https://docs.ollama.com/capabilities/thinking,https://docs.ollama.com/capabilities/thinking,Documentación oficial consultada,Separación de canales y limitaciones de think=false,2026-11-30
 postgres,https://www.postgresql.org/docs/18/ddl-constraints.html,https://www.postgresql.org/docs/18/ddl-constraints.html,Documentación oficial versionada,Restricciones PK UNIQUE FK,2026-11-30
+armstrong1974,https://dblp.org/rec/conf/ifip/Armstrong74.html,https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-284.pdf,Ficha bibliográfica y cita en un informe académico,Origen de las reglas de inferencia de DF,2026-12-05
+maier1980,https://doi.org/10.1145/322217.322223,https://web.cecs.pdx.edu/~maier/TheoryBook/MAIER/BIBLIO.pdf,Metadatos editoriales y bibliografía del autor,Coberturas de dependencias funcionales,2026-12-05
+fill2023,https://emisa-journal.org/emisa/article/view/318,https://emisa-journal.org/emisa/article/download/318/200,Artículo original,Experimentos con modelos de lenguaje en modelado conceptual,2026-12-05
+foundations1995,https://webdam.di.ens.fr/Alice/,https://webdam.di.ens.fr/Alice/,Sitio de los autores y capítulos 8 y 11,Dependencias y diseño relacional,2026-12-05

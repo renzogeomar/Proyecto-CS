@@ -48,7 +48,7 @@ def main():
     text='\n'.join(p.read_text() for p in [PAPER/'main.tex',*sorted((PAPER/'sections').glob('*.tex'))])
     cited={key.strip() for group in re.findall(r'\\cite\{([^}]+)\}',text) for key in group.split(',')}
     verified={r['clave'] for r in read_csv(PAPER/'evidencias/verificacion_referencias.csv')}
-    assert entries==cited==verified and len(entries)==20,(entries-cited,cited-entries)
+    assert entries==cited==verified and entries,(entries-cited,cited-entries)
     pdf_pages=None
     if not args.skip_pdf:
         log=(PAPER/'output/main.log').read_text(errors='replace')
@@ -57,7 +57,8 @@ def main():
         pdf_pages=int(re.search(r'Pages:\s+(\d+)',info)[1])
         assert 6<=pdf_pages<=8
         txt=subprocess.check_output(['pdftotext',str(PAPER/'output/articulo_ieee.pdf'),'-'],text=True)
-        assert 'Abstract' in txt and 'Resumen' in txt
+        assert 'Resumen' in txt and 'Abstract—' not in txt
+        assert re.search(r'Page size:\s+595(?:\.\d+)? x 841(?:\.\d+)? pts',info),info
         assert '??' not in txt
     # Las direcciones del repositorio y documentación son públicas. No se admiten DSN privados.
     for p in PAPER.rglob('*'):

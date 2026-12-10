@@ -41,6 +41,27 @@ def derive_foreign_keys(tables):
     return references
 
 
+def declared_foreign_keys(tables, references):
+    """Verifica los extremos y conserva el orden de cada par de columnas."""
+    by_name = {table["name"]: table for table in tables}
+    validated = []
+    seen = set()
+    for fk in references:
+        source = by_name.get(fk["source_table"])
+        target = by_name.get(fk["target_table"])
+        local = names(fk["columns"])
+        remote = names(fk["referenced_columns"])
+        if (source is None or target is None or not local or len(local) != len(remote)
+                or not set(local) <= set(source["columns"]) or set(remote) != set(target["primary_key"])):
+            raise ModelError(f"Clave foránea declarada no coincide con las columnas o la PK de destino: {fk}")
+        identity = (source["name"], target["name"], tuple(sorted(zip(local, remote))))
+        if identity in seen:
+            raise ModelError(f"Clave foránea declarada repetida: {fk}")
+        seen.add(identity)
+        validated.append({**fk, "columns": local, "referenced_columns": remote, "fk_origin": "explicit_mapping"})
+    return validated
+
+
 def _reference_cycles(references):
     graph = defaultdict(set)
     for fk in references:
@@ -86,7 +107,7 @@ def _relationship_warnings(references, relationships, primary_keys, alternate_ke
     return warnings
 
 
-def compile_ddl(tables, dictionary, coder=None, *, audit=None, relationships=()):
+def compile_ddl(tables, dictionary, coder=None, *, audit=None, relationships=(), foreign_keys=None):
     catalog = {c["name"]: c for c in dictionary}
     names(c["name"] for c in dictionary)
     proposals = (coder or {}).get("column_types", {})
@@ -101,7 +122,8 @@ def compile_ddl(tables, dictionary, coder=None, *, audit=None, relationships=())
             raise ModelError(f"Tipo de diccionario no permitido: {name}={column['type']}")
 
     candidate_keys = audited_candidate_keys(tables, audit) if audit is not None else {}
-    references = derive_foreign_keys(tables)
+    references = (derive_foreign_keys(tables) if foreign_keys is None
+                  else declared_foreign_keys(tables, foreign_keys))
     cycles = _reference_cycles(references)
     warnings = [f"Ciclo de claves foráneas entre: {', '.join(cycle)}" for cycle in cycles]
 

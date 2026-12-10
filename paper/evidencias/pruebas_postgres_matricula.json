@@ -1,0 +1,46 @@
+[
+  {
+    "label": "profesor v\u00e1lido",
+    "sqlstate": null,
+    "affected": 1,
+    "passed": true
+  },
+  {
+    "label": "estudiante v\u00e1lido",
+    "sqlstate": null,
+    "affected": 1,
+    "passed": true
+  },
+  {
+    "label": "curso v\u00e1lido",
+    "sqlstate": null,
+    "affected": 1,
+    "passed": true
+  },
+  {
+    "label": "matr\u00edcula v\u00e1lida",
+    "sqlstate": null,
+    "affected": 1,
+    "passed": true
+  },
+  {
+    "label": "PK compuesta duplicada",
+    "sqlstate": "23505",
+    "passed": true
+  },
+  {
+    "label": "FK hu\u00e9rfana",
+    "sqlstate": "23503",
+    "passed": true
+  },
+  {
+    "label": "nota nula",
+    "sqlstate": "23502",
+    "passed": true
+  },
+  {
+    "label": "borrado de curso referenciado",
+    "sqlstate": "23001",
+    "passed": true
+  }
+]

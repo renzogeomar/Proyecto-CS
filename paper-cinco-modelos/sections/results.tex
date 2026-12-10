@@ -1,0 +1,80 @@
+\section{Resultados}
+\subsection{Piloto y latencia}
+La Tabla~\ref{tab:pilot} reúne \RunCount{} intentos de 90, con \QualityCount{} de los 30 registros de calidad previstos. La mediana de tiempo incluye los intentos terminados, también los rechazados. La columna DDL cuenta las ejecuciones aceptadas por PostgreSQL en los tres tipos de prueba.
+
+\begin{table}[t]
+\caption{Calidad, DDL y latencia por modelo}
+\label{tab:pilot}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Modelo & Intentos & Calidad & DDL & Mediana (s) \\
+\midrule
+\input{generated/resultados}
+\end{tabular}
+\end{table}
+
+En total, 16 de los 30 diseños del bloque de calidad cumplieron el criterio integral. En Single lo cumplieron 6 de 15 y en Multi, 10 de 15. PostgreSQL ejecutó el DDL en 68 de los 90 intentos del piloto. Esa cifra incluye diseños con diferencias respecto de la referencia. Gemma, por ejemplo, produjo 12 DDL ejecutables y no alcanzó el criterio integral en ninguna de sus seis pruebas de calidad.
+
+Qwen 3.5 4B alcanzó el criterio integral en sus seis pruebas de calidad. Qwen 3.5 9B lo alcanzó en cinco. El auditor rechazó tres intentos de este último modelo por una clave primaria incompatible con las dependencias de la tabla. Los tres registros proceden de la misma combinación de caso y modo. Llama 3.1 8B llegó al tope de 1536 tokens en cuatro ejecuciones Single de pedidos o citas y el modelador interrumpió esas generaciones.
+
+\begin{table}[t]
+\caption{Mediana de warm menos cold en pares aceptados}
+\label{tab:latency}
+\centering\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Modelo & Single (s, $n$) & Multi (s, $n$) \\
+\midrule
+\input{generated/latencias}
+\end{tabular}
+\end{table}
+
+De los 30 pares cold/warm, 16 cumplieron el criterio integral en ambas condiciones. En esos 16, warm redujo el tiempo de diseño entre 1,44 y 17,77 s, con una reducción mediana de 4,70 s. La Tabla~\ref{tab:latency} muestra cuántas parejas aportó cada modelo y modo. El análisis de calidad usa las ejecuciones de calidad de la Tabla~\ref{tab:pilot}. Los pares se usaron para estimar la diferencia de tiempo.
+
+En estos mismos pares, la diferencia mediana warm menos cold fue de $-4{,}67$ s para la carga que reporta Ollama y de $0{,}07$ s para la generación de tokens. Esta descomposición ayuda a distinguir el tiempo de cargar el modelo del tiempo que emplea en producir la salida.
+
+\subsection{Síntesis a partir de las mismas DF}
+En 12 de las 15 ejecuciones de calidad de Single recuperamos una propuesta estructurada. Mantuvimos fijos sus atributos y DF, sintetizamos las tablas con el algoritmo y auditamos ambos diseños contra esas mismas reglas. Los 12 diseños sintetizados pasaron la auditoría interna, frente a seis de los diseños directos. Con las DF ya fijadas, la diferencia corresponde al procedimiento que descompone el esquema. La comparación con las DF de referencia mide por separado cuánto recuperó el modelo del enunciado.
+
+\subsection{Semillas, extracción y claves}
+Con temperatura 0,3, el criterio integral se cumplió en \SeedPassCount{} de \SeedRunCount{} intentos. En \ChangedSeedPairs{} de los \TotalSeedPairs{} pares de una misma combinación de caso, modelo y modo, el resultado integral cambió entre las semillas 11 y 23. Las dos pruebas comparten el enunciado.
+
+\begin{table}[t]
+\caption{DF y FK en las pruebas de calidad de los casos originales}
+\label{tab:extraction}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Dependencias funcionales} & \multicolumn{3}{c}{Claves foráneas} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Modelo & Equiv. & $P$ & $C$ & $n$ & $P$ & $C$ \\
+\midrule
+\input{generated/extraccion}
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:extraction} reúne la ejecución de calidad del piloto y las dos semillas adicionales. Equiv. indica cuántos conjuntos de DF fueron lógicamente equivalentes entre los que se pudieron evaluar. $P$ y $C$ son la precisión y la cobertura promedio por intento evaluado. Para las DF empleamos el cotejo literal en estas dos columnas. Para las FK, $n$ indica cuántos esquemas aportaron una medición.
+
+En citas clínicas, Llama 3.1 8B agotó los 1536 tokens y la respuesta quedó truncada. Con 3072, devolvió un JSON interpretable en 2432 tokens y el validador detectó atributos fuera del universo declarado. En pedidos, el primer intento produjo DDL ejecutable y el segundo fue rechazado por una clave primaria incompatible con sus DF. El contraste identifica causas de rechazo en dos enunciados.
+
+\subsection{Restricciones con datos}
+Además de ejecutar el DDL, probamos sus restricciones con inserciones válidas e inválidas sobre un esquema de cada caso original. PostgreSQL respondió como se esperaba en 25 de 25 comprobaciones. Un esquema de control permitió verificar dos comportamientos adicionales de una clave candidata alternativa declarada con \code{UNIQUE}.
+
+\subsection{Muestra externa de RSchema}
+La muestra externa cuenta con \ExternalRunCount{} de 60 registros. PostgreSQL ejecutó \ExternalDDLCount{} DDL. El criterio integral se pudo aplicar a \ExternalEligibleCount{} de esos registros y se cumplió en \ExternalIntegralCount{}. Los resultados se interpretan frente a las referencias disponibles para esta muestra.
+
+\begin{table}[t]
+\caption{Tablas y claves foráneas con Qwen 3.5 4B en RSchema}
+\label{tab:baseline}
+\centering\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Flujo & Esquemas & $F_1$ tablas & $F_1$ FK \\
+\midrule
+\input{generated/comparacion-rschema}
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:baseline} muestra la proporción de intentos que devolvieron un esquema evaluable y el $F_1$ medio por intento. Los \SchemaAgentCount{} intentos de SchemaAgent quedaron registrados; ninguno devolvió un esquema evaluable: en cinco la conversión de la respuesta a JSON falló y en el restante el diseño superó el límite de tiempo de 1200~s.

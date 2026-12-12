@@ -1,0 +1,5 @@
+slot,record_status,run_status,proposal_status,accepted_design,formal_rejection,fd_status,fd_literal_precision,fd_literal_recall,fd_entailment_precision,fd_entailment_recall,fd_equivalent,local_3nf,local_lossless,ddl_compiled,source_sha256
+deepseek-standard-1536-single,recorded,error,absent,False,False,prediction_absent,,,,,,,,False,943276967f6a564b96b49c234983d2b3c61ea6a0bed33dd876d612a7c3e86c8c
+deepseek-standard-8192-single,recorded,error,rejected_trace,False,True,evaluable,1.0,0.8,1.0,0.8,False,False,False,False,4cc56f5161090dd4d550123863915c8e7b633444c4002d7fa424e037f9f2af01
+deepseek-raw-prefill-1536-single,recorded,ok,accepted,True,False,evaluable,1.0,1.0,1.0,1.0,True,True,True,True,a56bde77661f01e803dd1b5d0c72c2d07b7998bb2b48a45b758d0ec061bf1f1b
+deepseek-raw-prefill-8192-single,recorded,ok,accepted,True,False,evaluable,1.0,1.0,1.0,1.0,True,True,True,True,b27e0d9b250d04f5592a475151954a7ce8fae26df2c73fed17a1ad9ab28ec7ba

@@ -1,0 +1,13 @@
+{
+  "generated_utc": "2026-12-06T02:11:10.370869+00:00",
+  "files": {
+    "ablacion_retrospectiva.csv": "fa3f9e3923e7a461a33fcf54f0cffb1b7310c913c41451906d3fc7aed73a2f24",
+    "baseline_referencia.json": "0ff7ec8491e34360b7628597e99440c618e08333804f047dfdbff5040c3686bf",
+    "calidad_r1.csv": "8a4af4e32aced70b37a5b310818fe705091e4ee1077a0cf326d66049729a5986",
+    "df_equivalencia.csv": "bbb8894c3a0d36b28f5ff9ed1d63f6903c13ac8b6f6ea2998805099a51146150",
+    "fk_evaluacion.csv": "251a1dcb38fbfb85e8bbfc189c67c4ebd7de1aa214d6789c7cf98f0b7dc26357",
+    "informe.md": "5dd4720bc177d7020f5e1b6db9b24d43112d6249f761ca8678d4d450cba76335",
+    "resultados_por_ejecucion.csv": "3c66070269e43feeb5b1cbd1d2172025253348469b462520f228c582e1799d07",
+    "resumen.json": "88c7a0c7d644886623c29df800679fa625dda57fb08c70cf0c80576a6ed51372"
+  }
+}

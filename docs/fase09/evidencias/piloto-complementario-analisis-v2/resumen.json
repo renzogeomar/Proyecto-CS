@@ -1,0 +1,11 @@
+{
+  "plan_sha256": "c720a7451631a2728d4e5ac315b12ad35cd22fa5fd8558bcd3d8a654ee9fa4c2",
+  "conditions": 6,
+  "attempt_records": 8,
+  "complete_selected": 6,
+  "manual_cancellations": 1,
+  "automatic_monitor_cancellations": 1,
+  "incidences_without_inference": 2,
+  "selection_rule": "earliest accepted design with compiled DDL per fixed condition, never fastest",
+  "pilot_scored_in_quality_campaign": false
+}

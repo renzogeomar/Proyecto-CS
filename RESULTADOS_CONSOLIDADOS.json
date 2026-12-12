@@ -1,0 +1,353 @@
+{
+  "fase": "09",
+  "A_historico_v1": {
+    "runs": 68,
+    "states": 68,
+    "files": 408,
+    "repetitions": {
+      "1": 48,
+      "2": 20
+    },
+    "integral_success_v1": 43,
+    "integral_by_repetition_v1": {
+      "1": 32,
+      "2": 11
+    },
+    "historical_commit": "f6bba9deae2b36911f796329687e200912bf3325",
+    "puestos_planificados": 144
+  },
+  "B_reanalisis_v2": {
+    "referencia": "docs/fase09/evidencias/reanalisis-v1/resumen.json",
+    "evaluator_version": "2.0.0",
+    "recoverable_fds": 51,
+    "no_final_json": 17,
+    "compiled_ddl": 43,
+    "quality_r1_cells": 24,
+    "quality_r1_integral_success": 16,
+    "fd_equivalent": 47,
+    "fk_exact": 43,
+    "agregados_por_celda": {
+      "attempts": 68,
+      "unique_cells": 36,
+      "distinct_combinations": 24,
+      "r1_cells": 24,
+      "r1_success": 16,
+      "fd_evaluable_attempts": 51,
+      "fd_equivalent_attempts": 47,
+      "fd_equivalent_all_attempts_rate": 0.6911764705882353,
+      "fd_equivalent_evaluable_rate": 0.9215686274509803,
+      "discordant_cells": 0,
+      "artifact_mismatch_cells": 0,
+      "discordant_distinct_combinations": 0,
+      "artifact_mismatch_distinct_combinations": 0
+    }
+  },
+  "C_pilotos": {
+    "deepseek_1800": {
+      "slots": 4,
+      "accepted": 2,
+      "formal_rejections": 1,
+      "generation_failures": 1,
+      "raw_artifacts_identical": true,
+      "raw_artifact_sha256": "2326f8bd7a9fbb608580def34fa7a7be3e1a716814cb607dfbfc63a7840271e1",
+      "source_sha256": {
+        "deepseek-standard-1536-single": "943276967f6a564b96b49c234983d2b3c61ea6a0bed33dd876d612a7c3e86c8c",
+        "deepseek-standard-8192-single": "4cc56f5161090dd4d550123863915c8e7b633444c4002d7fa424e037f9f2af01",
+        "deepseek-raw-prefill-1536-single": "a56bde77661f01e803dd1b5d0c72c2d07b7998bb2b48a45b758d0ec061bf1f1b",
+        "deepseek-raw-prefill-8192-single": "b27e0d9b250d04f5592a475151954a7ce8fae26df2c73fed17a1ad9ab28ec7ba"
+      }
+    },
+    "complementario": {
+      "plan_sha256": "c720a7451631a2728d4e5ac315b12ad35cd22fa5fd8558bcd3d8a654ee9fa4c2",
+      "conditions": 6,
+      "attempt_records": 8,
+      "complete_selected": 6,
+      "manual_cancellations": 1,
+      "automatic_monitor_cancellations": 1,
+      "incidences_without_inference": 2,
+      "selection_rule": "earliest accepted design with compiled DDL per fixed condition, never fastest",
+      "pilot_scored_in_quality_campaign": false
+    }
+  },
+  "D_postgresql_archivado": {
+    "sql-local": [
+      {
+        "registro": "citas_clinica.json",
+        "sha256": "647feb837ec4fd46f57c76734e59f803956c2fc02379699b0cc77d2f12def0ae",
+        "version": "18.7",
+        "operaciones": 8,
+        "operaciones_aprobadas": 7,
+        "aprobado": false,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "matricula_universitaria.json",
+        "sha256": "31a9e18fcd1a15e5dbf748e44e7994e2eaaffa7501f45abb2dfa5efcfd49ca45",
+        "version": "18.7",
+        "operaciones": 7,
+        "operaciones_aprobadas": 7,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "pedidos_tienda.json",
+        "sha256": "7791909d12a17f801fe55eb64ee6c9db09f1affcdebcfcc2dd3a26a1b58fae55",
+        "version": "18.7",
+        "operaciones": 7,
+        "operaciones_aprobadas": 6,
+        "aprobado": false,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      }
+    ],
+    "sql-local-v2": [
+      {
+        "registro": "citas_clinica.json",
+        "sha256": "3ac13315667dd7662471f356340097e5a09ada61d98758663d474717ba491460",
+        "version": "18.7",
+        "operaciones": 8,
+        "operaciones_aprobadas": 8,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "matricula_universitaria.json",
+        "sha256": "83d116c1035e0f8354d8cb1b6ddfd7ca2bdea6441865926fd2b0d274a3b566a9",
+        "version": "18.7",
+        "operaciones": 7,
+        "operaciones_aprobadas": 7,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "pedidos_tienda.json",
+        "sha256": "d850fcd5bfeebe5a05f4ee4c92e91f88cd171e2cfbbcae2c9265f7e7c747054e",
+        "version": "18.7",
+        "operaciones": 7,
+        "operaciones_aprobadas": 7,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      }
+    ],
+    "sql-raw-1800-local-v1": [
+      {
+        "registro": "deepseek-raw-prefill-1536-single.json",
+        "sha256": "de3642696800183c1ac39575cb8aed5f046808fcee2eba40ce88af8a97de962d",
+        "version": "18.7",
+        "operaciones": 8,
+        "operaciones_aprobadas": 8,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "deepseek-raw-prefill-8192-single.json",
+        "sha256": "7551b2ee8a7dc80e9c4fb138392e8a2a3f4b405a8c64e9297e26362d0c922961",
+        "version": "18.7",
+        "operaciones": 8,
+        "operaciones_aprobadas": 8,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      }
+    ],
+    "sql-complementario-local-v1": [
+      {
+        "registro": "viabilidad-deepseek-raw-multi-42.json",
+        "sha256": "3620abbb8687bd60afcae3d24185bae749971e544cce474ea9986c48bea6977e",
+        "version": "18.7",
+        "operaciones": 12,
+        "operaciones_aprobadas": 12,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "viabilidad-deepseek-standard-multi-42.json",
+        "sha256": "a3ef2a64e063fec9ba532087e3cb26ba9758aae73508683deb2d0b3dd2bc81c8",
+        "version": "18.7",
+        "operaciones": 13,
+        "operaciones_aprobadas": 13,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "viabilidad-qwen4b-multi-42.json",
+        "sha256": "4a4900dea323f5caee2e0ce78e7fdc040abf517f8e4d5accbb2c5a5cce543853",
+        "version": "18.7",
+        "operaciones": 13,
+        "operaciones_aprobadas": 13,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "viabilidad-qwen4b-single-42.json",
+        "sha256": "7afe9381d511fad0e2c25f9ebe5ce2e7d88ec4fdaff8e39d426df7d0b85a3636",
+        "version": "18.7",
+        "operaciones": 13,
+        "operaciones_aprobadas": 13,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "viabilidad-qwen9b-multi-42.json",
+        "sha256": "29616120b8fe507ee5d433262f9810941b3b97cce1160400486187859d980536",
+        "version": "18.7",
+        "operaciones": 12,
+        "operaciones_aprobadas": 12,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      },
+      {
+        "registro": "viabilidad-qwen9b-single-42.json",
+        "sha256": "be7fe30afb7f88d8aff950e0e7dea52af60e4b82c112721fe5d21f9e371e45a6",
+        "version": "18.7",
+        "operaciones": 12,
+        "operaciones_aprobadas": 12,
+        "aprobado": true,
+        "rollback": true,
+        "esquema_ausente_despues": true
+      }
+    ]
+  },
+  "E_cinco_modelos": {
+    "piloto_calidad": {
+      "registros": 30,
+      "ddl_aprobados": 20,
+      "integrales_elegibles": 30,
+      "integrales_aprobados": 14
+    },
+    "bloques": {
+      "preliminar-gpu-libre-20261206": {
+        "registros": 36,
+        "ddl_aprobados": 29,
+        "integrales_elegibles": 36,
+        "integrales_aprobados": 29
+      },
+      "preliminar-tres-modelos": {
+        "registros": 54,
+        "ddl_aprobados": 29,
+        "integrales_elegibles": 54,
+        "integrales_aprobados": 13
+      },
+      "campana-semillas": {
+        "registros": 60,
+        "ddl_aprobados": 38,
+        "integrales_elegibles": 60,
+        "integrales_aprobados": 30
+      },
+      "campana-presupuesto-1536": {
+        "registros": 2,
+        "ddl_aprobados": 0,
+        "integrales_elegibles": 2,
+        "integrales_aprobados": 0
+      },
+      "campana-presupuesto-3072": {
+        "registros": 2,
+        "ddl_aprobados": 0,
+        "integrales_elegibles": 2,
+        "integrales_aprobados": 0
+      },
+      "preflight": {
+        "registros": 1,
+        "ddl_aprobados": 1,
+        "integrales_elegibles": 1,
+        "integrales_aprobados": 1
+      }
+    }
+  },
+  "F_rschema_pares": {
+    "final": {
+      "registros": 60,
+      "ddl_aprobados": 31,
+      "integrales_elegibles": 30,
+      "integrales_aprobados": 0
+    },
+    "historico_limpio": {
+      "runs": 20,
+      "integrales": 0,
+      "aplicables": 12,
+      "ddl_ok": 15,
+      "segundos": 2264.2
+    },
+    "exclusion_y_reemplazos": {
+      "puestos_originales": [
+        21,
+        22,
+        23
+      ],
+      "fuente": ".revision/LIMPIEZA-20261212.md",
+      "registros_originales_localizados": 0,
+      "registros_finales_en_puestos_reutilizados": [
+        {
+          "puesto": 21,
+          "inicio_utc": "2026-12-12T13:45:15.840958+00:00",
+          "estado": "error",
+          "muestras_recursos": 158,
+          "pid_documentado_detectado": false
+        },
+        {
+          "puesto": 22,
+          "inicio_utc": "2026-12-12T13:47:58.962126+00:00",
+          "estado": "ok",
+          "muestras_recursos": 218,
+          "pid_documentado_detectado": false
+        },
+        {
+          "puesto": 23,
+          "inicio_utc": "2026-12-12T13:51:42.779858+00:00",
+          "estado": "error",
+          "muestras_recursos": 119,
+          "pid_documentado_detectado": false
+        }
+      ],
+      "registros_finales_con_pids_documentados": 0
+    }
+  },
+  "G_schemaagent": {
+    "resumen_congelado": {
+      "runs": 6,
+      "ok": 0,
+      "outcomes": {
+        "timeout": 1,
+        "no_schema": 5
+      },
+      "relation_f1": null,
+      "fk_f1": null
+    },
+    "plan_reintento": 6,
+    "json_reintento": 2,
+    "estados_reintento": {
+      "timeout": 1,
+      "runner_error": 1
+    },
+    "trazas_execution_log": 5,
+    "trazas_vinculadas_por_json": 2
+  },
+  "H_v2_suspendida": {
+    "reporte_del_investigador": {
+      "puestos": 13,
+      "aceptados_formalmente": 4,
+      "rechazados": 7,
+      "cancelados_seguridad": 2
+    },
+    "trazas_individuales_atribuibles_al_corte_de_13_localizadas": 0,
+    "resumen_original_de_terminal_localizado": false,
+    "primer_puesto_historico_fase081": {
+      "resultados_individuales": 1,
+      "estado": "rechazado",
+      "codigo": "attributes_outside_universe",
+      "monitor_seguridad_efectivo": false,
+      "pertenencia_al_corte_de_13": null
+    }
+  }
+}

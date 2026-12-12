@@ -1,0 +1,386 @@
+{
+  "evaluator_version": "2.0.0",
+  "generated_utc": "2026-12-06T02:11:10.370869+00:00",
+  "v1_integrity": {
+    "runs": 68,
+    "states": 68,
+    "files": 408,
+    "repetitions": {
+      "1": 48,
+      "2": 20
+    },
+    "integral_success_v1": 43,
+    "integral_by_repetition_v1": {
+      "1": 32,
+      "2": 11
+    },
+    "historical_commit": "f6bba9deae2b36911f796329687e200912bf3325"
+  },
+  "analysis_head_commit": "d91dd55e73ab22ea76b454094fa24f125581c2ee",
+  "head_is_historical_commit": false,
+  "recoverable_fds": 51,
+  "no_final_json": 17,
+  "compiled_ddl": 43,
+  "quality_r1_cells": 24,
+  "quality_r1_concordant": 24,
+  "quality_r1_integral_success": 16,
+  "quality_r1_by_configuration": {
+    "deepseek-estandar": {
+      "cells": 6,
+      "success": 0
+    },
+    "deepseek-raw": {
+      "cells": 6,
+      "success": 5
+    },
+    "qwen4b": {
+      "cells": 6,
+      "success": 6
+    },
+    "qwen9b": {
+      "cells": 6,
+      "success": 5
+    }
+  },
+  "r2_concordant": 20,
+  "r2_total": 20,
+  "fd_status_counts": {
+    "evaluable": 51,
+    "prediction_absent": 17
+  },
+  "fd_equivalent": 47,
+  "fd_not_equivalent": 4,
+  "fk_status_counts": {
+    "evaluable": 43,
+    "prediction_absent": 25
+  },
+  "fk_exact": 43,
+  "ablation_status_counts": {
+    "evaluable": 24,
+    "not_evaluable": 8
+  },
+  "ablation_original_3nf": 20,
+  "ablation_synthesis_3nf": 24,
+  "qwen9b_pedidos_single": {
+    "run_id": "run_20261130T050344_118297Z_81_um6yc",
+    "reference_rules": [
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "dependent": [
+          "customer_id",
+          "order_date"
+        ]
+      },
+      {
+        "determinant": [
+          "customer_id"
+        ],
+        "dependent": [
+          "customer_name"
+        ]
+      },
+      {
+        "determinant": [
+          "product_id"
+        ],
+        "dependent": [
+          "product_name",
+          "unit_price"
+        ]
+      },
+      {
+        "determinant": [
+          "order_id",
+          "product_id"
+        ],
+        "dependent": [
+          "quantity"
+        ]
+      }
+    ],
+    "inferred_rules": [
+      {
+        "determinant": [
+          "order_id",
+          "customer_id"
+        ],
+        "dependent": [
+          "order_date"
+        ]
+      },
+      {
+        "determinant": [
+          "customer_id"
+        ],
+        "dependent": [
+          "customer_name"
+        ]
+      },
+      {
+        "determinant": [
+          "product_id"
+        ],
+        "dependent": [
+          "product_name",
+          "unit_price"
+        ]
+      },
+      {
+        "determinant": [
+          "order_id",
+          "product_id"
+        ],
+        "dependent": [
+          "quantity"
+        ]
+      }
+    ],
+    "closures": [
+      {
+        "determinant": [
+          "customer_id"
+        ],
+        "reference": [
+          "customer_id",
+          "customer_name"
+        ],
+        "inferred": [
+          "customer_id",
+          "customer_name"
+        ]
+      },
+      {
+        "determinant": [
+          "customer_id",
+          "order_id"
+        ],
+        "reference": [
+          "customer_id",
+          "customer_name",
+          "order_date",
+          "order_id"
+        ],
+        "inferred": [
+          "customer_id",
+          "customer_name",
+          "order_date",
+          "order_id"
+        ]
+      },
+      {
+        "determinant": [
+          "order_id"
+        ],
+        "reference": [
+          "customer_id",
+          "customer_name",
+          "order_date",
+          "order_id"
+        ],
+        "inferred": [
+          "order_id"
+        ]
+      },
+      {
+        "determinant": [
+          "order_id",
+          "product_id"
+        ],
+        "reference": [
+          "customer_id",
+          "customer_name",
+          "order_date",
+          "order_id",
+          "product_id",
+          "product_name",
+          "quantity",
+          "unit_price"
+        ],
+        "inferred": [
+          "order_id",
+          "product_id",
+          "product_name",
+          "quantity",
+          "unit_price"
+        ]
+      },
+      {
+        "determinant": [
+          "product_id"
+        ],
+        "reference": [
+          "product_id",
+          "product_name",
+          "unit_price"
+        ],
+        "inferred": [
+          "product_id",
+          "product_name",
+          "unit_price"
+        ]
+      }
+    ],
+    "evaluation": {
+      "status": "evaluable",
+      "version": "2.0.0",
+      "reference_rules": [
+        {
+          "determinant": [
+            "customer_id"
+          ],
+          "dependent": "customer_name"
+        },
+        {
+          "determinant": [
+            "order_id"
+          ],
+          "dependent": "customer_id"
+        },
+        {
+          "determinant": [
+            "order_id"
+          ],
+          "dependent": "order_date"
+        },
+        {
+          "determinant": [
+            "order_id",
+            "product_id"
+          ],
+          "dependent": "quantity"
+        },
+        {
+          "determinant": [
+            "product_id"
+          ],
+          "dependent": "product_name"
+        },
+        {
+          "determinant": [
+            "product_id"
+          ],
+          "dependent": "unit_price"
+        }
+      ],
+      "predicted_rules": [
+        {
+          "determinant": [
+            "customer_id"
+          ],
+          "dependent": "customer_name"
+        },
+        {
+          "determinant": [
+            "customer_id",
+            "order_id"
+          ],
+          "dependent": "order_date"
+        },
+        {
+          "determinant": [
+            "order_id",
+            "product_id"
+          ],
+          "dependent": "quantity"
+        },
+        {
+          "determinant": [
+            "product_id"
+          ],
+          "dependent": "product_name"
+        },
+        {
+          "determinant": [
+            "product_id"
+          ],
+          "dependent": "unit_price"
+        }
+      ],
+      "reference_count": 6,
+      "predicted_count": 5,
+      "literal_precision": 0.8,
+      "literal_recall": 0.6666666666666666,
+      "entailment_precision": 1.0,
+      "entailment_recall": 0.6666666666666666,
+      "equivalent": false,
+      "predicted_implied": [
+        {
+          "determinant": [
+            "customer_id"
+          ],
+          "dependent": "customer_name"
+        },
+        {
+          "determinant": [
+            "customer_id",
+            "order_id"
+          ],
+          "dependent": "order_date"
+        },
+        {
+          "determinant": [
+            "order_id",
+            "product_id"
+          ],
+          "dependent": "quantity"
+        },
+        {
+          "determinant": [
+            "product_id"
+          ],
+          "dependent": "product_name"
+        },
+        {
+          "determinant": [
+            "product_id"
+          ],
+          "dependent": "unit_price"
+        }
+      ],
+      "predicted_not_implied": [],
+      "reference_implied": [
+        {
+          "determinant": [
+            "customer_id"
+          ],
+          "dependent": "customer_name"
+        },
+        {
+          "determinant": [
+            "order_id",
+            "product_id"
+          ],
+          "dependent": "quantity"
+        },
+        {
+          "determinant": [
+            "product_id"
+          ],
+          "dependent": "product_name"
+        },
+        {
+          "determinant": [
+            "product_id"
+          ],
+          "dependent": "unit_price"
+        }
+      ],
+      "reference_not_implied": [
+        {
+          "determinant": [
+            "order_id"
+          ],
+          "dependent": "customer_id"
+        },
+        {
+          "determinant": [
+            "order_id"
+          ],
+          "dependent": "order_date"
+        }
+      ]
+    }
+  }
+}

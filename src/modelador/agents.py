@@ -23,6 +23,21 @@ _COLUMN = _object({"name": _STR, "type": {"type": "string", "enum": sorted(ALLOW
 _COLUMN_DETAILS = _object({"type": {"type": "string", "enum": sorted(ALLOWED_TYPES)}, "nullable": {"type": "boolean"}, "description": _STR})
 ANALYST_SCHEMA = _object({"attributes": _STRINGS, "functional_dependencies": {"type": "array", "items": _FD}, "entities": {"type": "array", "items": _ENTITY},
                           "relationships": {"type": "array", "items": _RELATIONSHIP}, "assumptions": _STRINGS})
+_FOREIGN_KEYS = {"type": "array", "items": _object({
+    "source_table": _STR, "target_table": _STR, "columns": _STRINGS, "referenced_columns": _STRINGS,
+})}
+_FK_INSTRUCTION = (
+    " Incluye foreign_keys como una lista de objetos con source_table, target_table, columns y "
+    "referenced_columns. Escribe las columnas de ambos lados en el orden de correspondencia. "
+    "Usa solo tablas y columnas del esquema, apunta a la PK completa y devuelve [] si el enunciado "
+    "no sustenta ninguna referencia."
+)
+
+
+def _with_foreign_keys(schema, enabled):
+    return _object({**schema["properties"], "foreign_keys": _FOREIGN_KEYS}) if enabled else schema
+
+
 _TABLE = _object({"name": _STR, "columns": _STRINGS, "primary_key": _STRINGS})
 SINGLE_SCHEMA = _object({"attributes": _STRINGS, "functional_dependencies": {"type": "array", "items": _FD}, "tables": {"type": "array", "items": _TABLE}, "dictionary": {"type": "array", "items": _COLUMN}, "assumptions": _STRINGS})
 
@@ -210,13 +225,16 @@ def validate_dictionary_response(answer, attributes):
     return validate_dictionary({"columns": converted}, attributes)
 
 
-def coder_agent(call, tables, dictionary, feedback=None):
+def coder_agent(call, tables, dictionary, feedback=None, *, requirements=None):
     prompt = "Tablas aprobadas:\n" + json.dumps(tables, ensure_ascii=False) + "\n\nDiccionario:\n" + json.dumps(dictionary, ensure_ascii=False)
     if feedback:
         prompt += "\n\nCorrige la respuesta anterior: " + feedback
+    if requirements is not None:
+        prompt = "Requisitos de negocio:\n" + requirements + "\n\n" + prompt
     return call("coder", """Eres agente codificador PostgreSQL. Devuelve un objeto JSON con column_types y notes.
 column_types debe tener exactamente una clave por cada atributo del diccionario: usa el nombre real de cada columna, nunca un nombre de ejemplo.
-Elige exclusivamente TEXT, INTEGER, BIGINT, NUMERIC, BOOLEAN, DATE, TIMESTAMP o UUID. Conserva todas las tablas y claves suministradas. Tu propuesta será validada y convertida a DDL por un compilador determinista. No copies la entrada.""", prompt, coder_schema([item["name"] for item in dictionary]))
+Elige exclusivamente TEXT, INTEGER, BIGINT, NUMERIC, BOOLEAN, DATE, TIMESTAMP o UUID. Conserva todas las tablas y claves suministradas. Tu propuesta será validada y convertida a DDL por un compilador determinista. No copies la entrada.""" + (_FK_INSTRUCTION if requirements is not None else ""), prompt,
+                _with_foreign_keys(coder_schema([item["name"] for item in dictionary]), requirements is not None))
 
 
 def validate_dictionary(answer, attributes):
@@ -253,10 +271,11 @@ def validate_coder(answer, attributes):
     return answer
 
 
-def single_agent(call, requirements):
+def single_agent(call, requirements, *, explicit_foreign_keys=False):
     return call("single", """Diseña una base de datos PostgreSQL en 3FN a partir de requisitos. Devuelve SOLO JSON:
 {"attributes":["a"],"functional_dependencies":[{"determinant":["a"],"dependent":["b"]}],"tables":[{"name":"tabla","columns":["a","b"],"primary_key":["a"]}],"dictionary":[{"name":"a","type":"TEXT","nullable":false,"description":"..."}],"assumptions":["..."]}.
-Usa nombres snake_case y tipos TEXT, INTEGER, BIGINT, NUMERIC, BOOLEAN, DATE, TIMESTAMP o UUID. Incluye todos los atributos. No copies la entrada. No habrá reparación automática; esta es una línea base experimental de un solo agente.""", "Requisitos de negocio:\n\n" + requirements, SINGLE_SCHEMA)
+Usa nombres snake_case y tipos TEXT, INTEGER, BIGINT, NUMERIC, BOOLEAN, DATE, TIMESTAMP o UUID. Incluye todos los atributos. No copies la entrada. No habrá reparación automática; esta es una línea base experimental de un solo agente.""" + (_FK_INSTRUCTION if explicit_foreign_keys else ""),
+                "Requisitos de negocio:\n\n" + requirements, _with_foreign_keys(SINGLE_SCHEMA, explicit_foreign_keys))
 
 
 def validate_single_response(answer):

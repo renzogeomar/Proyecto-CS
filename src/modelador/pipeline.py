@@ -149,7 +149,7 @@ def _retry_stage(role, operation, trace, client, retries):
     raise failure
 
 
-def _design_multi(client, requirements, trace, retries, should_cancel, recovery):
+def _design_multi(client, requirements, trace, retries, should_cancel, recovery, explicit_foreign_keys):
     call = partial(_agent, client, trace, should_cancel=should_cancel, recovery=recovery)
 
     def analyze_and_audit(feedback):
@@ -169,10 +169,12 @@ def _design_multi(client, requirements, trace, retries, should_cancel, recovery)
     )
 
     def compile_artifact(coder=None):
-        return compile_ddl(tables, dictionary, coder, audit=audit, relationships=analysis["relationships"])
+        return compile_ddl(tables, dictionary, coder, audit=audit, relationships=analysis["relationships"],
+                           foreign_keys=coder["foreign_keys"] if explicit_foreign_keys and coder is not None else None)
 
     def code_and_render(feedback):
-        coder = validate_coder(coder_agent(call, tables, dictionary, feedback), analysis["attributes"])
+        coder = validate_coder(coder_agent(call, tables, dictionary, feedback,
+                        requirements=requirements if explicit_foreign_keys else None), analysis["attributes"])
         return coder, compile_artifact(coder)
 
     try:
@@ -188,8 +190,9 @@ def _design_multi(client, requirements, trace, retries, should_cancel, recovery)
             "coder_error": coder_error, "audit": audit, **sql_artifact}
 
 
-def _design_single(client, requirements, trace, should_cancel, recovery):
-    answer = single_agent(partial(_agent, client, trace, should_cancel=should_cancel, recovery=recovery), requirements)
+def _design_single(client, requirements, trace, should_cancel, recovery, explicit_foreign_keys):
+    answer = single_agent(partial(_agent, client, trace, should_cancel=should_cancel, recovery=recovery), requirements,
+                          explicit_foreign_keys=explicit_foreign_keys)
     try:
         attrs = validate_single_response(answer)
         dictionary = validate_dictionary({"columns": answer["dictionary"]}, attrs)
@@ -197,14 +200,15 @@ def _design_single(client, requirements, trace, should_cancel, recovery):
         audit = audit_model(attrs, answer["functional_dependencies"], answer["tables"])
         trace[-1]["design_audit"] = audit
         require_coverage(audit)
-        sql_artifact = compile_ddl(answer["tables"], dictionary, audit=audit)
+        sql_artifact = compile_ddl(answer["tables"], dictionary, audit=audit,
+                                   foreign_keys=answer["foreign_keys"] if explicit_foreign_keys else None)
         return {"analysis": {k: answer.get(k) for k in ("attributes", "functional_dependencies", "assumptions")}, "tables": answer["tables"], "dictionary": dictionary, "audit": audit, **sql_artifact}
     except (ModelError, KeyError, TypeError) as exc:
         _reject(trace, "single", exc)
         raise
 
 
-def design(requirements, client=None, mode="multi", retries=2, progress=None, *, should_cancel=None, recover_ollama_json=True):
+def design(requirements, client=None, mode="multi", retries=2, progress=None, *, should_cancel=None, recover_ollama_json=True, explicit_foreign_keys=False):
     if not isinstance(requirements, str) or not requirements.strip():
         raise ValueError("Los requisitos no pueden estar vacíos")
     if mode not in {"multi", "single"}:
@@ -231,8 +235,8 @@ def design(requirements, client=None, mode="multi", retries=2, progress=None, *,
         _check_cancel(should_cancel)
         if hasattr(client, "start_run"):
             client.start_run(requirements)
-        artifact = (_design_multi(client, requirements, trace, retries, should_cancel, recovery) if mode == "multi"
-                    else _design_single(client, requirements, trace, should_cancel, recovery))
+        artifact = (_design_multi(client, requirements, trace, retries, should_cancel, recovery, explicit_foreign_keys) if mode == "multi"
+                    else _design_single(client, requirements, trace, should_cancel, recovery, explicit_foreign_keys))
         _check_cancel(should_cancel)
         result["artifact"] = artifact
         result["status"] = "ok"

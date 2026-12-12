@@ -26,8 +26,9 @@ anterior (commit `64592ef`, Ollama 0.40.17).
 
   Están en `comandos/generar_tablas.sh` dentro del ZIP.
 - **Evidencia versionada.** Las ejecuciones crudas se guardan en `.revision/`
-  dentro del repositorio, no como asset externo. El ZIP de cortesía contiene
-  `MANIFEST.json` con el SHA-256 de cada archivo y se verifica con
+  dentro del repositorio, no como asset externo. El paquete consolidado está en
+  `docs/revision/resultados-revision-07-20261212.zip`; contiene `MANIFEST.json`
+  con el SHA-256 de cada archivo y se verifica con
   `python scripts/revision/package_evidence.py --verify <zip>`. No contiene modelos,
   entornos virtuales, credenciales ni datos internos de PostgreSQL.
 - **Auditoría de ramas.** `docs/revision/REVISION_RAMAS.md` documenta el estado de

@@ -1,0 +1,40 @@
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/sintesis.pdf}
+\caption{Auditoría emparejada de las doce propuestas evaluables de Single. Tres de los quince puestos de calidad quedaron fuera del contraste.}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/semillas.pdf}
+\caption{Éxitos integrales sobre tres casos por celda. S y M indican Single y Multi. La semilla 42 corresponde a temperatura cero, y 11 y 23 a temperatura 0,3.}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/latencia.pdf}
+\caption{Diferencias dentro de los trece pares aceptados en ambas condiciones. La mediana sobre los trece es $-6{,}98$ s.}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/externos.pdf}
+\caption{Criterios sobre RSchema. De los 31 DDL ejecutados, 29 aprobaron también la auditoría local. El criterio integral se evaluó en los 30 intentos elegibles.}\end{figure}
+
+\subsection{Control de interferencias}
+Durante el bloque externo, la monitorización detectó un proceso ajeno al experimento, junto con su proceso auxiliar, en la misma GPU. El registro de limpieza identifica los intentos originales 21 a 23 y un corte intermedio de veinte intentos, con quince DDL aprobados. Tras retirar los tres intentos, se reanudó el manifiesto en las mismas posiciones. Las tareas de los reemplazos coinciden con el plan y sus 495 muestras de recursos carecen de ambos PID. La comparación se apoya en la nota de exclusión y los registros posteriores conservados. Los tres archivos descartados quedaron fuera del respaldo. Esta decisión afecta la comparabilidad temporal y queda documentada con independencia del éxito del diseño.
+
+\subsection{Fidelidad externa y adaptación de SchemaAgent}
+Una FK puede asociar dos roles distintos de una misma entidad. Un cotejo basado solo en nombres puede perder un vínculo válido con alias diferentes o atribuir un vínculo por una coincidencia accidental. En los seis casos externos, las firmas de tablas y pares de columnas se compararon con la referencia publicada sin ajustar retrospectivamente las correspondencias. Una discrepancia puede indicar una omisión, una elección de clave diferente o una descomposición alternativa. El cero integral resume el resultado del criterio operativo. Determinar qué alternativas conservan la intención exige interpretar el requisito y adjudicar alineaciones de manera independiente.
+
+El resumen congelado de SchemaAgent declara seis intentos y ningún esquema puntuable. La carpeta de reintento conserva dos JSON individuales, un timeout y un error del lanzador, asociados a dos trazas. Hay cinco directorios con trazas, tres de ellos adicionales para el mismo caso, con incidencias de longitud de contexto. Las dos fuentes proceden de cortes distintos. La ausencia de esquemas puntuables impide comparar la calidad semántica de los métodos; el registro de problemas del adaptador caracteriza los límites de esta ejecución local.
+
+\section{Pilotos de diagnóstico}
+\subsection{DeepSeek y presupuesto de salida}
+El piloto mantuvo fijos los pesos de DeepSeek-R1 de 8B. Respecto al chat estándar, raw-prefill cambia la ruta de la API, la plantilla y el prefijo de razonamiento. La opción \code{think=false} expresa la configuración solicitada; los tokens consumidos y el canal final permiten interpretar su efecto real \cite{ollamathink}.
+
+\begin{table}[t]\caption{DeepSeek Single en matrícula, con límite de 1800 s por consulta. Tokens de salida por intento.}\label{tab:deepseek}\centering\footnotesize
+\begin{tabular}{lrrl}\toprule
+Perfil & Tope & Usados & Desenlace\\\midrule
+Estándar & 1536 & 1536 & Sin respuesta final (\code{length})\\
+Estándar & 8192 & 5218 & Rechazo formal\\
+Raw-prefill & 1536 & 598 & Aceptado\\
+Raw-prefill & 8192 & 598 & Aceptado\\\bottomrule
+\end{tabular}\end{table}
+La Tabla~\ref{tab:deepseek} mantiene fijos el contexto de 16\,384 tokens, la temperatura 0,2, \code{top\_p} de 0,9 y la semilla 42. Los cuatro intentos partieron en frío, sin reintentos JSON. Al ampliar la salida, el perfil estándar terminó con margen en ambos presupuestos y produjo una propuesta auditable. En \code{courses}, la PK propuesta \code{course\_id} no determinaba \code{professor\_id} según sus propias DF. Los dos presupuestos raw produjeron el mismo artefacto aceptado.
+
+En el piloto complementario Multi, estándar tuvo una cancelación manual y otra automática por presión de swap antes de un intento aceptado con 12\,873 tokens de salida acumulados en tres llamadas (hasta 8192 por llamada). Raw-prefill también obtuvo un diseño aceptado. Estos desenlaces muestran la sensibilidad al presupuesto y al flujo de diseño. Los cambios simultáneos del perfil impiden atribuir la diferencia exclusivamente al prefijo.
+
+\subsection{Qué demuestran las pruebas SQL}
+En las primeras pruebas locales se cumplieron 20 de 22 expectativas de inserción. En pedidos y citas, dos inserciones negativas reutilizaban una PK e infringían también una FK. PostgreSQL devolvió 23505 (unicidad). Con PK nuevas y referencias válidas salvo el extremo bajo prueba, el rechazo 23503 aisló la FK. Con los fixtures revisados se cumplieron 22 de 22 expectativas sobre tres diseños. Los dos pilotos raw produjeron 16 de 16 operaciones correctas sobre dos ejecuciones con DDL idéntico. El bloque complementario cumplió 75 de 75 operaciones sobre seis condiciones y cinco hashes de DDL. Las series corregidas suman 113 operaciones. Contarlas como diseños independientes exageraría la amplitud de la validación.
+
+Una fila válida debe poder insertarse; una duplicación de PK, una referencia sin fila padre o la ausencia de un dato obligatorio debe provocar el error esperado de unicidad, integridad referencial o nulidad. Cuando el esquema contiene una clave alternativa, la prueba de unicidad necesita una PK diferente para que el rechazo sea atribuible a la restricción \code{UNIQUE}. Se cotejó el estado SQL observado con el esperado, se revirtió la transacción y se comprobó la ausencia del esquema transitorio. Esta prueba ejercita restricciones concretas y deja abiertas reglas del negocio sin representación en SQL.
+
+\subsection{Protocolo externo V2 suspendido}
+El protocolo externo V2 se suspendió por tiempo y recursos tras identificar 13 de 144 puestos mediante evidencia secundaria y queda fuera de las conclusiones principales.

@@ -1,0 +1,67 @@
+\section{Estudio histórico y reanálisis}
+\subsection{Éxito por configuración y arquitectura}
+En el primer bloque hubo 24 combinaciones distintas de configuración, caso y modo. Cada una se ejecutó en frío y con el modelo precargado. El criterio integral del archivo histórico (Tabla~\ref{tab:def}) coincidió dentro de las 24 parejas. Al contar cada diseño una vez, Qwen 4B obtuvo 6/6, Qwen 9B 5/6, DeepSeek raw-prefill 5/6 y DeepSeek estándar 0/6. Las seis parejas de DeepSeek estándar coincidieron en el rechazo, con diferencias en el razonamiento parcial conservado. La Tabla~\ref{tab:success} conserva los recuentos por ejecución del protocolo original, incluidas las 20 ejecuciones adicionales con semilla fija.
+
+\begin{table}[t]\centering
+\caption{Diseños que alcanzaron el éxito integral en cada repetición}
+\label{tab:success}\input{tables/exito}
+\end{table}
+\begin{table}[t]\centering
+\caption{Diseños que cumplieron cada criterio en la primera repetición}
+\label{tab:criteria}\input{tables/criterios}
+\par\smallskip\footnotesize $G$ generación, $E$ estructura, $D$ PostgreSQL, $I$ integral.
+\end{table}
+
+Qwen 9B y raw-prefill produjeron las 12 respuestas previstas para cada configuración en R1. En ambos grupos, 10 aprobaron la prueba estructural y se ejecutaron en PostgreSQL (Tabla~\ref{tab:criteria}). En las dos configuraciones, Single aprobó 2 de los 3 casos y Multi, 3 de 3. El cambio se observa en pedidos (Fig.~\ref{fig:heatmap}). Qwen 4B aprobó los tres casos en cada modo. DeepSeek estándar agotó el presupuesto en todos.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/mapa_casos.pdf}
+\caption{Aceptación por caso y modo en R1. Cada celda reúne los ensayos cold y warm. Mat. y Ped. designan matrícula y pedidos. S y M designan Single y Multi.}
+\label{fig:heatmap}
+\end{figure}
+
+Dieciséis ejecuciones adicionales corresponden a pedidos y cuatro a citas con Multi en frío. En las \RepeatedAgreement{} ejecuciones adicionales coincidió el desenlace con su par inicial bajo la misma semilla. Cuando hubo rechazo, también coincidió la categoría del fallo.
+
+\subsection{Latencia, carga y tokens}
+La Fig.~\ref{fig:lat_hist} muestra la duración de cada intento en R1, y la Tabla~\ref{tab:lat_hist} da las medianas para los diseños aceptados y los rechazados. En DeepSeek estándar la mediana fue de 100,2 s en Single y 99,8 s en Multi. En ambos casos ese tiempo transcurrió hasta agotar el presupuesto de salida durante el razonamiento.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Mediana del tiempo de diseño en R1, en segundos}
+\label{tab:lat_hist}\input{tables/latencias}
+\par\smallskip Un guion indica que en ese grupo no hubo observaciones.
+\end{table}
+\begin{figure*}[t]\centering
+\includegraphics[width=.96\textwidth]{figures/latencias_carga.pdf}
+\caption{Duración de cada diseño en la primera repetición por configuración y estado de carga, con un panel por modo. Las cruces identifican los intentos que terminaron sin éxito integral.}
+\label{fig:lat_hist}
+\end{figure*}
+
+Cuando Single y Multi completaron el mismo caso bajo el mismo estado de carga, Multi tardó una mediana de \QwenFourModeDelta{} s más con Qwen 4B (6 pares). El tiempo adicional fue de \QwenNineModeDelta{} s con Qwen 9B (4 pares) y de \DeepRawModeDelta{} s con raw-prefill (4 pares). En estos dos últimos grupos, los pares proceden de matrícula y citas. En pedidos, solo Multi obtuvo un diseño aceptado.
+
+La precarga afectó de manera distinta al tiempo de carga y al de diseño. En frío, las medianas de carga que midió Ollama fueron \QwenFourColdLoad{} s para Qwen 4B, \QwenNineColdLoad{} s para Qwen 9B, \DeepStandardColdLoad{} s para DeepSeek estándar y \DeepRawColdLoad{} s para raw-prefill. Con el modelo residente, las cuatro bajaron de 0,002 s antes del redondeo. Para el diseño completo, la mediana de la diferencia warm menos cold entre pares aceptados fue de \QwenFourLoadDelta{} s en Qwen 4B (6 pares), \QwenNineLoadDelta{} s en Qwen 9B (5 pares) y \DeepRawLoadDelta{} s en raw-prefill (5 pares).
+
+Los recuentos de salida suman las llamadas de un diseño, incluidas las de los tres agentes cuando Multi llegó al final. En R1, las medianas fueron de 1157 tokens con Qwen 4B, 1154 con Qwen 9B y 923 con raw-prefill. DeepSeek estándar consumió 1536 en cada intento. El archivo histórico desglosa los tokens de entrada, el tiempo de procesamiento del texto inicial y el tiempo hasta el primer fragmento.
+
+\subsection{Recursos observados}
+El pico de memoria de video (VRAM) del equipo en R1 fue de 4,97 GiB, durante un ensayo de Qwen 9B. Le siguieron los dos perfiles de DeepSeek. El máximo de RAM se alcanzó durante una prueba de Qwen 4B y fue de 10,59 GiB (Tabla~\ref{tab:resources}). Para CPU tomamos el máximo a partir de la segunda muestra. Dos de las lecturas iniciales habían marcado 100\,\% tras un intervalo de apenas 1 ms. El archivo de cada ejecución conserva las lecturas originales, el número de muestras válidas, el promedio y el máximo.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Máximos del equipo en R1. RAM y VRAM en GiB. CPU medida desde la segunda muestra}
+\label{tab:resources}\input{tables/recursos}
+\end{table}
+
+\subsection{Propiedades formales y causas de fallo}
+Los 32 diseños aceptados en R1 y los 11 del segundo bloque obtuvieron precisión y cobertura literales de DF iguales a uno. La 3FN, la preservación de dependencias y la unión sin pérdida se cumplieron al auditar las tablas con las DF del modelo y también al auditarlas con las de referencia. PostgreSQL devolvió \code{passed} en los 43 diseños.
+
+Las 17 trazas de DeepSeek estándar terminaron con \code{ollama\_output\_limit} y \code{done\_reason=length}. En cada intento, los 1536 tokens de salida se consumieron durante el razonamiento y la respuesta final tuvo cero caracteres. La suma de entrada y salida estaba por debajo de los 4096 tokens de contexto y la consulta terminó dentro del plazo. En Multi, el analista agotó el presupuesto antes de que intervinieran los otros dos agentes.
+
+En pedidos, Qwen 9B propuso \code{order\_id} como PK en las cuatro ejecuciones de Single. Según el enunciado, ese identificador determina el cliente y la fecha del pedido. El modelo sustituyó ambas DF por una regla que exigía conocer también el cliente para deducir la fecha. Con sus propias reglas, la clave candidata era \{\code{customer\_id}, \code{order\_id}\}. El cotejo posterior con la referencia dio $P=0{,}8$ y $C=0{,}667$. La auditoría local dio un resultado negativo para la unión sin pérdida. El diseño se detuvo con \code{inconsistent\_primary\_key} antes de ejecutar el SQL.
+
+Las otras cuatro propuestas rechazadas en pedidos sí contenían la regla \code{customer\_id}$\to$\code{customer\_name}. En esas respuestas de raw-prefill, el cotejo literal dio $P=C=1$, pero ninguna tabla incluía la columna \code{customer\_name}. Las tablas individuales cumplían la 3FN. En el esquema completo, el auditor identificó el atributo ausente y la dependencia perdida, y calificó de indeterminada la unión sin pérdida por faltar ese atributo.
+
+\subsection{Reglas inferidas y línea base de referencia}
+La segunda versión del evaluador recuperó DF en 51 de los 68 intentos. En 47 de esos 51 se obtuvo equivalencia por cierres. El mismo numerador sobre todos los intentos es 47/68, que incluye el coste de fallar antes de producir reglas. El caso de pedidos con Qwen 9B muestra el efecto de fortalecer un determinante: si se requiere conocer el cliente para determinar la fecha del pedido, ya no se deduce que el identificador del pedido baste por sí solo. Los cuatro desacuerdos corresponden a mediciones repetidas. Entre los 43 DDL compilados del archivo, las FK coincidieron con la referencia en los 43.
+
+La línea base toma las reglas de referencia de cada uno de los tres casos internos y aplica directamente la síntesis. Esta operación caracteriza la descomposición cuando se dispone del conocimiento esperado. En cambio, el contraste de las propuestas de Single conserva los errores de extracción de cada modelo. Una descomposición puede mejorar frente a la auditoría de esas reglas aun cuando siga faltando una regla del requisito.
+
+Con las DF de referencia, la línea base aprobó 3FN y unión sin pérdida en los tres casos. En otra comprobación retrospectiva sobre las mediciones históricas Single, se recuperaron 24 de 32 pares propuesta--síntesis: 20 de las 24 propuestas directas y 24 de las sintetizadas cumplieron la prueba local de 3FN. Esta cifra cuenta mediciones repetidas y un criterio específico; el estudio de cinco modelos que sigue cuenta propuestas de calidad y exige varias propiedades simultáneas.

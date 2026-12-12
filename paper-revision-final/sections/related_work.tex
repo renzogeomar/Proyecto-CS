@@ -1,0 +1,14 @@
+\section{Trabajos relacionados}
+Cuando se conocen las DF, la síntesis de Bernstein construye las relaciones y el chase comprueba propiedades de la descomposición \cite{bernstein1976,maier1979}. Trabajar con un enunciado añade una decisión previa. Un algoritmo de síntesis que recibe las reglas equivocadas puede construir un esquema coherente con ellas y ajeno a lo que pide el usuario.
+
+Los primeros experimentos de Fill y colaboradores documentan el uso de modelos de lenguaje en el modelado conceptual \cite{fill2023}. El antecedente más cercano por su punto de partida es Text2Schema. Su sistema SchemaAgent distribuye el diseño, la reflexión y la inspección entre agentes, y su conjunto de evaluación empareja requisitos con esquemas \cite{text2schema}. Su evaluación publicada y nuestro reintento local tienen condiciones de ejecución distintas. La Tabla~\ref{tab:related} distingue tres niveles de comparación.
+
+\begin{table}[t]\caption{Nivel de análisis en los antecedentes}\label{tab:related}\centering
+\begin{tabular}{lp{4.4cm}}\toprule
+Trabajo & Problema y alcance\\\midrule
+Fill et al. & Interpretación del texto y modelado conceptual con ChatGPT.\\
+Text2Schema & Generación de esquemas y comparación con estructuras de referencia.\\
+Bernstein & Síntesis de relaciones a partir de DF suministradas.\\
+Este estudio & Sustitución de tablas propuestas por síntesis con las mismas DF inferidas.\\\bottomrule
+\end{tabular}\end{table}
+Una restricción gramatical puede mantener la generación dentro de un lenguaje de salida \cite{geng2023}. Las comprobaciones de claves requieren información adicional sobre el dominio y sobre las DF que el analista declara.

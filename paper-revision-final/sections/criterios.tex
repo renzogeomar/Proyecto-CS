@@ -1,0 +1,22 @@
+\section{Criterios y unidades de análisis}
+\begin{table}[t]\caption{Lectura de los indicadores por intento}\label{tab:def}\centering\footnotesize
+\begin{tabular}{lp{5.8cm}}\toprule
+Indicador & Regla y población\\\midrule
+Generación & Respuesta completa según el contrato de la etapa.\\
+Cobertura & $\bigcup_i R_i=U$. Se comprueba sobre las columnas devueltas.\\
+Formal & Cobertura, 3FN con PK candidata, preservación de DF y chase positivo.\\
+DDL & PostgreSQL acepta el lote completo en la transacción. El denominador por intento incluye fallos previos al SQL.\\
+Integral histórico & 3FN local, universo correcto, auditoría de referencia válida con cobertura, preservación y clave contenida, precisión y cobertura literales unitarias y DDL aprobado.\\
+Integral de pares & Auditorías local y de referencia aprobadas, equivalencia de DF, $F_1$ de FK igual a uno y DDL ejecutado. Solo se puntúan puestos elegibles.\\\bottomrule
+\end{tabular}\end{table}
+
+Sean $H$ las dependencias inferidas y $F$ las de referencia. Para medir coincidencia literal se separan los lados derechos en atributos individuales. Con $T=H\cap F$, la precisión es $|T|/|H|$ y la cobertura de reglas es $|T|/|F|$. En el cotejo por implicación, una regla $X\to A$ de $H$ es correcta si $A\in X_F^+$; se invierte el sentido para evaluar recuperación de $F$. La equivalencia requiere ambas inclusiones. Dos cubiertas pueden diferir literalmente y determinar los mismos cierres.
+
+Las FK se evalúan mediante conjuntos de vínculos con extremos identificados y correspondencia entre columnas. Para el conjunto predicho $P$ y el esperado $R$, se aplican los cocientes anteriores a $P\cap R$. La media armónica es $2|P\cap R|/(|P|+|R|)$. El estado de referencia incompleta queda fuera del denominador integral. Informamos por separado la disponibilidad de un diseño y las métricas condicionadas a una propuesta recuperable. Una columna ausente afecta la cobertura de atributos aun cuando las tablas presentes satisfagan 3FN.
+
+\subsection{Archivo histórico}
+En el primer equipo (Ryzen 7 7735HS, RTX 3050 Laptop con 6 GiB, Ollama 0.40.17) se cruzaron tres casos, dos modos y cuatro configuraciones. Cada combinación de la primera repetición (R1) tiene mediciones cold y warm. La segunda repetición (R2) aportó veinte mediciones con la misma semilla. El corte de 68 utilizó la revisión \code{f6bba9d}. La matriz histórica de tres repeticiones y el posterior protocolo externo, versión 2 (V2), de 144 puestos pertenecen a series distintas.
+
+El recuento descriptivo toma una combinación por configuración, caso y modo en la primera repetición y conserva la pareja térmica para latencia. Así, una reducción del tiempo de carga no se convierte en una segunda observación independiente de calidad. El bloque parcial permite contrastar coincidencias de desenlace dentro de combinaciones observadas. La cobertura desigual de casos impide usarlo para estimar variabilidad entre dominios.
+
+Para FK, el evaluador de pares conserva multiplicidades; ante dos conjuntos vacíos asigna precisión y cobertura unitarias. Con predicción vacía y referencia no vacía, ambas valen cero. Con referencia vacía y predicciones adicionales, la cobertura vale uno y la precisión cero. Los nombres alternativos de tabla se admiten cuando la firma de columnas y PK identifica un único destino. En las FK compuestas se conserva la correspondencia de cada par de columnas.

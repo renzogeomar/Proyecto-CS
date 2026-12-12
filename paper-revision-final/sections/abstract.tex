@@ -1,0 +1,7 @@
+\begin{abstract}
+Traducir requisitos a tablas exige decidir qué reglas del dominio expresa el texto y comprobar después si la descomposición las conserva. Estudiamos esta distinción mediante un modelador local que combina extracción con modelos de lenguaje, síntesis relacional, auditoría formal y ejecución en PostgreSQL. Reanalizamos un archivo de 68 ejecuciones y contrastamos dos flujos en un estudio de cinco modelos. Al mantener fijas las dependencias inferidas de doce propuestas evaluables, 6 de 12 diseños directos y 12 de 12 sintetizados aprobaron la auditoría interna. El acuerdo semántico fue más limitado: en seis casos externos, PostgreSQL ejecutó \ExternalDDLCount{} de \ExternalRunCount{} diseños intentados, mientras que ninguno de los \ExternalEligibleCount{} intentos elegibles satisfizo el criterio integral. La síntesis permite controlar la descomposición una vez fijadas las reglas. El cotejo con referencias y la revisión del significado de las claves siguen siendo necesarios para detectar interpretaciones incorrectas del requisito.
+\end{abstract}
+
+\begin{IEEEkeywords}
+tercera forma normal, dependencias funcionales, modelos de lenguaje locales, generación de esquemas, PostgreSQL
+\end{IEEEkeywords}

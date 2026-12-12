@@ -32,11 +32,14 @@ git checkout revision/pares-07
 ls .revision/campana-rschema-muestra/runs | head
 ```
 
-Si además se generó el ZIP de cortesía, se verifica sin confiar en el nombre:
+El paquete consolidado también está versionado en
+`docs/revision/resultados-revision-07-20261212.zip`, con su suma en
+`SHA256SUMS-resultados-revision-07-20261212.txt`. Se verifica sin confiar en el
+nombre:
 
 ```bash
 .venv/bin/python scripts/revision/package_evidence.py \
-    --verify dist/resultados-revision-07-20261212.zip
+    --verify docs/revision/resultados-revision-07-20261212.zip
 ```
 
 El ZIP incluye `MANIFEST.json` con el SHA-256 de cada archivo y no contiene

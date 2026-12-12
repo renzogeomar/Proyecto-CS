@@ -80,7 +80,7 @@ def table(path, rows):
     path.write_text(content + r"\bottomrule" + "\n")
 
 
-def compare_modes(external, baseline):
+def compare_modes(external, schemaagent):
     modes = {}
     for method in ("single", "multi"):
         selected = [r for r in external if r["task"]["configuration"] == "qwen4b" and r["task"]["method"] == method]
@@ -89,8 +89,7 @@ def compare_modes(external, baseline):
              "relations": r["metrics"]["relations"], "foreign_keys": r["metrics"]["foreign_keys"]}
             for r in selected
         ]
-    modes["schemaagent"] = [{**r, "returned": r["status"] == "schema_returned"} for r in baseline]
-    return {
+    summary = {
         method: {
             "runs": len(group), "schema_returned": sum(row["returned"] for row in group),
             "cases": [row["case"] for row in group],
@@ -99,6 +98,10 @@ def compare_modes(external, baseline):
         }
         for method, group in modes.items()
     }
+    # El bloque SchemaAgent se conserva congelado: sus ejecuciones en bruto no
+    # forman parte del corte actual y el resumen se toma del corte archivado.
+    summary["schemaagent"] = schemaagent
+    return summary
 
 
 def update_report(path, data):
@@ -123,20 +126,33 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--schemaagent-baseline", type=Path,
+                        help="campana.json archivado con el resumen congelado de SchemaAgent")
     args = parser.parse_args()
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     pilot = [row for row in records() if row["task"]["load"] == "quality"]
     seeds = load_runs("campana-semillas")
     external = load_runs("campana-rschema-muestra")
-    baseline = load_runs("campana-schemaagent-reintento")
-    comparisons = compare_modes(external, baseline)
-    baseline_ok = [row for row in baseline if row["status"] == "schema_returned"]
-    baseline_metrics = {
-        "runs": len(baseline), "ok": len(baseline_ok), "outcomes": dict(Counter(row["status"] for row in baseline)),
-        "relation_f1": mean(row["relations"]["f1"] for row in baseline_ok) if baseline_ok else None,
-        "fk_f1": mean(row["foreign_keys"]["f1"] for row in baseline_ok) if baseline_ok else None,
-    }
+    if args.schemaagent_baseline:
+        frozen = json.loads(args.schemaagent_baseline.read_text())
+        schemaagent = frozen["qwen4b_paired_protocol"]["schemaagent"]
+        baseline_metrics = frozen["schemaagent"]
+    else:
+        baseline = load_runs("campana-schemaagent-reintento")
+        baseline_ok = [row for row in baseline if row["status"] == "schema_returned"]
+        schemaagent = {
+            "runs": len(baseline), "schema_returned": len(baseline_ok),
+            "cases": [row["case"] for row in baseline],
+            **{key: mean((row.get(key) or {}).get("f1", 0.) for row in baseline_ok) if baseline_ok else None
+               for key in ("relations", "foreign_keys")},
+        }
+        baseline_metrics = {
+            "runs": len(baseline), "ok": len(baseline_ok), "outcomes": dict(Counter(row["status"] for row in baseline)),
+            "relation_f1": mean(row["relations"]["f1"] for row in baseline_ok) if baseline_ok else None,
+            "fk_f1": mean(row["foreign_keys"]["f1"] for row in baseline_ok) if baseline_ok else None,
+        }
+    comparisons = compare_modes(external, schemaagent)
     full = {
         "pilot_quality": quality(pilot), "seed_quality": quality(seeds), "external_quality": quality(external),
         "paired_seeds": paired_seed_outcomes(seeds),
@@ -158,7 +174,7 @@ def main():
         "ExternalRunCount": len(external), "ExternalDDLCount": full["external_quality"]["ddl_passed"],
         "ExternalIntegralCount": full["external_quality"]["integral_passed"],
         "ExternalEligibleCount": full["external_quality"]["integral_eligible"],
-        "SchemaAgentCount": len(baseline),
+        "SchemaAgentCount": baseline_metrics["runs"],
     }
     (output / "estado-campana.tex").write_text("".join(
         r"\newcommand{\%s}{%s}" % (key, val) + "\n" for key, val in macros.items()

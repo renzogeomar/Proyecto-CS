@@ -36,5 +36,5 @@ La etapa iniciada consta de 124 ejecuciones programadas. Cuatro comparan el pres
 ## Avance registrado
 
 - Semillas 11 y 23. 60/60 ejecuciones registradas, con 30 éxitos integrales. El resultado integral cambió entre las dos semillas en 2 de 30 pares.
-- Muestra de RSchema. 60/60 registros, con 30 DDL ejecutados. El criterio integral se pudo aplicar a 30 intentos. Lo cumplieron 0.
+- Muestra de RSchema. 60/60 registros, con 31 DDL ejecutados. El criterio integral se pudo aplicar a 30 intentos. Lo cumplieron 0.
 - SchemaAgent con Qwen 3.5 4B. 6/6 registros, con 0 esquemas que se pudieron puntuar. La comparación de tablas y FK se incluye en el artículo.

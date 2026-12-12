@@ -1,0 +1,10 @@
+[
+  {"table":"professors","values":{"professor_id":"00000000-0000-4000-8000-000000000101","professor_name":"Ana"},"expected_sqlstate":null},
+  {"table":"students","values":{"student_id":"00000000-0000-4000-8000-000000000201","student_name":"Luis"},"expected_sqlstate":null},
+  {"table":"courses","values":{"course_id":"00000000-0000-4000-8000-000000000301","course_name":"BD","professor_id":"00000000-0000-4000-8000-000000000101"},"expected_sqlstate":null},
+  {"table":"enrollments","values":{"student_id":"00000000-0000-4000-8000-000000000201","course_id":"00000000-0000-4000-8000-000000000301","grade":17},"expected_sqlstate":null},
+  {"table":"students","values":{"student_id":"00000000-0000-4000-8000-000000000201","student_name":"Otra"},"expected_sqlstate":"23505"},
+  {"table":"courses","values":{"course_id":"00000000-0000-4000-8000-000000000302","course_name":"Redes","professor_id":"00000000-0000-4000-8000-000000000199"},"expected_sqlstate":"23503"},
+  {"table":"enrollments","values":{"student_id":"00000000-0000-4000-8000-000000000299","course_id":"00000000-0000-4000-8000-000000000301","grade":12},"expected_sqlstate":"23503"},
+  {"table":"students","values":{"student_id":"00000000-0000-4000-8000-000000000202","student_name":null},"expected_sqlstate":"23502"}
+]

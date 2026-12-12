@@ -1,0 +1,490 @@
+{
+  "docs/revision-articulo/DIAGNOSTICO.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/DIAGNOSTICO.md",
+    "sha256": "60c9d07a32d4e89656b532a90ec03bf9bc9c111c44052cf1fdba5e293d0c480a"
+  },
+  "docs/revision-articulo/EJECUTAR_REANALISIS_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/EJECUTAR_REANALISIS_V2.md",
+    "sha256": "3ae28d8b41563ff7f1e446d8fed028e8245af4418786c2296ab8bd46bb03e949"
+  },
+  "docs/revision-articulo/INFORME_FASE_EVALUADOR_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/INFORME_FASE_EVALUADOR_V2.md",
+    "sha256": "467fb80e26cde8ddaa8ebf70db1636ce8702eecefb637795326725fdb93a1534"
+  },
+  "docs/revision-articulo/MATRIZ_OBSERVACIONES.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase07-v2/fase07-reducido.zip::docs/revision-articulo/MATRIZ_OBSERVACIONES.md",
+    "sha256": "418202850133c9876e222188eb6a410cf41720530f93fadefe81a2299bdb1ec3"
+  },
+  "docs/revision-articulo/PLAN_LEVANTAMIENTO.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/PLAN_LEVANTAMIENTO.md",
+    "sha256": "3ec933f0bbc25f61716269749ff9c03508fb04d24f90d13c567e0519845b5a30"
+  },
+  "docs/revision-articulo/PROTOCOLO_EXPERIMENTAL_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/PROTOCOLO_EXPERIMENTAL_V2.md",
+    "sha256": "ec6b36b476c6fba5731d0b53b40f05d306a7f556a7ef51806e74b6fb5b111db2"
+  },
+  "docs/revision-articulo/VIABILIDAD_RSCHEMA.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/VIABILIDAD_RSCHEMA.md",
+    "sha256": "32d96baf9245c9953b2b464e6af76d7d073c8edb0d84996014d30f849bd77d9f"
+  },
+  "tests/test_reanalysis_v2.py": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::tests/test_reanalysis_v2.py",
+    "sha256": "23c8b902dfb4ad1bcd92c346e38867bafc6b4af5ab58fdfce996c79a1d0593ee"
+  },
+  "docs/revision-articulo/DIAGNOSTICO_TESTCLIENT.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/DIAGNOSTICO_TESTCLIENT.md",
+    "sha256": "c8811fd02fe3bd2198dc24bbfbe3269c6ccf5f980021d6a8afa50a5ca5877388"
+  },
+  "docs/revision-articulo/FICHA_ANOTACION_RSCHEMA.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/FICHA_ANOTACION_RSCHEMA.md",
+    "sha256": "7f99170d8e5cd3df3bd6621d8f618c89dd3680f3df5246e953e8795d6d30f826"
+  },
+  "docs/revision-articulo/FICHA_DISENO_EXPERTO.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/FICHA_DISENO_EXPERTO.md",
+    "sha256": "a73a9e308d6a545bfe2637977522ea939db9f404b0ab8cc9a1baba1b55e8ab9f"
+  },
+  "docs/revision-articulo/FICHA_EJEMPLO_V1.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/FICHA_EJEMPLO_V1.md",
+    "sha256": "e4886a4ed2e35835fd37bf12ff5e90fdf60116269df676173a558513c0592bf2"
+  },
+  "docs/revision-articulo/GUIA_ANOTACION_RSCHEMA.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/GUIA_ANOTACION_RSCHEMA.md",
+    "sha256": "dd571d63101dd775ce20bba3e7cfdc1a3622b4289f4f8f3cb6186a08b02eaead"
+  },
+  "docs/revision-articulo/GUIA_PILOTO_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/GUIA_PILOTO_V2.md",
+    "sha256": "b31d2325b480c5fc3db1a03e3cf15417a351ae2ecc7f5c2e3c58b721effb8039"
+  },
+  "docs/revision-articulo/INFORME_FASE_LABORATORIO_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/INFORME_FASE_LABORATORIO_V2.md",
+    "sha256": "9b1d57f43c837c13e3ed21ff3c0434f21ef0d5af34771c45ac5b93a50209bf7c"
+  },
+  "experiments/revision_v2/plan_piloto_ejemplo.json": {
+    "source": "revision-v2_287_29.zip::entrega-integracion-v2.zip::experiments/revision_v2/plan_piloto_ejemplo.json",
+    "sha256": "6333204a46e4179e082e0928cee5bff98f0c12f8aa0f38f5c751837599cba347"
+  },
+  "experiments/revision_v2/sql_fixtures/citas_clinica.json": {
+    "source": "revision-v2_287_29.zip::entrega-integracion-v2.zip::experiments/revision_v2/sql_fixtures/citas_clinica.json",
+    "sha256": "9f891cbb42f7ccb6eefc3a3b80a758b57712d7c9abbe481471c46bc9e9fe96b9"
+  },
+  "experiments/revision_v2/sql_fixtures/matricula_universitaria.json": {
+    "source": "revision-v2_287_29.zip::entrega-integracion-v2.zip::experiments/revision_v2/sql_fixtures/matricula_universitaria.json",
+    "sha256": "53f91c25df41040c2f217977cb7df7caf6e16c2a086f9e2638ed2d83485c5cdf"
+  },
+  "experiments/revision_v2/sql_fixtures/pedidos_tienda.json": {
+    "source": "revision-v2_287_29.zip::entrega-integracion-v2.zip::experiments/revision_v2/sql_fixtures/pedidos_tienda.json",
+    "sha256": "fa40eefa2729fbc7486d1ab890e5418953e110f2722643692064375f48a8860d"
+  },
+  "tests/test_evaluation_v2.py": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::tests/test_evaluation_v2.py",
+    "sha256": "42198e0fcd62fa3bddbfb59b768516e08465e0958b25d16d907a8a2436e98746"
+  },
+  "tests/test_laboratory_v2.py": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::tests/test_laboratory_v2.py",
+    "sha256": "b6863ba4224d76f73b440383da3ff6a05edfff6b7566dec86d7d154070163210"
+  },
+  "docs/revision-articulo/GUIA_PILOTO_REAL_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/GUIA_PILOTO_REAL_V2.md",
+    "sha256": "9c3a3e1acc39823d10dbae8b11a64484af90b7fe0d9531bf1f9baac5f7ce402a"
+  },
+  "docs/revision-articulo/GUIA_VALIDACION_LOCAL_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/GUIA_VALIDACION_LOCAL_V2.md",
+    "sha256": "9adf5424cef5b88f8216901221b013e1eb6c1923944e0fb8646b924f69de8405"
+  },
+  "docs/revision-articulo/INFORME_FASE_INTEGRACION_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/INFORME_FASE_INTEGRACION_V2.md",
+    "sha256": "39a73b6171f225296f191644255d4a7a4719e71795106512ea5ff7a340516bd4"
+  },
+  "docs/revision-articulo/ENMIENDA_PILOTO_1800.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/ENMIENDA_PILOTO_1800.md",
+    "sha256": "a690372b16a91748881fc7cc4f70c3741f349211df08907ce64515bb4c7a46b6"
+  },
+  "docs/revision-articulo/GUIA_CORRECCIONES_LOCALES_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/GUIA_CORRECCIONES_LOCALES_V2.md",
+    "sha256": "c8eef8aac12377bada1f638f374355ad3fa1a9096aae445d71b3f4c12468547f"
+  },
+  "docs/revision-articulo/INFORME_CORRECCIONES_LABORATORIO_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::docs/revision-articulo/INFORME_CORRECCIONES_LABORATORIO_V2.md",
+    "sha256": "c7d6b21905416b94156b5271985ed48ccb4afcceb019e55f8208d013b0b05682"
+  },
+  "experiments/revision_v2/sql_fixtures_v2/citas_clinica.json": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::experiments/revision_v2/sql_fixtures_v2/citas_clinica.json",
+    "sha256": "001a3171325f84c704ec74fa95062e28fc532f4ac021c7c5dd403ed04712eb4c"
+  },
+  "experiments/revision_v2/sql_fixtures_v2/matricula_universitaria.json": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::experiments/revision_v2/sql_fixtures_v2/matricula_universitaria.json",
+    "sha256": "53f91c25df41040c2f217977cb7df7caf6e16c2a086f9e2638ed2d83485c5cdf"
+  },
+  "experiments/revision_v2/sql_fixtures_v2/pedidos_tienda.json": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::experiments/revision_v2/sql_fixtures_v2/pedidos_tienda.json",
+    "sha256": "d60caaf11ce59e9465e2338e93c44ed777de0c86446b0e311aed62a69f324fda"
+  },
+  "tests/test_lab_correction_v2.py": {
+    "source": "revision-v2_287_29.zip::entrega-correcciones-laboratorio-v2.zip::tests/test_lab_correction_v2.py",
+    "sha256": "aceff355894329d567b651c54bd107c43dc56741df16aa710a0d4a517315add5"
+  },
+  "docs/revision-articulo/INFORME_CIERRE_PILOTO_V2.md": {
+    "source": "revision-v2_287_29.zip::paquete-fase05-v4.zip::docs/revision-articulo/INFORME_CIERRE_PILOTO_V2.md",
+    "sha256": "6ce00c9055125794eef9cc4717f37247f99c06b571e6c60c098b083d8b2b6363"
+  },
+  "docs/revision-articulo/GUIA_ANOTACION_EXPERTA_V2.md": {
+    "source": "revision-v2_287_29.zip::paquete-fase05-v4.zip::docs/revision-articulo/GUIA_ANOTACION_EXPERTA_V2.md",
+    "sha256": "e8cbff6a35059f765e492ed26440b91027a45804f204d25459c5dffbc30502b8"
+  },
+  "docs/revision-articulo/GUIA_CAMPAÑA_DEFINITIVA_V2.md": {
+    "source": "revision-v2_287_29.zip::paquete-fase05-1-v2.zip::docs/revision-articulo/GUIA_CAMPAÑA_DEFINITIVA_V2.md",
+    "sha256": "9ce92307ab0bbfeee630f2ffc6ebc50228aac5aafc0e8b6d6e2308ea2515c8f2"
+  },
+  "experiments/revision_v2/sql_fixtures_raw_uuid.json": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::experiments/revision_v2/sql_fixtures_raw_uuid.json",
+    "sha256": "f00f6c3990e8448efa84293cf52d09060686cf5ad8a0f8da66cf655bb26735d9"
+  },
+  "tests/test_pilot_closure_v2.py": {
+    "source": "revision-v2_287_29.zip::paquete-fase05-v4.zip::tests/test_pilot_closure_v2.py",
+    "sha256": "62310c48b68678df5b9ba3bf20ff5ee751c1a7ee9abf3e2838819a9be001212e"
+  },
+  "docs/revision-articulo/GUIA_PILOTO_COMPLEMENTARIO_V2.md": {
+    "source": "revision-v2_287_29.zip::paquete-fase05-1-v2.zip::docs/revision-articulo/GUIA_PILOTO_COMPLEMENTARIO_V2.md",
+    "sha256": "a355d58b0b0e3b3b82d16cc3d6394b6be07ed1569f5e5c29a7eac26fd27e0c11"
+  },
+  "docs/revision-articulo/INFORME_HABILITACION_PILOTO_COMPLEMENTARIO_V2.md": {
+    "source": "revision-v2_287_29.zip::paquete-fase05-1-v2.zip::docs/revision-articulo/INFORME_HABILITACION_PILOTO_COMPLEMENTARIO_V2.md",
+    "sha256": "802dc3e60d3e16c85b9c4de38746b3fcf0f86fb5fbefb4129f70ca62e35f0bcf"
+  },
+  "tests/test_complementary_pilot_v2.py": {
+    "source": "revision-v2_287_29.zip::paquete-fase05-1-v2.zip::tests/test_complementary_pilot_v2.py",
+    "sha256": "49027af874a671a303bbdf218d8e6ba73e95a85fae5b0ea160102b731ca89503"
+  },
+  "docs/revision-articulo/GUIA_REVISION_SEIS_CASOS_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase06-v2/revision-fase06-reducido.zip::docs/revision-articulo/GUIA_REVISION_SEIS_CASOS_V2.md",
+    "sha256": "baa80c76003eed48a7fe464e0100ccdc6a77ffd78bf7eb6bd3317e34f456054a"
+  },
+  "docs/revision-articulo/GUIA_VALIDACION_SQL_COMPLEMENTARIA_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase06-v2/revision-fase06-reducido.zip::docs/revision-articulo/GUIA_VALIDACION_SQL_COMPLEMENTARIA_V2.md",
+    "sha256": "beecdff930361438a7597b8c3be2657df98898a33f2b136401689a2e43d3ba80"
+  },
+  "docs/revision-articulo/INFORME_CIERRE_PILOTO_COMPLEMENTARIO_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase06-v2/revision-fase06-reducido.zip::docs/revision-articulo/INFORME_CIERRE_PILOTO_COMPLEMENTARIO_V2.md",
+    "sha256": "922f0833351ca59bafe80df12c1a245e931cf50ae973517bf98d8afb71451a94"
+  },
+  "docs/revision-articulo/PROTOCOLO_REFERENCIAS_SIN_ESPECIALISTAS_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase06-v2/revision-fase06-reducido.zip::docs/revision-articulo/PROTOCOLO_REFERENCIAS_SIN_ESPECIALISTAS_V2.md",
+    "sha256": "f2d088bc3e72fc7efa26f6d7f6387cb98e0dbff72ad07d9ee7856d93a46f8020"
+  },
+  "tests/test_phase06_v2.py": {
+    "source": "revision-v2_287_29.zip::entrega-fase06-v2/revision-fase06-reducido.zip::tests/test_phase06_v2.py",
+    "sha256": "7d2739d559f2a1e1696c21ce1835c5db2485d21f62bb4ec388bdb9e2cfdceffa"
+  },
+  "docs/revision-articulo/GUIA_REVISION_SEMANTICA_SEIS_CASOS_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase061-v3/fase061-reducido.zip::docs/revision-articulo/GUIA_REVISION_SEMANTICA_SEIS_CASOS_V2.md",
+    "sha256": "4f5249de832839ae77996838ce1447375c0ff0eb237abd14463f1958df4387a5"
+  },
+  "docs/revision-articulo/INFORME_CORRECCION_SEMANTICA_FASE061_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase061-v3/fase061-reducido.zip::docs/revision-articulo/INFORME_CORRECCION_SEMANTICA_FASE061_V2.md",
+    "sha256": "7cacb7872f686d76a615e488bd7059799f54b89bbb79ec0a10c680e47b2969f1"
+  },
+  "tests/test_phase061_v2.py": {
+    "source": "revision-v2_287_29.zip::entrega-fase07-v2/fase07-reducido.zip::tests/test_phase061_v2.py",
+    "sha256": "a9958afb43b0d84c1ef446b09a589f15c5f66e6e88f35362eafc87f39bd154a2"
+  },
+  "docs/revision-articulo/GUIA_CONGELACION_REFERENCIAS_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase07-v2/fase07-reducido.zip::docs/revision-articulo/GUIA_CONGELACION_REFERENCIAS_V2.md",
+    "sha256": "cbe9052dd176783a6e49371f5cf9844b37c8ff072e2bad394d4c59952e58cde3"
+  },
+  "docs/revision-articulo/GUIA_EJECUCION_CAMPANA_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase07-v2/fase07-reducido.zip::docs/revision-articulo/GUIA_EJECUCION_CAMPANA_V2.md",
+    "sha256": "46eb3b882e283683977a9cfb72cf1d7d15d06969ba819ab9cf4f72bc9af92640"
+  },
+  "docs/revision-articulo/INFORME_CIERRE_REFERENCIAS_FASE07_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase07-v2/fase07-reducido.zip::docs/revision-articulo/INFORME_CIERRE_REFERENCIAS_FASE07_V2.md",
+    "sha256": "3c37ba3e6caee8dcae1b74915c35927186846125e71924abf7737417f004658d"
+  },
+  "docs/revision-articulo/INFORME_PRUEBAS_FASE07_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase07-v2/fase07-reducido.zip::docs/revision-articulo/INFORME_PRUEBAS_FASE07_V2.md",
+    "sha256": "eca0d6907410f61153776c28bedfe01ccb0d3e159be6ebeb95bb0abf6fea2161"
+  },
+  "docs/revision-articulo/PLAN_ANALISIS_ESTADISTICO_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase07-v2/fase07-reducido.zip::docs/revision-articulo/PLAN_ANALISIS_ESTADISTICO_V2.md",
+    "sha256": "10e6874ef1a786f2d0cf5aae3c6c42f2a0a9f05b8f88942f1a28c86917229136"
+  },
+  "docs/revision-articulo/PROTOCOLO_EXPERIMENTAL_DEFINITIVO_V2.md": {
+    "source": "revision-v2_287_29.zip::entrega-fase081-v1/fase081-reducido.zip::docs/revision-articulo/PROTOCOLO_EXPERIMENTAL_DEFINITIVO_V2.md",
+    "sha256": "ba42e8ce58b76e4c99bbd94d3a41e8cca3026e5cb7ead4e505d9a047a76f5d10"
+  },
+  "tests/test_phase07_v2.py": {
+    "source": "revision-v2_287_29.zip::entrega-fase07-v2/fase07-reducido.zip::tests/test_phase07_v2.py",
+    "sha256": "884f06cd3ed67d459c064a0087c5edbda03b3dfea85c3ca76fad9827b1d0283d"
+  },
+  "tests/test_phase081_v2.py": {
+    "source": "revision-v2_287_29.zip::entrega-fase081-v1/fase081-reducido.zip::tests/test_phase081_v2.py",
+    "sha256": "a60df3f0f8885ba88eb725334689419a00c0d266b2287852567617e7003ae297"
+  },
+  "experiments/cases/reference.json": {
+    "source": "articulo(3).zip::articulo/experiments/cases/reference.json",
+    "sha256": "f53bd6594946bdb74313a26a53179c7710fa127322539877b1368c5486424904"
+  },
+  "pyproject.toml": {
+    "source": "articulo(3).zip::articulo/pyproject.toml",
+    "sha256": "e67394c849934a96791a1df913af19ea19346d788382acf6b4105ab3969ff448"
+  },
+  "scripts/measure_ollama.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase061-v1/fase061-reducido.zip::scripts/measure_ollama.py",
+    "sha256": "51abe9cbbb55328f232f557449641acb20e7e5496036d6dcce0d38212c92e3ac"
+  },
+  "scripts/revision_v2/aggregate_quality.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/aggregate_quality.py",
+    "sha256": "c1f98f1ee7f1bc8ba12a00ba2ba1a209eefdaa287cc91cd7c44c366dbbf58863"
+  },
+  "scripts/revision_v2/blind_alignment_packet_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/blind_alignment_packet_v2.py",
+    "sha256": "7d886aa9ac4634d4405b0d49802ea539bf43fd2d69073d8c16b8a3af191c85e0"
+  },
+  "scripts/revision_v2/campaign_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase081-v1/fase081-reducido.zip::scripts/revision_v2/campaign_v2.py",
+    "sha256": "f4ad276160e6a2f250008f75c54b0ecf39b687e238e2871d66503f6025b68590"
+  },
+  "scripts/revision_v2/close_complementary_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/close_complementary_v2.py",
+    "sha256": "44bf29c5be46e90ba268e2f0df82948621f9037b0c168c50b88150da9cd835c4"
+  },
+  "scripts/revision_v2/complementary_pilot_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase081-v1/fase081-reducido.zip::scripts/revision_v2/complementary_pilot_v2.py",
+    "sha256": "aa08be816688cd91ce000f70027ddd3623baf90e2ecb44a1fb6e339f499dedd9"
+  },
+  "scripts/revision_v2/draft_references_semantic_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase061-v1/fase061-reducido.zip::scripts/revision_v2/draft_references_semantic_v2.py",
+    "sha256": "2d6b358c5f72c0ba749c2b113594a13e22f53009f25de675fa3eead22844cb44"
+  },
+  "scripts/revision_v2/draft_references_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/draft_references_v2.py",
+    "sha256": "9ed568e099ad6b511595952f09080314028d5bd00635614e9a87bdf8ae9304e6"
+  },
+  "scripts/revision_v2/estimate_phase06_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/estimate_phase06_v2.py",
+    "sha256": "c4db875adad22cd3dbd314bb42744397a56e1eda2c9ccb2315eca42ef93dc114"
+  },
+  "scripts/revision_v2/evaluate_external_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/evaluate_external_v2.py",
+    "sha256": "05e947729a91d3f6326e81e127f2cfec8a60eadb2139eacda4d499b7f21e17ff"
+  },
+  "scripts/revision_v2/expert_packet_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/expert_packet_v2.py",
+    "sha256": "f52fe4e1d5925493db8d8eead932ec8c620b460da312a5a4a698e22608cc0b38"
+  },
+  "scripts/revision_v2/export_campaign_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/export_campaign_v2.py",
+    "sha256": "747a786b0506d12889126949b8f46956a6f63b7f26b7e35e358c758f34e825a2"
+  },
+  "scripts/revision_v2/extract_complementary_ddl_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/extract_complementary_ddl_v2.py",
+    "sha256": "933c4381d357296e2fe6ddd16236810755f097335c4b02191ade910d08b85b00"
+  },
+  "scripts/revision_v2/extract_historical_ddl.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/extract_historical_ddl.py",
+    "sha256": "493afa066010425cfc639752d8282e6b5a011e996818c6d27e5bcf088d8c0709"
+  },
+  "scripts/revision_v2/extract_raw_ddl_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/extract_raw_ddl_v2.py",
+    "sha256": "e3071fcff9345afc880c0c43b88894e59ade0f1b2eddbc7045a5fbb9795a1041"
+  },
+  "scripts/revision_v2/freeze_references_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v2/fase07-reducido.zip::scripts/revision_v2/freeze_references_v2.py",
+    "sha256": "86ce8538a8aa72c2ea2f48decc37ee87c843fa795bc4d4dab210ce38fd182a0e"
+  },
+  "scripts/revision_v2/monitor_process.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-1-v2.zip::scripts/revision_v2/monitor_process.py",
+    "sha256": "c7f5f07f8b5c21a72144f8e945f0c1d571b5fd67b7ac8a9918558f1fb2a51fad"
+  },
+  "scripts/revision_v2/orchestrate.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/orchestrate.py",
+    "sha256": "2b906e7e964b0117c09ad7bff8d08c45bea8ba87dc989a5821f5e38ecf17c462"
+  },
+  "scripts/revision_v2/package_phase061_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase061-v3/fase061-reducido.zip::scripts/revision_v2/package_phase061_v2.py",
+    "sha256": "ad64bdc44db4c6732cefd12deee5b4034aa2d930310ae6b6582e12d1289bf36a"
+  },
+  "scripts/revision_v2/package_phase06_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v2/revision-fase06-reducido.zip::scripts/revision_v2/package_phase06_v2.py",
+    "sha256": "e8499bf3c33bd139977c948172874a40d72181b0588d11cb133b1584b791d775"
+  },
+  "scripts/revision_v2/package_phase07_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v2/fase07-reducido.zip::scripts/revision_v2/package_phase07_v2.py",
+    "sha256": "fc1b616007b49eef2dec10de3676e9b2e6bb5aaf7fa16f21d2ce20dd20fc9e27"
+  },
+  "scripts/revision_v2/package_phase081_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase081-v1/fase081-reducido.zip::scripts/revision_v2/package_phase081_v2.py",
+    "sha256": "ea3f9977682259d8911484348f04f8a8384771d4c018e31859dfcc10abb2139b"
+  },
+  "scripts/revision_v2/pilot_ollama.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase081-v1/fase081-reducido.zip::scripts/revision_v2/pilot_ollama.py",
+    "sha256": "39cd93d897e3cc857089138ac1bcd1458df49de6f91f3281f7f0cf18db3fad9a"
+  },
+  "scripts/revision_v2/pilot_scoring.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase061-v1/fase061-reducido.zip::scripts/revision_v2/pilot_scoring.py",
+    "sha256": "5e01a11990809d9c506dab6c010757768ccc327dbb885b08a8c431c3eb3ffbd7"
+  },
+  "scripts/revision_v2/prepare_references_phase07.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/prepare_references_phase07.py",
+    "sha256": "da0835485cebc3c063b0de2ca3a7f29b7a657172f56d1dfcea530d2a12856b68"
+  },
+  "scripts/revision_v2/private_forms.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/private_forms.py",
+    "sha256": "f2660f58c3588473e958d470d7b3bcf2482f735d3a44f31ced93a3c494a8454f"
+  },
+  "scripts/revision_v2/reanalyze.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/reanalyze.py",
+    "sha256": "f06e3a82f87566518482a7b5447956492d3e54c68e627b52642638a63c9d224f"
+  },
+  "scripts/revision_v2/reanalyze_pilot_1800.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/reanalyze_pilot_1800.py",
+    "sha256": "5873f04ff4bed0671eda58008f06e2a88998c4bedee0ba61c31e3173383e7835"
+  },
+  "scripts/revision_v2/recalculate_reference_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/recalculate_reference_v2.py",
+    "sha256": "d7233a930b945b0e1bc039bb34e72022b3cac78600202a95fc1702465ed08ca8"
+  },
+  "scripts/revision_v2/select_rschema.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/select_rschema.py",
+    "sha256": "aeea687ca7c64eac8188b88b094db3b97eb14f655f2f27184eb916e8b208f9b9"
+  },
+  "scripts/revision_v2/sql_data_checks.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/sql_data_checks.py",
+    "sha256": "2401625ae0bf70aa9f47c9ee2fa1f4a16529cbab5110e2929f284c2cc4716856"
+  },
+  "scripts/revision_v2/summarize_pilot.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/summarize_pilot.py",
+    "sha256": "84ba2014d93d606862ebbc69ffe6f89621a0ad81eb192cd96317c0927ea68a9c"
+  },
+  "scripts/revision_v2/table_ablation_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/table_ablation_v2.py",
+    "sha256": "7b029f699c56f65292fcc83c831463a691edd633ac25a54454ac1140ad6aace0"
+  },
+  "src/modelador/__init__.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/__init__.py",
+    "sha256": "8a988172ef7eb200e648a773bf56140e12631873e8949b691723ae84b170fa59"
+  },
+  "src/modelador/__main__.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/__main__.py",
+    "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+  },
+  "src/modelador/adapters/__init__.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/adapters/__init__.py",
+    "sha256": "57652b836c82c9ace4bd7b9fe0da366f5723468d0816180edac89612b14e6fcc"
+  },
+  "src/modelador/adapters/base.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/adapters/base.py",
+    "sha256": "cd819b628b345107b2ed91b4a38cba5fc1068c13715f26f86c153c5bea422b08"
+  },
+  "src/modelador/adapters/ollama.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-1-v2.zip::src/modelador/adapters/ollama.py",
+    "sha256": "bec1f99633c3259f3f8f9714fb50c07df03f7682c116b25a5002425939082ae5"
+  },
+  "src/modelador/adapters/ollama_budget.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-1-v2.zip::src/modelador/adapters/ollama_budget.py",
+    "sha256": "fc64d597952333a721e1cdaf07f6978ea1fe23d08f78d80e41dd41e62f781dca"
+  },
+  "src/modelador/adapters/ollama_structure.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/adapters/ollama_structure.py",
+    "sha256": "99f94654c7bdcabd50d288a29081f5273711825e449cf9adc224d689800eff89"
+  },
+  "src/modelador/adapters/ollama_worker.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/adapters/ollama_worker.py",
+    "sha256": "cb3e75c7e68ca7b24bdb2e7dc7fd9ba6719fed7ef13b31c5875b44afc095f29d"
+  },
+  "src/modelador/adapters/openrouter.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/adapters/openrouter.py",
+    "sha256": "4bd95ae5a3b64b999e0b4a58e2065c30cd032d404110095dc64a450e29445eef"
+  },
+  "src/modelador/adapters/postgres.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/adapters/postgres.py",
+    "sha256": "9af34b136df9d925de027003273b951679925e734759bd7fdb8491a561837d88"
+  },
+  "src/modelador/adapters/structured.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/adapters/structured.py",
+    "sha256": "a87ed880f0068a596327188507e9c73fd15d4c26575a46ba3fab25da0e883c70"
+  },
+  "src/modelador/agents.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/agents.py",
+    "sha256": "e22de55189042123f7f21fbc56ab8428a0f35d3b0e1538e51dda207749aaf849"
+  },
+  "src/modelador/cli.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/cli.py",
+    "sha256": "5bf514f2b0033ee6c6f0046491a6440f5ca2e1c3e46e09d6c0a40fc9200e2bd1"
+  },
+  "src/modelador/core.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/core.py",
+    "sha256": "096637790a17edc2840bb802ed0f2f2c36cc14e26c11ccf33599e60c28e73be1"
+  },
+  "src/modelador/evaluation.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/evaluation.py",
+    "sha256": "e4c4551e1971ac894b0848779b44e50a12496fc36598c832f17925d2ba716c19"
+  },
+  "src/modelador/evaluation_v2.py": {
+    "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::src/modelador/evaluation_v2.py",
+    "sha256": "e40bd96ad99e33a9f35bc9434c0e4c39a0dad54364f23cb89c30944758c96778"
+  },
+  "src/modelador/export.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/export.py",
+    "sha256": "487b95d37c5d020bd52ada955739cabe4c804084071735af3c1fd422533a618f"
+  },
+  "src/modelador/pipeline.py": {
+    "source": "revision-v2(7).zip::revision-v2/paquete-fase05-1-v2.zip::src/modelador/pipeline.py",
+    "sha256": "a95c7a178c2252de4d6fca87cfe79507d1a85ec673faa14a24e83787fe334299"
+  },
+  "src/modelador/presentation.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/presentation.py",
+    "sha256": "242815a519555f1a3f53b1a523f9a4d5a2e4018c6520f1da40304c5a27c2ce09"
+  },
+  "src/modelador/provenance.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/provenance.py",
+    "sha256": "4ca34146568c95ba70e0347c703dac0e806e04ab8ce24bfebad849125d1e8109"
+  },
+  "src/modelador/sql.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/sql.py",
+    "sha256": "62139a2bdfa0b82176d373b5f52dca9d0f066d33a882c67f5cc51a996770e0e2"
+  },
+  "src/modelador/web.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/web.py",
+    "sha256": "8d5a543330c8a5a2912456ff6b19ff87d0ce183b20944167bdc492d211a79aff"
+  },
+  "src/modelador/webapp/__init__.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/__init__.py",
+    "sha256": "0a4ef4400a355b1ac12fbaa1aa3fc5ec114ef00685ae8ee41b62374526bfb817"
+  },
+  "src/modelador/webapp/auth.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/auth.py",
+    "sha256": "6deef606b15244ed6b8a2d9de6de4e8b37ec1cd17831250537205557bd3d5b63"
+  },
+  "src/modelador/webapp/db.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/db.py",
+    "sha256": "c15a62975b11fb4cd60887dc0ed4d2f88dab1b78ffa2884860f8b953e4ba8b12"
+  },
+  "src/modelador/webapp/isolation.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/isolation.py",
+    "sha256": "599791f986249b756a38907221284e2f858ff70e66561dad9131df2be7d404ed"
+  },
+  "src/modelador/webapp/jobs.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/jobs.py",
+    "sha256": "9923d6b5874ba71de01009952e449134edb7c78238cdeb661bad300c626ff578"
+  },
+  "src/modelador/webapp/main.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/main.py",
+    "sha256": "cf09d183573600750d6ce934e7ee59233ce337aebae73d9472c8eb1b900ea638"
+  },
+  "src/modelador/webapp/providers.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/providers.py",
+    "sha256": "35a45ea778c4033135a3d433a3c08a005eb8cd22b696e07afd946af99a67beed"
+  },
+  "src/modelador/webapp/public_results.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/public_results.py",
+    "sha256": "932902d568a5b11cfed3be949396edcb4d193ba459b5940e61177dbb053e9c74"
+  },
+  "src/modelador/webapp/serve.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/serve.py",
+    "sha256": "789601f44e565f4daa59f2d2bb1270943c840f38cf92a9240d8e3a14486d45d4"
+  },
+  "src/modelador/webapp/versions.py": {
+    "source": "articulo(3).zip::articulo/src/modelador/webapp/versions.py",
+    "sha256": "b00b47662ff8ac3e5e959077e99e24469bd90c4db7701a5235adb64b41e2596a"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "attempts": 68,
+  "unique_cells": 36,
+  "distinct_combinations": 24,
+  "r1_cells": 24,
+  "r1_success": 16,
+  "fd_evaluable_attempts": 51,
+  "fd_equivalent_attempts": 47,
+  "fd_equivalent_all_attempts_rate": 0.6911764705882353,
+  "fd_equivalent_evaluable_rate": 0.9215686274509803,
+  "discordant_cells": 0,
+  "artifact_mismatch_cells": 0,
+  "discordant_distinct_combinations": 0,
+  "artifact_mismatch_distinct_combinations": 0
+}

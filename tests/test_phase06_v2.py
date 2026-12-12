@@ -145,7 +145,10 @@ def test_campaign_passes_only_requirement_to_provider_not_private_reference(monk
     plan["slots"][0]["input_sha256"] = __import__("hashlib").sha256(b"Public requirement").hexdigest()
     plan["reference_sha256"] = {slot["case"]: "test-double-hash"}
 
-    def fake_run(current, output, *, requirements, expected):
+    monkeypatch.setattr(campaign, "check_monitor_preflight", lambda: {"status": "test_double"})
+
+    def fake_run(current, output, *, requirements, expected, monitor_policy):
+        assert monitor_policy == campaign.MONITOR_POLICY
         seen.append((requirements, expected))
         assert "SECRET_REFERENCE_MARKER" not in requirements
         return "deferred_test_double"

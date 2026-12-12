@@ -1,0 +1,6 @@
+# Las tablas archivadas conservan los bytes verificados por SHA-256.
+docs/fase09/evidencias/**/*.csv -text whitespace=cr-at-eol
+
+# Se conservan intactos los archivos IEEEtran distribuidos con el manuscrito.
+paper-cinco-modelos/IEEEtran.bst whitespace=-trailing-space
+paper-cinco-modelos/IEEEtran.cls whitespace=-trailing-space

@@ -198,7 +198,10 @@ def test_campaign_records_pending_post_generation_metric_without_model_call(monk
     monkeypatch.setattr(campaign, "load", lambda *args: {slot["case"]: {"question": ref["question"]}})
     calls = []
 
-    def fake_run(current, output, *, requirements, expected):
+    monkeypatch.setattr(campaign, "check_monitor_preflight", lambda: {"status": "test_double"})
+
+    def fake_run(current, output, *, requirements, expected, monitor_policy):
+        assert monitor_policy == campaign.MONITOR_POLICY
         assert requirements == ref["question"] and expected is ref
         if (output / f"{current['id']}.json").exists():
             return "existing"

@@ -1,0 +1,171 @@
+{
+  "matricula_universitaria": {
+    "source": "runs/benchmark-definitivo/repeticion-1/15-qwen4b-matricula_universitaria-multi-cold/evidencia/run_20261130T045248_131350Z_5e472bf9/matricula_universitaria_multi.json",
+    "checks": [
+      {
+        "label": "profesor válido",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "estudiante válido",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "curso válido",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "matrícula válida",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "PK compuesta duplicada",
+        "sqlstate": "23505",
+        "passed": true
+      },
+      {
+        "label": "FK huérfana",
+        "sqlstate": "23503",
+        "passed": true
+      },
+      {
+        "label": "nota nula",
+        "sqlstate": "23502",
+        "passed": true
+      },
+      {
+        "label": "borrado de curso referenciado",
+        "sqlstate": "23001",
+        "passed": true
+      }
+    ]
+  },
+  "pedidos_tienda": {
+    "source": "runs/benchmark-definitivo/repeticion-1/27-qwen4b-pedidos_tienda-multi-cold/evidencia/run_20261130T050828_134857Z_0c47e78e/pedidos_tienda_multi.json",
+    "checks": [
+      {
+        "label": "customer: INSERT {'customer_id': 1, 'customer_name': 'Ana'}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "product: INSERT {'product_id': 2, 'product_name': 'Libro', 'unit_price': 50}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "order: INSERT {'customer_id': 1, 'order_date': '2026-12-05', 'order_id': 3}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "order_id_data_3: INSERT {'order_id': 3, 'product_id': 2, 'quantity': 1}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "order_id_data_3: INSERT {'order_id': 3, 'product_id': 2, 'quantity': 2}",
+        "sqlstate": "23505",
+        "passed": true
+      },
+      {
+        "label": "order_id_data_3: INSERT {'order_id': 3, 'product_id': 22, 'quantity': 1}",
+        "sqlstate": "23503",
+        "passed": true
+      },
+      {
+        "label": "order_id_data_3: INSERT {'order_id': 3, 'product_id': 2, 'quantity': None}",
+        "sqlstate": "23502",
+        "passed": true
+      },
+      {
+        "label": "customer: DELETE {'customer_id': 1}",
+        "sqlstate": "23001",
+        "passed": true
+      }
+    ]
+  },
+  "citas_clinica": {
+    "source": "runs/benchmark-definitivo/repeticion-1/45-qwen4b-citas_clinica-multi-cold/evidencia/run_20261130T053709_125101Z_f1d443fc/citas_clinica_multi.json",
+    "checks": [
+      {
+        "label": "specialty: INSERT {'specialty_id': 1, 'specialty_name': 'Medicina'}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "doctor: INSERT {'doctor_id': 2, 'doctor_name': 'Luz', 'specialty_id': 1}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "patient: INSERT {'patient_id': 3, 'patient_name': 'Rosa', 'patient_phone': '0000000'}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "room: INSERT {'room_id': 4, 'room_name': 'Sala'}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "appointment: INSERT {'appointment_id': 5, 'appointment_date': '2026-12-05', 'doctor_id': 2, 'patient_id': 3, 'room_id': 4}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "appointment: INSERT {'appointment_id': 5, 'appointment_date': '2026-12-05', 'doctor_id': 2, 'patient_id': 3, 'room_id': 4}",
+        "sqlstate": "23505",
+        "passed": true
+      },
+      {
+        "label": "appointment: INSERT {'appointment_id': 6, 'appointment_date': '2026-12-05', 'doctor_id': 2, 'patient_id': 3, 'room_id': 44}",
+        "sqlstate": "23503",
+        "passed": true
+      },
+      {
+        "label": "appointment: INSERT {'appointment_id': 7, 'appointment_date': None, 'doctor_id': 2, 'patient_id': 3, 'room_id': 4}",
+        "sqlstate": "23502",
+        "passed": true
+      },
+      {
+        "label": "patient: DELETE {'patient_id': 3}",
+        "sqlstate": "23001",
+        "passed": true
+      }
+    ]
+  },
+  "clave_alternativa_control": {
+    "ddl": "CREATE TABLE \"employee\" (\n    \"employee_id\" TEXT NOT NULL,\n    \"employee_code\" TEXT NOT NULL,\n    \"name\" TEXT NOT NULL,\n    PRIMARY KEY (\"employee_id\"),\n    UNIQUE (\"employee_code\")\n);\n",
+    "checks": [
+      {
+        "label": "employee: INSERT {'employee_id': 'e1', 'employee_code': 'c1', 'name': 'Ana'}",
+        "sqlstate": null,
+        "affected": 1,
+        "passed": true
+      },
+      {
+        "label": "employee: INSERT {'employee_id': 'e2', 'employee_code': 'c1', 'name': 'Luz'}",
+        "sqlstate": "23505",
+        "passed": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+\section{Trabajos relacionados}
+Cuando se conocen las DF, la síntesis de Bernstein construye las relaciones y el chase comprueba propiedades de la descomposición \cite{bernstein1976,maier1979}. Trabajar con un enunciado añade una decisión previa. Un algoritmo de síntesis que recibe las reglas equivocadas puede construir un esquema coherente con ellas y ajeno a lo que pide el usuario.
+
+Los primeros experimentos de Fill y colaboradores documentan el uso de modelos de lenguaje en el modelado conceptual \cite{fill2023}. El antecedente más cercano por su punto de partida es Text2Schema. Su sistema SchemaAgent distribuye el diseño, la reflexión y la inspección entre agentes, y su conjunto de evaluación empareja requisitos con esquemas \cite{text2schema}. Guimarães y colaboradores parten de datos semiestructurados y refinan un diagrama ER con intervención experta \cite{guimaraes2026}. En AttributeForge, los agentes proponen atributos de productos cuya calidad se juzga con criterios técnicos y comerciales \cite{attributeforge}. La Tabla~\ref{tab:related} sitúa el paso que evalúa cada propuesta.
+
+\begin{table}[t]
+\caption{Entrada y objeto de evaluación de los trabajos próximos}
+\label{tab:related}\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}\toprule
+Trabajo & Entrada y salida & Aspecto utilizado en la comparación \\\midrule
+Text2Schema \cite{text2schema} & Requisitos a esquema relacional & Roles, inspección y corrección de esquemas \\
+Guimarães et al. \cite{guimaraes2026} & Datos semiestructurados a ER & Refinamiento experto y evaluación de modelado \\
+AttributeForge \cite{attributeforge} & Modelado de productos & Agentes y validación de atributos comerciales \\
+ERBench \cite{erbench} & Bases existentes a preguntas & DF y FK como soporte de verificación \\
+Este estudio & Requisitos a tablas y DDL & Síntesis, chase y trazas locales con recursos acotados \\\bottomrule
+\end{tabular}
+\end{table}
+
+ERBench trabaja con bases existentes y aprovecha sus relaciones para formular preguntas y verificar las respuestas \cite{erbench}. En nuestro experimento, el modelo propone el esquema desde el que se partiría en esas tareas. Evaluamos si las nuevas tablas conservan las DF del enunciado y si PostgreSQL acepta el DDL que las crea.
+
+MetaGPT distribuye tareas de ingeniería de software entre roles sujetos a procedimientos definidos \cite{metagpt}. Aquí cada agente interviene en una etapa fija y la síntesis relacional tiene una implementación determinista. Por ello, la diferencia medida entre Single y Multi abarca tanto el reparto de tareas como el método empleado para construir las tablas.
+
+Geng y colaboradores estudian cómo restringir por gramática la generación estructurada sin ajustar el modelo \cite{geng2023}. Su aporte se refiere al formato de salida. La validez de una clave se decide con las DF del caso.

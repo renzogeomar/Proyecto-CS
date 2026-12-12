@@ -1,0 +1,136 @@
+{
+  "qwen4b": {
+    "label": "Qwen 3.5 4B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 6,
+    "ddl_passed": 18,
+    "median_seconds": 66.1045,
+    "wall_design_seconds": 1117.202,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 3,
+        "median": -7.5789999999999935,
+        "q1": -7.692,
+        "q3": -6.899499999999996
+      },
+      "multi": {
+        "n": 3,
+        "median": -8.111000000000004,
+        "q1": -8.995000000000001,
+        "q3": -5.902500000000003
+      }
+    },
+    "outcomes": {
+      "ok": 18
+    }
+  },
+  "qwen9b": {
+    "label": "Qwen 3.5 9B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 4,
+    "ddl_passed": 11,
+    "median_seconds": 179.72,
+    "wall_design_seconds": 3628.808,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 1,
+        "median": -15.015000000000015,
+        "q1": -15.015000000000015,
+        "q3": -15.015000000000015
+      },
+      "multi": {
+        "n": 2,
+        "median": -6.913000000000011,
+        "q1": -9.671000000000006,
+        "q3": -4.155000000000015
+      }
+    },
+    "outcomes": {
+      "ok": 11,
+      "inconsistent_primary_key": 3,
+      "ollama_timeout": 4
+    }
+  },
+  "gemma3-4b": {
+    "label": "Gemma 3 4B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 0,
+    "ddl_passed": 9,
+    "median_seconds": 74.02,
+    "wall_design_seconds": 1346.917,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 0
+      },
+      "multi": {
+        "n": 0
+      }
+    },
+    "outcomes": {
+      "inconsistent_primary_key": 6,
+      "ok": 9,
+      "error": 3
+    }
+  },
+  "llama31-8b": {
+    "label": "Llama 3.1 8B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 2,
+    "ddl_passed": 9,
+    "median_seconds": 112.21950000000001,
+    "wall_design_seconds": 2864.369,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 0
+      },
+      "multi": {
+        "n": 2,
+        "median": 34.44250000000001,
+        "q1": 17.622250000000008,
+        "q3": 51.26275000000001
+      }
+    },
+    "outcomes": {
+      "ollama_timeout": 3,
+      "inconsistent_primary_key": 3,
+      "ok": 9,
+      "ollama_output_limit": 2,
+      "ollama_error": 1
+    }
+  },
+  "ministral3-3b": {
+    "label": "Ministral 3 3B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 2,
+    "ddl_passed": 11,
+    "median_seconds": 58.3935,
+    "wall_design_seconds": 973.683,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 0
+      },
+      "multi": {
+        "n": 2,
+        "median": -4.52,
+        "q1": -5.748499999999998,
+        "q3": -3.291500000000001
+      }
+    },
+    "outcomes": {
+      "inconsistent_primary_key": 3,
+      "ok": 11,
+      "ollama_error": 1,
+      "attributes_duplicate": 3
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "slots": 4,
+  "accepted": 2,
+  "formal_rejections": 1,
+  "generation_failures": 1,
+  "raw_artifacts_identical": true,
+  "raw_artifact_sha256": "2326f8bd7a9fbb608580def34fa7a7be3e1a716814cb607dfbfc63a7840271e1",
+  "source_sha256": {
+    "deepseek-standard-1536-single": "943276967f6a564b96b49c234983d2b3c61ea6a0bed33dd876d612a7c3e86c8c",
+    "deepseek-standard-8192-single": "4cc56f5161090dd4d550123863915c8e7b633444c4002d7fa424e037f9f2af01",
+    "deepseek-raw-prefill-1536-single": "a56bde77661f01e803dd1b5d0c72c2d07b7998bb2b48a45b758d0ec061bf1f1b",
+    "deepseek-raw-prefill-8192-single": "b27e0d9b250d04f5592a475151954a7ce8fae26df2c73fed17a1ad9ab28ec7ba"
+  }
+}

@@ -1,0 +1,10 @@
+[
+  {"label":"profesor válido","table":"profesor","operation":"insert","values":{"professor_id":1,"professor_name":"Ada"},"sqlstate":null},
+  {"label":"estudiante válido","table":"estudiante","operation":"insert","values":{"student_id":2,"student_name":"Ana"},"sqlstate":null},
+  {"label":"curso válido","table":"curso","operation":"insert","values":{"course_id":3,"course_name":"Bases","professor_id":1},"sqlstate":null},
+  {"label":"matrícula válida","table":"matricula","operation":"insert","values":{"course_id":3,"student_id":2,"grade":18},"sqlstate":null},
+  {"label":"PK compuesta duplicada","table":"matricula","operation":"insert","values":{"course_id":3,"student_id":2,"grade":17},"sqlstate":"23505"},
+  {"label":"FK huérfana","table":"matricula","operation":"insert","values":{"course_id":3,"student_id":99,"grade":18},"sqlstate":"23503"},
+  {"label":"nota nula","table":"matricula","operation":"insert","values":{"course_id":3,"student_id":2,"grade":null},"sqlstate":"23502"},
+  {"label":"borrado de curso referenciado","table":"curso","operation":"delete","values":{"course_id":3},"sqlstate":"23001"}
+]

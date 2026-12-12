@@ -1,0 +1,9 @@
+[
+  {"table":"clientes","values":{"customer_id":1,"customer_name":"Cliente A"}},
+  {"table":"clientes","values":{"customer_id":1,"customer_name":"Otro"},"expected_sqlstate":"23505"},
+  {"table":"clientes","values":{"customer_id":2,"customer_name":null},"expected_sqlstate":"23502"},
+  {"table":"productos","values":{"product_id":1,"product_name":"Producto A","unit_price":10}},
+  {"table":"pedidos","values":{"order_id":1,"customer_id":1,"order_date":"2026-01-01"}},
+  {"table":"detalle_pedidos","values":{"order_id":1,"product_id":1,"quantity":2}},
+  {"table":"pedidos","values":{"order_id":2,"customer_id":999,"order_date":"2026-01-01"},"expected_sqlstate":"23503"}
+]

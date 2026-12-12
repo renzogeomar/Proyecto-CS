@@ -1,0 +1,1 @@
+{"kind":"deepseek_pilot","status":"example_only_no_real_digest","slots":[{"id":"ejemplo-simulado","model":"deepseek-r1:8b","model_digest":"EXAMPLE_NOT_VERIFIED","input_sha256":"EXAMPLE_NOT_VERIFIED","prompt_tokens":200,"margin_tokens":512,"run_output_budget":8192,"options":{"num_ctx":16384,"num_predict":8192,"temperature":0.2,"top_p":0.9,"seed":42,"timeout_seconds":600}}]}

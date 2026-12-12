@@ -1,0 +1,9 @@
+[
+  {"table":"estudiantes","values":{"student_id":1,"student_name":"Ana"}},
+  {"table":"estudiantes","values":{"student_id":1,"student_name":"Otra"},"expected_sqlstate":"23505"},
+  {"table":"estudiantes","values":{"student_id":2,"student_name":null},"expected_sqlstate":"23502"},
+  {"table":"profesores","values":{"professor_id":1,"professor_name":"Profesor A"}},
+  {"table":"cursos","values":{"course_id":1,"course_name":"Curso A","professor_id":1}},
+  {"table":"matriculas","values":{"student_id":1,"course_id":1,"grade":15}},
+  {"table":"matriculas","values":{"student_id":999,"course_id":999,"grade":15},"expected_sqlstate":"23503"}
+]

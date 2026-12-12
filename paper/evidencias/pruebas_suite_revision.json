@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-06",
-  "tests": 149,
+  "date": "2026-12-11",
+  "tests": 166,
   "subtests": 148,
   "skipped": 0,
   "failures": 0,
@@ -10,5 +10,12 @@
     "test_credentials_and_rollback_with_real_separate_databases",
     "test_production_api_keeps_trace_private_and_preserves_design_after_restart",
     "test_production_generation_exports_and_quota_survive_restart"
+  ],
+  "ci_postgres": "16.16",
+  "ruff": "0 errores",
+  "command": "TEST_QUOTA_DATABASE_URL=... TEST_ISOLATED_APP_URL=... TEST_ISOLATED_VALIDATION_URL=... python -m pytest -q",
+  "new_tests": [
+    "tests/test_revision_tools.py",
+    "tests/test_revision_postgres_checks.py"
   ]
 }

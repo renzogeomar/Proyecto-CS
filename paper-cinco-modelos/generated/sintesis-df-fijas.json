@@ -174,7 +174,7 @@
     },
     "status": "compared",
     "direct": {
-      "3nf_and_candidate_pk": true,
+      "3nf_and_candidate_pk": false,
       "coverage": true,
       "preservation": true,
       "lossless": false
@@ -226,7 +226,21 @@
       "load": "quality",
       "pair": null
     },
-    "status": "no_structured_output"
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": false,
+      "coverage": true,
+      "preservation": false,
+      "lossless": false
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 5,
+    "synthetic_tables": 5
   },
   {
     "task": {
@@ -239,21 +253,7 @@
       "load": "quality",
       "pair": null
     },
-    "status": "compared",
-    "direct": {
-      "3nf_and_candidate_pk": false,
-      "coverage": true,
-      "preservation": true,
-      "lossless": false
-    },
-    "synthetic": {
-      "3nf_and_candidate_pk": true,
-      "coverage": true,
-      "preservation": true,
-      "lossless": true
-    },
-    "direct_tables": 4,
-    "synthetic_tables": 2
+    "status": "no_structured_output"
   },
   {
     "task": {
@@ -279,7 +279,7 @@
       "preservation": true,
       "lossless": true
     },
-    "direct_tables": 1,
+    "direct_tables": 7,
     "synthetic_tables": 4
   },
   {

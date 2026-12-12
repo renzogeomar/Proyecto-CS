@@ -14,9 +14,9 @@ Modelo & Intentos & Calidad & DDL & Mediana (s) \\
 \end{tabular}
 \end{table}
 
-En total, 16 de los 30 diseños del bloque de calidad cumplieron el criterio integral. En Single lo cumplieron 6 de 15 y en Multi, 10 de 15. PostgreSQL ejecutó el DDL en 68 de los 90 intentos del piloto. Esa cifra incluye diseños con diferencias respecto de la referencia. Gemma, por ejemplo, produjo 12 DDL ejecutables y no alcanzó el criterio integral en ninguna de sus seis pruebas de calidad.
+En total, 14 de los 30 diseños del bloque de calidad cumplieron el criterio integral. En Single lo cumplieron 6 de 15 y en Multi, 8 de 15. PostgreSQL ejecutó el DDL en 58 de los 90 intentos del piloto. Esa cifra incluye diseños con diferencias respecto de la referencia. Gemma, por ejemplo, produjo 9 DDL ejecutables y no alcanzó el criterio integral en ninguna de sus seis pruebas de calidad.
 
-Qwen 3.5 4B alcanzó el criterio integral en sus seis pruebas de calidad. Qwen 3.5 9B lo alcanzó en cinco. El auditor rechazó tres intentos de este último modelo por una clave primaria incompatible con las dependencias de la tabla. Los tres registros proceden de la misma combinación de caso y modo. Llama 3.1 8B llegó al tope de 1536 tokens en cuatro ejecuciones Single de pedidos o citas y el modelador interrumpió esas generaciones.
+Qwen 3.5 4B alcanzó el criterio integral en sus seis pruebas de calidad. Qwen 3.5 9B lo alcanzó en cuatro. El auditor rechazó tres intentos de este último modelo por una clave primaria incompatible con las dependencias de la tabla. Los tres registros proceden de la misma combinación de caso y modo. Llama 3.1 8B llegó al tope de 1536 tokens en dos ejecuciones Single, una de pedidos y otra de citas, y el modelador interrumpió esas generaciones.
 
 \begin{table}[t]
 \caption{Mediana de warm menos cold en pares aceptados}
@@ -30,9 +30,9 @@ Modelo & Single (s, $n$) & Multi (s, $n$) \\
 \end{tabular}
 \end{table}
 
-De los 30 pares cold/warm, 16 cumplieron el criterio integral en ambas condiciones. En esos 16, warm redujo el tiempo de diseño entre 1,44 y 17,77 s, con una reducción mediana de 4,70 s. La Tabla~\ref{tab:latency} muestra cuántas parejas aportó cada modelo y modo. El análisis de calidad usa las ejecuciones de calidad de la Tabla~\ref{tab:pilot}. Los pares se usaron para estimar la diferencia de tiempo.
+De los 30 pares cold/warm, 13 cumplieron el criterio integral en ambas condiciones. En 11 de esos 13, warm redujo el tiempo de diseño entre 1,40 y 15,02 s, con una reducción mediana de 7,58 s; en los dos restantes lo aumentó en 0,80 y 68,08 s. La Tabla~\ref{tab:latency} muestra cuántas parejas aportó cada modelo y modo. El análisis de calidad usa las ejecuciones de calidad de la Tabla~\ref{tab:pilot}. Los pares se usaron para estimar la diferencia de tiempo.
 
-En estos mismos pares, la diferencia mediana warm menos cold fue de $-4{,}67$ s para la carga que reporta Ollama y de $0{,}07$ s para la generación de tokens. Esta descomposición ayuda a distinguir el tiempo de cargar el modelo del tiempo que emplea en producir la salida.
+En estos mismos pares, la diferencia mediana warm menos cold fue de $-7{,}85$ s para la carga que reporta Ollama y de $0{,}68$ s para la generación de tokens. Esta descomposición ayuda a distinguir el tiempo de cargar el modelo del tiempo que emplea en producir la salida.
 
 \subsection{Síntesis a partir de las mismas DF}
 En 12 de las 15 ejecuciones de calidad de Single recuperamos una propuesta estructurada. Mantuvimos fijos sus atributos y DF, sintetizamos las tablas con el algoritmo y auditamos ambos diseños contra esas mismas reglas. Los 12 diseños sintetizados pasaron la auditoría interna, frente a seis de los diseños directos. Con las DF ya fijadas, la diferencia corresponde al procedimiento que descompone el esquema. La comparación con las DF de referencia mide por separado cuánto recuperó el modelo del enunciado.

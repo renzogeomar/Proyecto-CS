@@ -6,20 +6,20 @@
     "quality_runs": 6,
     "quality_integral": 6,
     "ddl_passed": 18,
-    "median_seconds": 49.5565,
-    "wall_design_seconds": 847.521,
+    "median_seconds": 66.1045,
+    "wall_design_seconds": 1117.202,
     "warm_minus_cold_seconds": {
       "single": {
         "n": 3,
-        "median": -4.577000000000002,
-        "q1": -4.6850000000000005,
-        "q3": -4.573500000000001
+        "median": -7.5789999999999935,
+        "q1": -7.692,
+        "q3": -6.899499999999996
       },
       "multi": {
         "n": 3,
-        "median": -4.621000000000002,
-        "q1": -4.742000000000001,
-        "q3": -4.138999999999999
+        "median": -8.111000000000004,
+        "q1": -8.995000000000001,
+        "q3": -5.902500000000003
       }
     },
     "outcomes": {
@@ -31,27 +31,28 @@
     "runs": 18,
     "planned": 18,
     "quality_runs": 6,
-    "quality_integral": 5,
-    "ddl_passed": 15,
-    "median_seconds": 129.175,
-    "wall_design_seconds": 2341.776,
+    "quality_integral": 4,
+    "ddl_passed": 11,
+    "median_seconds": 179.72,
+    "wall_design_seconds": 3628.808,
     "warm_minus_cold_seconds": {
       "single": {
-        "n": 2,
-        "median": -8.540999999999997,
-        "q1": -9.038499999999999,
-        "q3": -8.043499999999995
+        "n": 1,
+        "median": -15.015000000000015,
+        "q1": -15.015000000000015,
+        "q3": -15.015000000000015
       },
       "multi": {
-        "n": 3,
-        "median": -4.3160000000000025,
-        "q1": -11.043999999999997,
-        "q3": -4.121999999999993
+        "n": 2,
+        "median": -6.913000000000011,
+        "q1": -9.671000000000006,
+        "q3": -4.155000000000015
       }
     },
     "outcomes": {
-      "ok": 15,
-      "inconsistent_primary_key": 3
+      "ok": 11,
+      "inconsistent_primary_key": 3,
+      "ollama_timeout": 4
     }
   },
   "gemma3-4b": {
@@ -60,9 +61,9 @@
     "planned": 18,
     "quality_runs": 6,
     "quality_integral": 0,
-    "ddl_passed": 12,
-    "median_seconds": 46.3615,
-    "wall_design_seconds": 852.3199999999999,
+    "ddl_passed": 9,
+    "median_seconds": 74.02,
+    "wall_design_seconds": 1346.917,
     "warm_minus_cold_seconds": {
       "single": {
         "n": 0
@@ -72,9 +73,9 @@
       }
     },
     "outcomes": {
-      "ok": 12,
-      "inconsistent_primary_key": 3,
-      "attributes_duplicate": 3
+      "inconsistent_primary_key": 6,
+      "ok": 9,
+      "error": 3
     }
   },
   "llama31-8b": {
@@ -83,24 +84,26 @@
     "planned": 18,
     "quality_runs": 6,
     "quality_integral": 2,
-    "ddl_passed": 11,
-    "median_seconds": 53.754000000000005,
-    "wall_design_seconds": 1220.628,
+    "ddl_passed": 9,
+    "median_seconds": 112.21950000000001,
+    "wall_design_seconds": 2864.369,
     "warm_minus_cold_seconds": {
       "single": {
         "n": 0
       },
       "multi": {
         "n": 2,
-        "median": -3.8009999999999984,
-        "q1": -4.983500000000001,
-        "q3": -2.6184999999999956
+        "median": 34.44250000000001,
+        "q1": 17.622250000000008,
+        "q3": 51.26275000000001
       }
     },
     "outcomes": {
+      "ollama_timeout": 3,
       "inconsistent_primary_key": 3,
-      "ok": 11,
-      "ollama_output_limit": 4
+      "ok": 9,
+      "ollama_output_limit": 2,
+      "ollama_error": 1
     }
   },
   "ministral3-3b": {
@@ -108,27 +111,25 @@
     "runs": 18,
     "planned": 18,
     "quality_runs": 6,
-    "quality_integral": 3,
-    "ddl_passed": 12,
-    "median_seconds": 42.1835,
-    "wall_design_seconds": 724.303,
+    "quality_integral": 2,
+    "ddl_passed": 11,
+    "median_seconds": 58.3935,
+    "wall_design_seconds": 973.683,
     "warm_minus_cold_seconds": {
       "single": {
-        "n": 1,
-        "median": -4.783999999999999,
-        "q1": -4.783999999999999,
-        "q3": -4.783999999999999
+        "n": 0
       },
       "multi": {
         "n": 2,
-        "median": -4.351499999999998,
-        "q1": -4.562249999999997,
-        "q3": -4.140749999999999
+        "median": -4.52,
+        "q1": -5.748499999999998,
+        "q3": -3.291500000000001
       }
     },
     "outcomes": {
       "inconsistent_primary_key": 3,
-      "ok": 12,
+      "ok": 11,
+      "ollama_error": 1,
       "attributes_duplicate": 3
     }
   }

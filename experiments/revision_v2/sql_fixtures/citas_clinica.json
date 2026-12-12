@@ -1,0 +1,10 @@
+[
+  {"table":"patients","values":{"patient_id":1,"patient_name":"Paciente A","patient_phone":"000000"}},
+  {"table":"patients","values":{"patient_id":1,"patient_name":"Otro","patient_phone":"111111"},"expected_sqlstate":"23505"},
+  {"table":"patients","values":{"patient_id":2,"patient_name":null,"patient_phone":"222222"},"expected_sqlstate":"23502"},
+  {"table":"specialties","values":{"specialty_id":1,"specialty_name":"Especialidad A"}},
+  {"table":"doctors","values":{"doctor_id":1,"doctor_name":"Doctor A","specialty_id":1}},
+  {"table":"rooms","values":{"room_id":1,"room_name":"Sala A"}},
+  {"table":"appointments","values":{"appointment_id":1,"patient_id":1,"doctor_id":1,"appointment_date":"2026-01-01","room_id":1}},
+  {"table":"appointments","values":{"appointment_id":1,"patient_id":999,"doctor_id":999,"appointment_date":"2026-01-01","room_id":999},"expected_sqlstate":"23503"}
+]

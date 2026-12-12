@@ -1,0 +1,346 @@
+{
+  "status": "recovered_exact_code_only",
+  "candidate_file_sha256": "86e6d1f442a51d8ddddd98ab30b6594f6af99628f00c861b8849564fd1f09f04",
+  "files": [
+    {
+      "path": "experiments/cases/reference.json",
+      "sha256": "f53bd6594946bdb74313a26a53179c7710fa127322539877b1368c5486424904",
+      "source": "articulo(3).zip::articulo/experiments/cases/reference.json"
+    },
+    {
+      "path": "experiments/revision_v2/sql_fixtures_raw_uuid.json",
+      "sha256": "f00f6c3990e8448efa84293cf52d09060686cf5ad8a0f8da66cf655bb26735d9",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::experiments/revision_v2/sql_fixtures_raw_uuid.json"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "e67394c849934a96791a1df913af19ea19346d788382acf6b4105ab3969ff448",
+      "source": "articulo(3).zip::articulo/pyproject.toml"
+    },
+    {
+      "path": "scripts/measure_ollama.py",
+      "sha256": "51abe9cbbb55328f232f557449641acb20e7e5496036d6dcce0d38212c92e3ac",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase061-v1/fase061-reducido.zip::scripts/measure_ollama.py"
+    },
+    {
+      "path": "scripts/revision_v2/aggregate_quality.py",
+      "sha256": "c1f98f1ee7f1bc8ba12a00ba2ba1a209eefdaa287cc91cd7c44c366dbbf58863",
+      "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/aggregate_quality.py"
+    },
+    {
+      "path": "scripts/revision_v2/blind_alignment_packet_v2.py",
+      "sha256": "7d886aa9ac4634d4405b0d49802ea539bf43fd2d69073d8c16b8a3af191c85e0",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/blind_alignment_packet_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/campaign_v2.py",
+      "sha256": "f4ad276160e6a2f250008f75c54b0ecf39b687e238e2871d66503f6025b68590",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase081-v1/fase081-reducido.zip::scripts/revision_v2/campaign_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/close_complementary_v2.py",
+      "sha256": "44bf29c5be46e90ba268e2f0df82948621f9037b0c168c50b88150da9cd835c4",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/close_complementary_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/complementary_pilot_v2.py",
+      "sha256": "aa08be816688cd91ce000f70027ddd3623baf90e2ecb44a1fb6e339f499dedd9",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase081-v1/fase081-reducido.zip::scripts/revision_v2/complementary_pilot_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/draft_references_semantic_v2.py",
+      "sha256": "2d6b358c5f72c0ba749c2b113594a13e22f53009f25de675fa3eead22844cb44",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase061-v1/fase061-reducido.zip::scripts/revision_v2/draft_references_semantic_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/draft_references_v2.py",
+      "sha256": "9ed568e099ad6b511595952f09080314028d5bd00635614e9a87bdf8ae9304e6",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/draft_references_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/estimate_phase06_v2.py",
+      "sha256": "c4db875adad22cd3dbd314bb42744397a56e1eda2c9ccb2315eca42ef93dc114",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/estimate_phase06_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/evaluate_external_v2.py",
+      "sha256": "05e947729a91d3f6326e81e127f2cfec8a60eadb2139eacda4d499b7f21e17ff",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/evaluate_external_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/expert_packet_v2.py",
+      "sha256": "f52fe4e1d5925493db8d8eead932ec8c620b460da312a5a4a698e22608cc0b38",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/expert_packet_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/export_campaign_v2.py",
+      "sha256": "747a786b0506d12889126949b8f46956a6f63b7f26b7e35e358c758f34e825a2",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/export_campaign_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/extract_complementary_ddl_v2.py",
+      "sha256": "933c4381d357296e2fe6ddd16236810755f097335c4b02191ade910d08b85b00",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/extract_complementary_ddl_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/extract_historical_ddl.py",
+      "sha256": "493afa066010425cfc639752d8282e6b5a011e996818c6d27e5bcf088d8c0709",
+      "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/extract_historical_ddl.py"
+    },
+    {
+      "path": "scripts/revision_v2/extract_raw_ddl_v2.py",
+      "sha256": "e3071fcff9345afc880c0c43b88894e59ade0f1b2eddbc7045a5fbb9795a1041",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/extract_raw_ddl_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/freeze_references_v2.py",
+      "sha256": "86ce8538a8aa72c2ea2f48decc37ee87c843fa795bc4d4dab210ce38fd182a0e",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v2/fase07-reducido.zip::scripts/revision_v2/freeze_references_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/monitor_process.py",
+      "sha256": "c7f5f07f8b5c21a72144f8e945f0c1d571b5fd67b7ac8a9918558f1fb2a51fad",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-1-v2.zip::scripts/revision_v2/monitor_process.py"
+    },
+    {
+      "path": "scripts/revision_v2/orchestrate.py",
+      "sha256": "2b906e7e964b0117c09ad7bff8d08c45bea8ba87dc989a5821f5e38ecf17c462",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v1/revision-fase06-reducido.zip::scripts/revision_v2/orchestrate.py"
+    },
+    {
+      "path": "scripts/revision_v2/package_phase061_v2.py",
+      "sha256": "ad64bdc44db4c6732cefd12deee5b4034aa2d930310ae6b6582e12d1289bf36a",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase061-v3/fase061-reducido.zip::scripts/revision_v2/package_phase061_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/package_phase06_v2.py",
+      "sha256": "e8499bf3c33bd139977c948172874a40d72181b0588d11cb133b1584b791d775",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase06-v2/revision-fase06-reducido.zip::scripts/revision_v2/package_phase06_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/package_phase07_v2.py",
+      "sha256": "fc1b616007b49eef2dec10de3676e9b2e6bb5aaf7fa16f21d2ce20dd20fc9e27",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v2/fase07-reducido.zip::scripts/revision_v2/package_phase07_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/package_phase081_v2.py",
+      "sha256": "ea3f9977682259d8911484348f04f8a8384771d4c018e31859dfcc10abb2139b",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase081-v1/fase081-reducido.zip::scripts/revision_v2/package_phase081_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/pilot_ollama.py",
+      "sha256": "39cd93d897e3cc857089138ac1bcd1458df49de6f91f3281f7f0cf18db3fad9a",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase081-v1/fase081-reducido.zip::scripts/revision_v2/pilot_ollama.py"
+    },
+    {
+      "path": "scripts/revision_v2/pilot_scoring.py",
+      "sha256": "5e01a11990809d9c506dab6c010757768ccc327dbb885b08a8c431c3eb3ffbd7",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase061-v1/fase061-reducido.zip::scripts/revision_v2/pilot_scoring.py"
+    },
+    {
+      "path": "scripts/revision_v2/prepare_references_phase07.py",
+      "sha256": "da0835485cebc3c063b0de2ca3a7f29b7a657172f56d1dfcea530d2a12856b68",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/prepare_references_phase07.py"
+    },
+    {
+      "path": "scripts/revision_v2/private_forms.py",
+      "sha256": "f2660f58c3588473e958d470d7b3bcf2482f735d3a44f31ced93a3c494a8454f",
+      "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/private_forms.py"
+    },
+    {
+      "path": "scripts/revision_v2/reanalyze.py",
+      "sha256": "f06e3a82f87566518482a7b5447956492d3e54c68e627b52642638a63c9d224f",
+      "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/reanalyze.py"
+    },
+    {
+      "path": "scripts/revision_v2/reanalyze_pilot_1800.py",
+      "sha256": "5873f04ff4bed0671eda58008f06e2a88998c4bedee0ba61c31e3173383e7835",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/reanalyze_pilot_1800.py"
+    },
+    {
+      "path": "scripts/revision_v2/recalculate_reference_v2.py",
+      "sha256": "d7233a930b945b0e1bc039bb34e72022b3cac78600202a95fc1702465ed08ca8",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::scripts/revision_v2/recalculate_reference_v2.py"
+    },
+    {
+      "path": "scripts/revision_v2/select_rschema.py",
+      "sha256": "aeea687ca7c64eac8188b88b094db3b97eb14f655f2f27184eb916e8b208f9b9",
+      "source": "revision-v2(7).zip::revision-v2/entrega-correcciones-laboratorio-v2.zip::scripts/revision_v2/select_rschema.py"
+    },
+    {
+      "path": "scripts/revision_v2/sql_data_checks.py",
+      "sha256": "2401625ae0bf70aa9f47c9ee2fa1f4a16529cbab5110e2929f284c2cc4716856",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/sql_data_checks.py"
+    },
+    {
+      "path": "scripts/revision_v2/summarize_pilot.py",
+      "sha256": "84ba2014d93d606862ebbc69ffe6f89621a0ad81eb192cd96317c0927ea68a9c",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/summarize_pilot.py"
+    },
+    {
+      "path": "scripts/revision_v2/table_ablation_v2.py",
+      "sha256": "7b029f699c56f65292fcc83c831463a691edd633ac25a54454ac1140ad6aace0",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-v4.zip::scripts/revision_v2/table_ablation_v2.py"
+    },
+    {
+      "path": "src/modelador/__init__.py",
+      "sha256": "8a988172ef7eb200e648a773bf56140e12631873e8949b691723ae84b170fa59",
+      "source": "articulo(3).zip::articulo/src/modelador/__init__.py"
+    },
+    {
+      "path": "src/modelador/__main__.py",
+      "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+      "source": "articulo(3).zip::articulo/src/modelador/__main__.py"
+    },
+    {
+      "path": "src/modelador/adapters/__init__.py",
+      "sha256": "57652b836c82c9ace4bd7b9fe0da366f5723468d0816180edac89612b14e6fcc",
+      "source": "articulo(3).zip::articulo/src/modelador/adapters/__init__.py"
+    },
+    {
+      "path": "src/modelador/adapters/base.py",
+      "sha256": "cd819b628b345107b2ed91b4a38cba5fc1068c13715f26f86c153c5bea422b08",
+      "source": "articulo(3).zip::articulo/src/modelador/adapters/base.py"
+    },
+    {
+      "path": "src/modelador/adapters/ollama.py",
+      "sha256": "bec1f99633c3259f3f8f9714fb50c07df03f7682c116b25a5002425939082ae5",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-1-v2.zip::src/modelador/adapters/ollama.py"
+    },
+    {
+      "path": "src/modelador/adapters/ollama_budget.py",
+      "sha256": "fc64d597952333a721e1cdaf07f6978ea1fe23d08f78d80e41dd41e62f781dca",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-1-v2.zip::src/modelador/adapters/ollama_budget.py"
+    },
+    {
+      "path": "src/modelador/adapters/ollama_structure.py",
+      "sha256": "99f94654c7bdcabd50d288a29081f5273711825e449cf9adc224d689800eff89",
+      "source": "articulo(3).zip::articulo/src/modelador/adapters/ollama_structure.py"
+    },
+    {
+      "path": "src/modelador/adapters/ollama_worker.py",
+      "sha256": "cb3e75c7e68ca7b24bdb2e7dc7fd9ba6719fed7ef13b31c5875b44afc095f29d",
+      "source": "articulo(3).zip::articulo/src/modelador/adapters/ollama_worker.py"
+    },
+    {
+      "path": "src/modelador/adapters/openrouter.py",
+      "sha256": "4bd95ae5a3b64b999e0b4a58e2065c30cd032d404110095dc64a450e29445eef",
+      "source": "articulo(3).zip::articulo/src/modelador/adapters/openrouter.py"
+    },
+    {
+      "path": "src/modelador/adapters/postgres.py",
+      "sha256": "9af34b136df9d925de027003273b951679925e734759bd7fdb8491a561837d88",
+      "source": "articulo(3).zip::articulo/src/modelador/adapters/postgres.py"
+    },
+    {
+      "path": "src/modelador/adapters/structured.py",
+      "sha256": "a87ed880f0068a596327188507e9c73fd15d4c26575a46ba3fab25da0e883c70",
+      "source": "articulo(3).zip::articulo/src/modelador/adapters/structured.py"
+    },
+    {
+      "path": "src/modelador/agents.py",
+      "sha256": "e22de55189042123f7f21fbc56ab8428a0f35d3b0e1538e51dda207749aaf849",
+      "source": "articulo(3).zip::articulo/src/modelador/agents.py"
+    },
+    {
+      "path": "src/modelador/cli.py",
+      "sha256": "5bf514f2b0033ee6c6f0046491a6440f5ca2e1c3e46e09d6c0a40fc9200e2bd1",
+      "source": "articulo(3).zip::articulo/src/modelador/cli.py"
+    },
+    {
+      "path": "src/modelador/core.py",
+      "sha256": "096637790a17edc2840bb802ed0f2f2c36cc14e26c11ccf33599e60c28e73be1",
+      "source": "articulo(3).zip::articulo/src/modelador/core.py"
+    },
+    {
+      "path": "src/modelador/evaluation.py",
+      "sha256": "e4c4551e1971ac894b0848779b44e50a12496fc36598c832f17925d2ba716c19",
+      "source": "articulo(3).zip::articulo/src/modelador/evaluation.py"
+    },
+    {
+      "path": "src/modelador/evaluation_v2.py",
+      "sha256": "e40bd96ad99e33a9f35bc9434c0e4c39a0dad54364f23cb89c30944758c96778",
+      "source": "revision-v2(7).zip::revision-v2/entrega-fase07-v1/fase07-reducido.zip::src/modelador/evaluation_v2.py"
+    },
+    {
+      "path": "src/modelador/export.py",
+      "sha256": "487b95d37c5d020bd52ada955739cabe4c804084071735af3c1fd422533a618f",
+      "source": "articulo(3).zip::articulo/src/modelador/export.py"
+    },
+    {
+      "path": "src/modelador/pipeline.py",
+      "sha256": "a95c7a178c2252de4d6fca87cfe79507d1a85ec673faa14a24e83787fe334299",
+      "source": "revision-v2(7).zip::revision-v2/paquete-fase05-1-v2.zip::src/modelador/pipeline.py"
+    },
+    {
+      "path": "src/modelador/presentation.py",
+      "sha256": "242815a519555f1a3f53b1a523f9a4d5a2e4018c6520f1da40304c5a27c2ce09",
+      "source": "articulo(3).zip::articulo/src/modelador/presentation.py"
+    },
+    {
+      "path": "src/modelador/provenance.py",
+      "sha256": "4ca34146568c95ba70e0347c703dac0e806e04ab8ce24bfebad849125d1e8109",
+      "source": "articulo(3).zip::articulo/src/modelador/provenance.py"
+    },
+    {
+      "path": "src/modelador/sql.py",
+      "sha256": "62139a2bdfa0b82176d373b5f52dca9d0f066d33a882c67f5cc51a996770e0e2",
+      "source": "articulo(3).zip::articulo/src/modelador/sql.py"
+    },
+    {
+      "path": "src/modelador/web.py",
+      "sha256": "8d5a543330c8a5a2912456ff6b19ff87d0ce183b20944167bdc492d211a79aff",
+      "source": "articulo(3).zip::articulo/src/modelador/web.py"
+    },
+    {
+      "path": "src/modelador/webapp/__init__.py",
+      "sha256": "0a4ef4400a355b1ac12fbaa1aa3fc5ec114ef00685ae8ee41b62374526bfb817",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/__init__.py"
+    },
+    {
+      "path": "src/modelador/webapp/auth.py",
+      "sha256": "6deef606b15244ed6b8a2d9de6de4e8b37ec1cd17831250537205557bd3d5b63",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/auth.py"
+    },
+    {
+      "path": "src/modelador/webapp/db.py",
+      "sha256": "c15a62975b11fb4cd60887dc0ed4d2f88dab1b78ffa2884860f8b953e4ba8b12",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/db.py"
+    },
+    {
+      "path": "src/modelador/webapp/isolation.py",
+      "sha256": "599791f986249b756a38907221284e2f858ff70e66561dad9131df2be7d404ed",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/isolation.py"
+    },
+    {
+      "path": "src/modelador/webapp/jobs.py",
+      "sha256": "9923d6b5874ba71de01009952e449134edb7c78238cdeb661bad300c626ff578",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/jobs.py"
+    },
+    {
+      "path": "src/modelador/webapp/main.py",
+      "sha256": "cf09d183573600750d6ce934e7ee59233ce337aebae73d9472c8eb1b900ea638",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/main.py"
+    },
+    {
+      "path": "src/modelador/webapp/providers.py",
+      "sha256": "35a45ea778c4033135a3d433a3c08a005eb8cd22b696e07afd946af99a67beed",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/providers.py"
+    },
+    {
+      "path": "src/modelador/webapp/public_results.py",
+      "sha256": "932902d568a5b11cfed3be949396edcb4d193ba459b5940e61177dbb053e9c74",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/public_results.py"
+    },
+    {
+      "path": "src/modelador/webapp/serve.py",
+      "sha256": "789601f44e565f4daa59f2d2bb1270943c840f38cf92a9240d8e3a14486d45d4",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/serve.py"
+    },
+    {
+      "path": "src/modelador/webapp/versions.py",
+      "sha256": "b00b47662ff8ac3e5e959077e99e24469bd90c4db7701a5235adb64b41e2596a",
+      "source": "articulo(3).zip::articulo/src/modelador/webapp/versions.py"
+    }
+  ]
+}

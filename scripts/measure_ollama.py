@@ -35,7 +35,7 @@ def request_json(client, path, payload=None):
         raise ValueError(f"Ollama {path} devolvió HTTP {exc.code}: {detail}") from exc
 
 
-def prepare_model(client, thermal, metadata):
+def prepare_model(client, thermal, metadata, *, allow_transition=False):
     metadata["ollama_version"] = request_json(client, "/api/version")["version"]
     tags = request_json(client, "/api/tags")["models"]
     model = next((tag for tag in tags if tag["name"] == client.model), None)
@@ -45,13 +45,16 @@ def prepare_model(client, thermal, metadata):
     metadata["model_size_bytes"] = model["size"]
     residents = request_json(client, "/api/ps")["models"]
     metadata["residents_before_setup"] = residents
-    if any(resident["digest"] != model["digest"] for resident in residents):
+    if any(resident["digest"] != model["digest"] for resident in residents) and not allow_transition:
         raise ValueError("Hay otros modelos cargados en Ollama. Detén su carga antes de medir.")
 
     if residents:
-        metadata["unload"] = request_json(client, "/api/chat", {
-            "model": residents[0]["name"], "messages": [], "keep_alive": 0, "stream": False,
-        })
+        unloaded = []
+        for resident in residents:
+            unloaded.append({"model": resident["name"], "response": request_json(client, "/api/chat", {
+                "model": resident["name"], "messages": [], "keep_alive": 0, "stream": False,
+            })})
+        metadata["unload"] = unloaded if allow_transition else unloaded[0]["response"]
         deadline = time.monotonic() + 10
         while residents := request_json(client, "/api/ps")["models"]:
             if time.monotonic() >= deadline:

@@ -1,0 +1,44 @@
+{
+  "Piloto Qwen 4B/9B": {
+    "runs": 36,
+    "integrales": 29,
+    "aplicables": 36,
+    "ddl_ok": 29,
+    "segundos": 4746.0
+  },
+  "Piloto Gemma/Llama/Ministral": {
+    "runs": 54,
+    "integrales": 13,
+    "aplicables": 54,
+    "ddl_ok": 29,
+    "segundos": 5185.0
+  },
+  "Presupuesto 1536": {
+    "runs": 2,
+    "integrales": 0,
+    "aplicables": 2,
+    "ddl_ok": 0,
+    "segundos": 249.9
+  },
+  "Presupuesto 3072": {
+    "runs": 2,
+    "integrales": 0,
+    "aplicables": 2,
+    "ddl_ok": 0,
+    "segundos": 357.4
+  },
+  "Semillas 11/23": {
+    "runs": 60,
+    "integrales": 30,
+    "aplicables": 60,
+    "ddl_ok": 38,
+    "segundos": 4341.4
+  },
+  "Muestra RSchema": {
+    "runs": 20,
+    "integrales": 0,
+    "aplicables": 12,
+    "ddl_ok": 15,
+    "segundos": 2264.2
+  }
+}

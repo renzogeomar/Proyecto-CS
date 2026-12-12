@@ -1,0 +1,151 @@
+{
+  "planned": 60,
+  "recorded": 60,
+  "unique_cases_planned": 6,
+  "recorded_status": {
+    "ok": 31,
+    "error": 10,
+    "attributes_duplicate": 2,
+    "attributes_outside_universe": 2,
+    "ollama_output_limit": 9,
+    "inconsistent_primary_key": 6
+  },
+  "quality": [
+    {
+      "configuration": "qwen4b",
+      "method": "single",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "ok": 3,
+        "error": 2,
+        "attributes_duplicate": 1
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    },
+    {
+      "configuration": "qwen4b",
+      "method": "multi",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "ok": 6
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    },
+    {
+      "configuration": "qwen9b",
+      "method": "single",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "ok": 2,
+        "attributes_outside_universe": 1,
+        "ollama_output_limit": 1,
+        "inconsistent_primary_key": 2
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    },
+    {
+      "configuration": "qwen9b",
+      "method": "multi",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "ok": 6
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    },
+    {
+      "configuration": "gemma3-4b",
+      "method": "single",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "error": 2,
+        "ollama_output_limit": 2,
+        "inconsistent_primary_key": 2
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    },
+    {
+      "configuration": "gemma3-4b",
+      "method": "multi",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "attributes_outside_universe": 1,
+        "error": 2,
+        "ok": 3
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    },
+    {
+      "configuration": "llama31-8b",
+      "method": "single",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "ollama_output_limit": 3,
+        "error": 2,
+        "inconsistent_primary_key": 1
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    },
+    {
+      "configuration": "llama31-8b",
+      "method": "multi",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "ok": 5,
+        "attributes_duplicate": 1
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    },
+    {
+      "configuration": "ministral3-3b",
+      "method": "single",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "error": 2,
+        "ollama_output_limit": 3,
+        "inconsistent_primary_key": 1
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    },
+    {
+      "configuration": "ministral3-3b",
+      "method": "multi",
+      "language": "en",
+      "unique_cases": 6,
+      "runs": 6,
+      "status_counts": {
+        "ok": 6
+      },
+      "integral_denominator": 3,
+      "integral_passed": 0
+    }
+  ],
+  "latency_pairs": [],
+  "total_recorded_design_seconds": 5362.903
+}

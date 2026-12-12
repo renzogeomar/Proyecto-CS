@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/hnuGraph/LLM4DBdesign.git",
+  "commit": "5eda099db3d9b768e5b532b5abc9f8fe117be85f",
+  "commit_date": "2025-09-15T17:02:26+08:00",
+  "note": "Código de SchemaAgent usado por scripts/revision/schemaagent_local.py. El árbol de trabajo no se versiona para evitar duplicar un repositorio de terceros; esta referencia fija la revisión exacta."
+}

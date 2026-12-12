@@ -1,0 +1,35 @@
+{
+  "collected_at_utc": "2026-12-12T00:14:51.944019+00:00",
+  "kernel": "7.3.8-arch1-1",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU, 620.85.02, 4096 MiB",
+  "cardwire": "Current Mode: Hybrid\nAvailable Mode: integrated, hybrid, smart",
+  "ollama": "0.40.22",
+  "models": [
+    {
+      "tag": "ministral-3:3b-instruct-2512-q4_K_M",
+      "digest": "f04aa1c738f64e13c625b82ae92504fc0260fa6723b509ed1ece0fa188179b1d",
+      "quantization": "Q4_K_M"
+    },
+    {
+      "tag": "llama3.1:8b-instruct-q4_K_M",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "quantization": "Q4_K_M"
+    },
+    {
+      "tag": "gemma3:4b-it-q4_K_M",
+      "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+      "quantization": "Q4_K_M"
+    },
+    {
+      "tag": "qwen3.5:9b",
+      "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "quantization": "Q4_K_M"
+    },
+    {
+      "tag": "qwen3.5:4b",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "quantization": "Q4_K_M"
+    }
+  ],
+  "postgres": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"
+}

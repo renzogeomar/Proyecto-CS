@@ -19,26 +19,27 @@ uv pip install --python .venv/bin/python -e '.[dev,web,analysis]' \
     -r scripts/revision/requirements.txt
 ```
 
-## 2. Descargar la evidencia
+## 2. Obtener la evidencia
 
-El ZIP se adjunta como asset del release `revision-07-20261212`:
+La evidencia cruda se versiona en el propio repositorio, bajo `.revision/`:
+manifiestos, `runs/*.json`, trazas, muestras de recursos, resultados de
+PostgreSQL, bitácora de la campaña y el corte congelado del manuscrito. El
+`.gitignore` solo excluye los modelos, el clon de LLM4DBdesign y los scripts
+locales que contienen credenciales.
 
 ```bash
-gh release download revision-07-20261212 \
-    --pattern 'resultados-revision-07-*.zip' --dir dist
-cd dist && sha256sum -c SHA256SUMS
-unzip resultados-revision-07-20261212.zip -d /tmp/evidencia
+git checkout revision/pares-07
+ls .revision/campana-rschema-muestra/runs | head
 ```
 
-Verificar el contenido sin confiar en el nombre de los archivos:
+Si además se generó el ZIP de cortesía, se verifica sin confiar en el nombre:
 
 ```bash
 .venv/bin/python scripts/revision/package_evidence.py \
     --verify dist/resultados-revision-07-20261212.zip
 ```
 
-El paquete incluye `MANIFEST.json` con el SHA-256 de cada archivo, los
-`manifest.json` de cada campaña y un `runs/*.json` por ejecución. No contiene
+El ZIP incluye `MANIFEST.json` con el SHA-256 de cada archivo y no contiene
 modelos, entornos virtuales, credenciales ni datos internos de PostgreSQL.
 
 ## 3. Restaurar el entorno experimental

@@ -1,0 +1,135 @@
+{
+  "qwen4b": {
+    "label": "Qwen 3.5 4B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 6,
+    "ddl_passed": 18,
+    "median_seconds": 49.5565,
+    "wall_design_seconds": 847.521,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 3,
+        "median": -4.577000000000002,
+        "q1": -4.6850000000000005,
+        "q3": -4.573500000000001
+      },
+      "multi": {
+        "n": 3,
+        "median": -4.621000000000002,
+        "q1": -4.742000000000001,
+        "q3": -4.138999999999999
+      }
+    },
+    "outcomes": {
+      "ok": 18
+    }
+  },
+  "qwen9b": {
+    "label": "Qwen 3.5 9B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 5,
+    "ddl_passed": 15,
+    "median_seconds": 129.175,
+    "wall_design_seconds": 2341.776,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 2,
+        "median": -8.540999999999997,
+        "q1": -9.038499999999999,
+        "q3": -8.043499999999995
+      },
+      "multi": {
+        "n": 3,
+        "median": -4.3160000000000025,
+        "q1": -11.043999999999997,
+        "q3": -4.121999999999993
+      }
+    },
+    "outcomes": {
+      "ok": 15,
+      "inconsistent_primary_key": 3
+    }
+  },
+  "gemma3-4b": {
+    "label": "Gemma 3 4B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 0,
+    "ddl_passed": 12,
+    "median_seconds": 46.3615,
+    "wall_design_seconds": 852.3199999999999,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 0
+      },
+      "multi": {
+        "n": 0
+      }
+    },
+    "outcomes": {
+      "ok": 12,
+      "inconsistent_primary_key": 3,
+      "attributes_duplicate": 3
+    }
+  },
+  "llama31-8b": {
+    "label": "Llama 3.1 8B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 2,
+    "ddl_passed": 11,
+    "median_seconds": 53.754000000000005,
+    "wall_design_seconds": 1220.628,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 0
+      },
+      "multi": {
+        "n": 2,
+        "median": -3.8009999999999984,
+        "q1": -4.983500000000001,
+        "q3": -2.6184999999999956
+      }
+    },
+    "outcomes": {
+      "inconsistent_primary_key": 3,
+      "ok": 11,
+      "ollama_output_limit": 4
+    }
+  },
+  "ministral3-3b": {
+    "label": "Ministral 3 3B",
+    "runs": 18,
+    "planned": 18,
+    "quality_runs": 6,
+    "quality_integral": 3,
+    "ddl_passed": 12,
+    "median_seconds": 42.1835,
+    "wall_design_seconds": 724.303,
+    "warm_minus_cold_seconds": {
+      "single": {
+        "n": 1,
+        "median": -4.783999999999999,
+        "q1": -4.783999999999999,
+        "q3": -4.783999999999999
+      },
+      "multi": {
+        "n": 2,
+        "median": -4.351499999999998,
+        "q1": -4.562249999999997,
+        "q3": -4.140749999999999
+      }
+    },
+    "outcomes": {
+      "inconsistent_primary_key": 3,
+      "ok": 12,
+      "attributes_duplicate": 3
+    }
+  }
+}

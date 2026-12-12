@@ -5,10 +5,17 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.pyc
-runs/
+/runs/
 .venv/
 *.egg-info/
 build/
 dist/
 
-.revision/
+# La evidencia de la revisión se versiona. Solo se excluyen los artefactos
+# pesados o con credenciales que no deben entrar al repositorio.
+.revision/models/
+.revision/upstream/
+.revision/tools/
+.revision/**/lock
+.revision/*.lock
+.revision/*.pid

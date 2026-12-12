@@ -1,0 +1,26 @@
+{
+  "planned": 2,
+  "recorded": 2,
+  "unique_cases_planned": 2,
+  "recorded_status": {
+    "inconsistent_primary_key": 1,
+    "ollama_output_limit": 1
+  },
+  "quality": [
+    {
+      "configuration": "llama31-8b",
+      "method": "single",
+      "language": "es",
+      "unique_cases": 2,
+      "runs": 2,
+      "status_counts": {
+        "inconsistent_primary_key": 1,
+        "ollama_output_limit": 1
+      },
+      "integral_denominator": 2,
+      "integral_passed": 0
+    }
+  ],
+  "latency_pairs": [],
+  "total_recorded_design_seconds": 249.89700000000002
+}

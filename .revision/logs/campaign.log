@@ -1,0 +1,482 @@
+2026-12-12T00:08:01Z Iniciando Ollama 0.40.22 en 11435
+2026-12-12T00:08:07Z Servidor Ollama PID 52879
+2026-12-12T00:08:07Z Descargando/verificando los cinco modelos
+2026-12-12T00:08:07Z pull qwen3.5:4b
+2026-12-12T00:08:09Z pull qwen3.5:9b
+2026-12-12T00:08:11Z pull gemma3:4b-it-q4_K_M
+2026-12-12T00:08:55Z pull llama3.1:8b-instruct-q4_K_M
+2026-12-12T00:09:54Z pull ministral-3:3b-instruct-2512-q4_K_M
+NAME                                   ID              SIZE      MODIFIED               
+ministral-3:3b-instruct-2512-q4_K_M    f04aa1c738f6    3.0 GB    Less than a second ago    
+llama3.1:8b-instruct-q4_K_M            46e0c10c039e    4.9 GB    40 seconds ago            
+gemma3:4b-it-q4_K_M                    68ceab7e468a    3.4 GB    About a minute ago        
+qwen3.5:9b                             56671c2ab938    6.6 GB    2 minutes ago             
+qwen3.5:4b                             d8b0f5e9760c    3.3 GB    2 minutes ago             
+2026-12-12T00:10:34Z INICIO preflight
+1 1 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 256.755
+2026-12-12T00:14:51Z FIN preflight
+2026-12-12T00:14:52Z Preflight completado
+2026-12-12T00:32:07Z Iniciando Ollama 0.40.22 en 11435
+2026-12-12T00:32:12Z Servidor Ollama PID 63010
+2026-12-12T00:32:12Z Descargando/verificando los cinco modelos
+2026-12-12T00:32:12Z pull qwen3.5:4b
+2026-12-12T00:32:13Z pull qwen3.5:9b
+2026-12-12T00:32:14Z pull gemma3:4b-it-q4_K_M
+2026-12-12T00:32:14Z pull llama3.1:8b-instruct-q4_K_M
+2026-12-12T00:32:15Z pull ministral-3:3b-instruct-2512-q4_K_M
+NAME                                   ID              SIZE      MODIFIED               
+ministral-3:3b-instruct-2512-q4_K_M    f04aa1c738f6    3.0 GB    Less than a second ago    
+llama3.1:8b-instruct-q4_K_M            46e0c10c039e    4.9 GB    Less than a second ago    
+gemma3:4b-it-q4_K_M                    68ceab7e468a    3.4 GB    1 second ago              
+qwen3.5:9b                             56671c2ab938    6.6 GB    1 second ago              
+qwen3.5:4b                             d8b0f5e9760c    3.3 GB    2 seconds ago             
+2026-12-12T00:32:15Z INICIO piloto-qwen
+1 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 48.12
+2 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 42.145
+3 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 49.724
+4 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 67.041
+5 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 68.396
+6 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 76.507
+7 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 43.199
+8 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 42.788
+9 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 50.593
+10 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 58.864
+11 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 58.529
+12 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 68.408
+13 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 65.641
+14 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 66.568
+15 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 72.788
+16 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 78.949
+17 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 77.624
+18 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 81.318
+19 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 140.14
+20 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 125.731
+21 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 140.746
+22 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 168.969
+23 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 163.775
+24 36 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 176.204
+25 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 136.845
+26 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 132.41
+27 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 140.537
+28 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 183.236
+29 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 205.963
+30 36 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 207.36
+31 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 265.216
+32 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 241.511
+33 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 300.038
+34 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 300.042
+35 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 300.059
+36 36 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 300.026
+2026-12-12T01:54:38Z FIN piloto-qwen
+2026-12-12T01:54:38Z INICIO piloto-tres-modelos
+1 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 107.27
+2 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 48.844
+3 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 58.017
+4 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 65.607
+5 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 72.939
+6 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 79.951
+7 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 48.265
+8 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 48.068
+9 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 56.91
+10 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 77.087
+11 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 75.101
+12 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 85.679
+13 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 67.468
+14 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 66.851
+15 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 78.307
+16 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 108.36
+17 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 94.454
+18 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 107.739
+19 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 300.022
+20 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 300.025
+21 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 171.56
+22 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 113.046
+23 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 66.516
+24 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 84.633
+25 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 73.451
+26 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 66.912
+27 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 265.674
+28 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 248.915
+29 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 160.668
+30 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 92.585
+31 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 43.84
+Traceback (most recent call last):
+  File "/home/frix/Proyecto-CS/scripts/revision/replacement.py", line 12, in <module>
+    experimental.main()
+  File "/home/frix/Proyecto-CS/scripts/revision/experimental.py", line 221, in main
+    result = run_one(cases[task["case"]], task, args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/frix/Proyecto-CS/scripts/revision/experimental.py", line 114, in run_one
+    prepare_model(client, task["load"], preparation)
+  File "/home/frix/Proyecto-CS/scripts/measure_ollama.py", line 68, in prepare_model
+    raise ValueError("Ollama no completó la consulta de calentamiento")
+ValueError: Ollama no completó la consulta de calentamiento
+2026-12-12T02:58:08Z Iniciando Ollama 0.40.22 en 11435
+2026-12-12T02:58:14Z Servidor Ollama PID 118260
+2026-12-12T02:58:14Z Descargando/verificando los cinco modelos
+2026-12-12T02:58:14Z pull qwen3.5:4b
+2026-12-12T02:58:15Z pull qwen3.5:9b
+2026-12-12T02:58:16Z pull gemma3:4b-it-q4_K_M
+2026-12-12T02:58:16Z pull llama3.1:8b-instruct-q4_K_M
+2026-12-12T02:58:17Z pull ministral-3:3b-instruct-2512-q4_K_M
+NAME                                   ID              SIZE      MODIFIED               
+ministral-3:3b-instruct-2512-q4_K_M    f04aa1c738f6    3.0 GB    Less than a second ago    
+llama3.1:8b-instruct-q4_K_M            46e0c10c039e    4.9 GB    Less than a second ago    
+gemma3:4b-it-q4_K_M                    68ceab7e468a    3.4 GB    1 second ago              
+qwen3.5:9b                             56671c2ab938    6.6 GB    1 second ago              
+qwen3.5:4b                             d8b0f5e9760c    3.3 GB    2 seconds ago             
+2026-12-12T02:58:18Z INICIO piloto-qwen (intento 1)
+2026-12-12T02:58:18Z FIN piloto-qwen
+2026-12-12T02:58:18Z INICIO piloto-tres-modelos (intento 1)
+32 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 300.051
+33 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 263.794
+34 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 164.184
+35 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 149.822
+36 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 183.802
+37 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 67.118
+38 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 53.084
+39 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 70.324
+40 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 85.858
+41 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 89.18
+42 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 64.709
+43 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 34.908
+44 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 32.452
+45 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 37.844
+46 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 70.451
+47 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 69.518
+48 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 74.841
+49 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 58.458
+50 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} error 60.752
+51 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 62.205
+52 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 64.981
+53 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 64.709
+54 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 71.062
+2026-12-12T03:36:38Z FIN piloto-tres-modelos
+2026-12-12T03:36:38Z INICIO presupuesto-1536 (intento 1)
+1 2 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 66.281
+2 2 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 183.616
+2026-12-12T03:40:49Z FIN presupuesto-1536
+2026-12-12T03:40:49Z INICIO presupuesto-3072 (intento 1)
+1 2 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 57.365
+2 2 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 300.022
+2026-12-12T03:46:47Z FIN presupuesto-3072
+2026-12-12T03:46:47Z INICIO semillas (intento 1)
+1 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 57.461
+2 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 46.653
+3 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 67.561
+4 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 84.543
+5 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 52.553
+6 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 53.779
+7 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 77.497
+8 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 67.418
+9 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 62.159
+10 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 76.558
+11 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 92.06
+12 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 98.566
+13 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 176.695
+14 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 72.617
+15 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 163.999
+2026-12-12T04:09:11Z Iniciando Ollama 0.40.22 en 11435
+2026-12-12T04:09:16Z Servidor Ollama PID 160279
+2026-12-12T04:09:16Z Verificando PostgreSQL antes de ejecutar inferencias
+2026-12-12T04:09:16Z PostgreSQL 18.7 conectado
+2026-12-12T04:09:16Z Descargando/verificando los cinco modelos
+2026-12-12T04:09:16Z pull qwen3.5:4b
+2026-12-12T04:09:17Z pull qwen3.5:9b
+2026-12-12T04:09:18Z pull gemma3:4b-it-q4_K_M
+2026-12-12T04:09:19Z pull llama3.1:8b-instruct-q4_K_M
+2026-12-12T04:09:19Z pull ministral-3:3b-instruct-2512-q4_K_M
+NAME                                   ID              SIZE      MODIFIED               
+ministral-3:3b-instruct-2512-q4_K_M    f04aa1c738f6    3.0 GB    Less than a second ago    
+llama3.1:8b-instruct-q4_K_M            46e0c10c039e    4.9 GB    Less than a second ago    
+gemma3:4b-it-q4_K_M                    68ceab7e468a    3.4 GB    1 second ago              
+qwen3.5:9b                             56671c2ab938    6.6 GB    1 second ago              
+qwen3.5:4b                             d8b0f5e9760c    3.3 GB    2 seconds ago             
+2026-12-12T04:09:20Z INICIO piloto-qwen (intento 1)
+2026-12-12T04:09:20Z FIN piloto-qwen
+2026-12-12T04:09:20Z INICIO piloto-tres-modelos (intento 1)
+34 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 111.393
+35 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 101.043
+36 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 100.241
+40 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 67.07
+41 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 49.792
+42 54 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 56.769
+43 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 29.659
+44 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 32.799
+45 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} error 6.464
+Traceback (most recent call last):
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py", line 1357, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py", line 1141, in _send_output
+    self.send(msg)
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py", line 1085, in send
+    self.connect()
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/http/client.py", line 1051, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/socket.py", line 865, in create_connection
+    raise exceptions[0]
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/socket.py", line 850, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/frix/Proyecto-CS/scripts/revision/replacement.py", line 12, in <module>
+    experimental.main()
+  File "/home/frix/Proyecto-CS/scripts/revision/experimental.py", line 221, in main
+    result = run_one(cases[task["case"]], task, args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/frix/Proyecto-CS/scripts/revision/experimental.py", line 116, in run_one
+    installed = request_json(client, "/api/tags")["models"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/frix/Proyecto-CS/scripts/measure_ollama.py", line 30, in request_json
+    with request.urlopen(req, timeout=client.timeout) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py", line 1386, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/frix/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/urllib/request.py", line 1360, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+2026-12-12T04:19:28Z Iniciando Ollama 0.40.22 en 11435
+2026-12-12T04:19:32Z Servidor Ollama PID 175201
+2026-12-12T04:19:32Z Verificando PostgreSQL antes de ejecutar inferencias
+2026-12-12T04:19:33Z PostgreSQL 18.7 conectado
+2026-12-12T04:19:33Z Descargando/verificando los cinco modelos
+2026-12-12T04:19:33Z pull qwen3.5:4b
+2026-12-12T04:19:33Z pull qwen3.5:9b
+2026-12-12T04:19:34Z pull gemma3:4b-it-q4_K_M
+2026-12-12T04:19:35Z pull llama3.1:8b-instruct-q4_K_M
+2026-12-12T04:19:35Z pull ministral-3:3b-instruct-2512-q4_K_M
+NAME                                   ID              SIZE      MODIFIED               
+ministral-3:3b-instruct-2512-q4_K_M    f04aa1c738f6    3.0 GB    Less than a second ago    
+llama3.1:8b-instruct-q4_K_M            46e0c10c039e    4.9 GB    Less than a second ago    
+gemma3:4b-it-q4_K_M                    68ceab7e468a    3.4 GB    1 second ago              
+qwen3.5:9b                             56671c2ab938    6.6 GB    1 second ago              
+qwen3.5:4b                             d8b0f5e9760c    3.3 GB    2 seconds ago             
+2026-12-12T04:19:36Z INICIO piloto-qwen (intento 1)
+2026-12-12T04:19:36Z FIN piloto-qwen
+2026-12-12T04:19:36Z INICIO piloto-tres-modelos (intento 1)
+46 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 70.311
+47 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 61.863
+48 54 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 63.926
+52 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 52.169
+53 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'warm', 'pair': 1} ok 52.591
+54 54 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'cold', 'pair': 1} ok 58.329
+2026-12-12T04:25:55Z FIN piloto-tres-modelos
+2026-12-12T04:25:55Z INICIO presupuesto-1536 (intento 1)
+2026-12-12T04:25:55Z FIN presupuesto-1536
+2026-12-12T04:25:55Z INICIO presupuesto-3072 (intento 1)
+2026-12-12T04:25:55Z FIN presupuesto-3072
+2026-12-12T04:25:55Z INICIO semillas (intento 1)
+1 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 50.826
+2 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 38.864
+3 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 56.75
+4 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 67.972
+5 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 47.825
+6 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 46.18
+7 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 60.306
+8 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 62.286
+9 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 62.67
+10 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 58.794
+11 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 78.501
+12 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 75.694
+13 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 141.465
+14 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 60.507
+15 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 139.368
+16 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 135.9
+17 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 106.371
+18 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 112.82
+19 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 136.307
+20 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 169.085
+21 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 177.353
+22 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 164.758
+23 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 255.835
+24 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 205.938
+25 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 50.058
+26 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 35.718
+27 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 50.944
+28 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 51.408
+29 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 35.934
+30 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 35.467
+31 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 54.324
+32 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 63.967
+33 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 47.825
+34 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 45.766
+35 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 33.071
+36 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 34.138
+37 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 38.939
+38 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 28.615
+39 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 51.018
+40 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 49.794
+41 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 37.586
+42 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 39.919
+43 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 49.59
+44 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 56.572
+45 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 145.744
+46 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 140.727
+47 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 78.45
+48 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 70.798
+49 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 47.31
+50 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 25.422
+51 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 48.507
+52 60 {'case': 'matricula_universitaria', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 46.619
+53 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 26.986
+54 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 29.156
+55 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 39.462
+56 60 {'case': 'pedidos_tienda', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 58.152
+57 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 35.79
+58 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} error 30.035
+59 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 11, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 55.958
+60 60 {'case': 'citas_clinica', 'language': 'es', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 23, 'temperature': 0.3, 'load': 'quality', 'pair': None} ok 59.239
+2026-12-12T11:29:55Z FIN semillas
+2026-12-12T11:29:55Z INICIO rschema (intento 1)
+1 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 69.91
+2 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 79.911
+3 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 65.747
+4 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 96.0
+5 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 25.883
+6 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 43.757
+7 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 69.514
+8 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 96.603
+9 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 73.48
+10 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 93.383
+11 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'qwen4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 56.898
+12 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'qwen4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 68.591
+13 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 169.101
+14 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 223.545
+15 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 176.962
+16 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 208.622
+17 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 67.648
+18 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 119.859
+19 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 199.03
+20 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 259.774
+21 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 223.397
+22 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 288.02
+23 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 300.024
+2026-12-12T13:44:27Z Iniciando Ollama 0.40.22 en 11435
+2026-12-12T13:44:31Z Servidor Ollama PID 7636
+2026-12-12T13:44:31Z Verificando PostgreSQL antes de ejecutar inferencias
+2026-12-12T13:44:31Z PostgreSQL 18.7 conectado
+2026-12-12T13:44:31Z Descargando/verificando los cinco modelos
+2026-12-12T13:44:31Z pull qwen3.5:4b
+2026-12-12T13:44:49Z pull qwen3.5:9b
+2026-12-12T13:45:05Z pull gemma3:4b-it-q4_K_M
+2026-12-12T13:45:07Z pull llama3.1:8b-instruct-q4_K_M
+2026-12-12T13:45:10Z pull ministral-3:3b-instruct-2512-q4_K_M
+NAME                                   ID              SIZE      MODIFIED               
+ministral-3:3b-instruct-2512-q4_K_M    f04aa1c738f6    3.0 GB    Less than a second ago    
+llama3.1:8b-instruct-q4_K_M            46e0c10c039e    4.9 GB    4 seconds ago             
+gemma3:4b-it-q4_K_M                    68ceab7e468a    3.4 GB    7 seconds ago             
+qwen3.5:9b                             56671c2ab938    6.6 GB    9 seconds ago             
+qwen3.5:4b                             d8b0f5e9760c    3.3 GB    25 seconds ago            
+2026-12-12T13:45:14Z INICIO piloto-qwen (intento 1)
+2026-12-12T13:45:15Z FIN piloto-qwen
+2026-12-12T13:45:15Z INICIO piloto-tres-modelos (intento 1)
+2026-12-12T13:45:15Z FIN piloto-tres-modelos
+2026-12-12T13:45:15Z INICIO presupuesto-1536 (intento 1)
+2026-12-12T13:45:15Z FIN presupuesto-1536
+2026-12-12T13:45:15Z INICIO presupuesto-3072 (intento 1)
+2026-12-12T13:45:15Z FIN presupuesto-3072
+2026-12-12T13:45:15Z INICIO semillas (intento 1)
+2026-12-12T13:45:15Z FIN semillas
+2026-12-12T13:45:15Z INICIO rschema (intento 1)
+21 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 163.091
+22 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 223.667
+23 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'qwen9b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 121.791
+24 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'qwen9b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 120.239
+25 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 53.496
+26 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 84.823
+27 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 61.846
+28 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 87.384
+29 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 22.207
+30 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 42.279
+31 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 62.878
+32 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 97.467
+33 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 48.183
+34 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 76.587
+35 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 65.297
+36 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'gemma3-4b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 71.247
+37 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 136.396
+38 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 70.251
+39 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 53.291
+40 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 131.856
+41 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 23.127
+42 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 28.402
+43 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 131.928
+44 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 111.052
+45 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 128.714
+46 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 35.548
+47 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 43.6
+48 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'llama31-8b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 80.515
+49 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 47.856
+50 60 {'case': '67552f0a13602ec03b41a8eb', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 74.864
+51 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 51.292
+52 60 {'case': '67552f0a13602ec03b41a789', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 61.426
+53 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 29.629
+54 60 {'case': '67552f0a13602ec03b41a911', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 32.683
+55 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 57.255
+56 60 {'case': '67552f0a13602ec03b41a8cc', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 87.501
+57 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 41.478
+58 60 {'case': '67552f0a13602ec03b41a8a9', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 101.909
+59 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'single', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} error 54.681
+60 60 {'case': '67552f0a13602ec03b41a888', 'language': 'en', 'configuration': 'ministral3-3b', 'method': 'multi', 'seed': 42, 'temperature': 0, 'load': 'quality', 'pair': None} ok 80.949
+2026-12-12T14:36:55Z FIN rschema
+2026-12-12T14:36:55Z INICIO schemaagent (intento 1)
+1 6 67552f0a13602ec03b41a8eb timeout 1200.02s
+2 6 67552f0a13602ec03b41a789 runner_error 390.34s
+Traceback (most recent call last):
+  File "/home/frix/Proyecto-CS/scripts/revision/schemaagent_campaign.py", line 123, in <module>
+    main()
+  File "/home/frix/Proyecto-CS/scripts/revision/schemaagent_campaign.py", line 119, in main
+    raise RuntimeError(f"Revisar la ejecución de SchemaAgent en {row['trace']}")
+RuntimeError: Revisar la ejecución de SchemaAgent en 67552f0a13602ec03b41a789-oy_39_xg
+2026-12-12T15:03:26Z REINTENTO schemaagent tras fallo
+2026-12-12T15:03:56Z INICIO schemaagent (intento 2)
+2 6 67552f0a13602ec03b41a789 runner_error 348.87s
+Traceback (most recent call last):
+  File "/home/frix/Proyecto-CS/scripts/revision/schemaagent_campaign.py", line 123, in <module>
+    main()
+  File "/home/frix/Proyecto-CS/scripts/revision/schemaagent_campaign.py", line 119, in main
+    raise RuntimeError(f"Revisar la ejecución de SchemaAgent en {row['trace']}")
+RuntimeError: Revisar la ejecución de SchemaAgent en 67552f0a13602ec03b41a789-jvg3lts_
+2026-12-12T15:09:45Z REINTENTO schemaagent tras fallo
+2026-12-12T15:10:15Z INICIO schemaagent (intento 3)
+2 6 67552f0a13602ec03b41a789 runner_error 355.61s
+Traceback (most recent call last):
+  File "/home/frix/Proyecto-CS/scripts/revision/schemaagent_campaign.py", line 123, in <module>
+    main()
+  File "/home/frix/Proyecto-CS/scripts/revision/schemaagent_campaign.py", line 119, in main
+    raise RuntimeError(f"Revisar la ejecución de SchemaAgent en {row['trace']}")
+RuntimeError: Revisar la ejecución de SchemaAgent en 67552f0a13602ec03b41a789-or91wtxu
+2026-12-12T15:16:11Z REINTENTO schemaagent tras fallo
+2026-12-12T15:16:41Z INICIO schemaagent (intento 4)
+2 6 67552f0a13602ec03b41a789 runner_error 5.17s
+Traceback (most recent call last):
+  File "/home/frix/Proyecto-CS/scripts/revision/schemaagent_campaign.py", line 123, in <module>
+    main()
+  File "/home/frix/Proyecto-CS/scripts/revision/schemaagent_campaign.py", line 119, in main
+    raise RuntimeError(f"Revisar la ejecución de SchemaAgent en {row['trace']}")
+RuntimeError: Revisar la ejecución de SchemaAgent en 67552f0a13602ec03b41a789-k5yug3w6
+2026-12-12T15:16:46Z REINTENTO schemaagent tras fallo
+2026-12-12T15:17:16Z ABORTA schemaagent tras 4 intentos

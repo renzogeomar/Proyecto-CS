@@ -1,0 +1,997 @@
+{
+  "rschema_commit": "5eda099db3d9b768e5b532b5abc9f8fe117be85f",
+  "inputs": {
+    "annotation.jsonl": "3ab18c248076f2df7ed4f82b3f8e4dc670b6973a1ce5d65caf3930aed9b7c4e4",
+    "annotation_ddl.jsonl": "ce17d9aac0acba21b6d91aff9af1d3663ce1598176dea391b04dbfcb16a4f2e6"
+  },
+  "counts": {
+    "annotations": 518,
+    "ddl": 381,
+    "joined": 381
+  },
+  "cases": [
+    {
+      "id": "67552f0a13602ec03b41a8eb",
+      "corpus": "rschema",
+      "requirements": {
+        "en": "A social media platform's user system is designed as follows:\nThe platform has users. User information includes User ID, First Name, Last Name, Email Address, Avatar Path, Password, and Date of Birth.\nUsers can post posts. Post information includes Post ID, Poster User ID, Post Title, and Post Content.\nUsers can also comment on posts. Comment information includes Commenter User ID, Commented Post ID, and Comment Content."
+      },
+      "has_published_ddl": true,
+      "domains": [
+        "信息传输、软件和信息技术服务业",
+        "互联网和相关服务"
+      ],
+      "expected": {
+        "tables": [
+          {
+            "name": "user",
+            "columns": [
+              "user_id",
+              "first_name",
+              "last_name",
+              "email_address",
+              "avatar_path",
+              "password",
+              "date_of_birth"
+            ],
+            "primary_key": [
+              "user_id"
+            ]
+          },
+          {
+            "name": "post",
+            "columns": [
+              "post_id",
+              "poster_user_id",
+              "post_title",
+              "post_content"
+            ],
+            "primary_key": [
+              "post_id"
+            ]
+          },
+          {
+            "name": "comment",
+            "columns": [
+              "comment_id",
+              "commenter_user_id",
+              "commented_post_id",
+              "comment_content"
+            ],
+            "primary_key": [
+              "comment_id"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "source_table": "post",
+            "target_table": "user",
+            "columns": [
+              "poster_user_id"
+            ],
+            "referenced_columns": [
+              "user_id"
+            ]
+          },
+          {
+            "source_table": "comment",
+            "target_table": "post",
+            "columns": [
+              "commented_post_id"
+            ],
+            "referenced_columns": [
+              "post_id"
+            ]
+          },
+          {
+            "source_table": "comment",
+            "target_table": "user",
+            "columns": [
+              "commenter_user_id"
+            ],
+            "referenced_columns": [
+              "user_id"
+            ]
+          }
+        ],
+        "foreign_keys_complete": true,
+        "attributes": [
+          "avatar_path",
+          "comment_content",
+          "comment_id",
+          "commented_post_id",
+          "commenter_user_id",
+          "date_of_birth",
+          "email_address",
+          "first_name",
+          "last_name",
+          "password",
+          "post_content",
+          "post_id",
+          "post_title",
+          "poster_user_id",
+          "user_id"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "user_id"
+            ],
+            "dependent": [
+              "first_name",
+              "last_name",
+              "email_address",
+              "avatar_path",
+              "password",
+              "date_of_birth"
+            ]
+          },
+          {
+            "determinant": [
+              "post_id"
+            ],
+            "dependent": [
+              "poster_user_id",
+              "post_title",
+              "post_content"
+            ]
+          },
+          {
+            "determinant": [
+              "comment_id"
+            ],
+            "dependent": [
+              "commenter_user_id",
+              "commented_post_id",
+              "comment_content"
+            ]
+          }
+        ],
+        "fd_authority": "keys_projected",
+        "repeated_column_names": [],
+        "reference_issues": []
+      }
+    },
+    {
+      "id": "67552f0a13602ec03b41a789",
+      "corpus": "rschema",
+      "requirements": {
+        "en": "A logistics company's freight management system has the following business requirements:\n\nThe company owns multiple freight trucks. Each truck has information including license plate number, model, and load capacity. The company undertakes multiple transportation tasks. Each task has information including task number, origin, destination, cargo name, weight, and transportation time. The company has multiple employees. Employee information includes employee ID, employee name, employee phone number, and employee role (driver or assistant). Each transportation task requires the assignment of one truck, one driver, and one assistant. The system records the start time and end time of each transportation task, and supports real-time monitoring and performance evaluation of transportation tasks.\n"
+      },
+      "has_published_ddl": true,
+      "domains": [
+        "交通运输、仓储和邮政业",
+        "道路运输业"
+      ],
+      "expected": {
+        "tables": [
+          {
+            "name": "freight_truck",
+            "columns": [
+              "license_plate_number",
+              "model",
+              "load_capacity"
+            ],
+            "primary_key": [
+              "license_plate_number"
+            ]
+          },
+          {
+            "name": "employee",
+            "columns": [
+              "employee_id",
+              "name",
+              "phone_number",
+              "role"
+            ],
+            "primary_key": [
+              "employee_id"
+            ]
+          },
+          {
+            "name": "transportation_task",
+            "columns": [
+              "task_number",
+              "origin",
+              "destination",
+              "cargo_name",
+              "weight",
+              "transportation_time",
+              "start_time",
+              "end_time",
+              "assigned_license_plate_number",
+              "driver_id",
+              "assistant_id"
+            ],
+            "primary_key": [
+              "task_number"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "source_table": "transportation_task",
+            "target_table": "employee",
+            "columns": [
+              "assistant_id"
+            ],
+            "referenced_columns": [
+              "employee_id"
+            ]
+          },
+          {
+            "source_table": "transportation_task",
+            "target_table": "employee",
+            "columns": [
+              "driver_id"
+            ],
+            "referenced_columns": [
+              "employee_id"
+            ]
+          },
+          {
+            "source_table": "transportation_task",
+            "target_table": "freight_truck",
+            "columns": [
+              "assigned_license_plate_number"
+            ],
+            "referenced_columns": [
+              "license_plate_number"
+            ]
+          }
+        ],
+        "foreign_keys_complete": true,
+        "attributes": [
+          "assigned_license_plate_number",
+          "assistant_id",
+          "cargo_name",
+          "destination",
+          "driver_id",
+          "employee_id",
+          "end_time",
+          "license_plate_number",
+          "load_capacity",
+          "model",
+          "name",
+          "origin",
+          "phone_number",
+          "role",
+          "start_time",
+          "task_number",
+          "transportation_time",
+          "weight"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "license_plate_number"
+            ],
+            "dependent": [
+              "model",
+              "load_capacity"
+            ]
+          },
+          {
+            "determinant": [
+              "employee_id"
+            ],
+            "dependent": [
+              "name",
+              "phone_number",
+              "role"
+            ]
+          },
+          {
+            "determinant": [
+              "task_number"
+            ],
+            "dependent": [
+              "origin",
+              "destination",
+              "cargo_name",
+              "weight",
+              "transportation_time",
+              "start_time",
+              "end_time",
+              "assigned_license_plate_number",
+              "driver_id",
+              "assistant_id"
+            ]
+          }
+        ],
+        "fd_authority": "keys_projected",
+        "repeated_column_names": [],
+        "reference_issues": []
+      }
+    },
+    {
+      "id": "67552f0a13602ec03b41a911",
+      "corpus": "rschema",
+      "requirements": {
+        "en": "The advertising management system requires the management of multi-level tag information. Each tag includes a primary category and a secondary category, with corresponding numerical codes assigned to each. The system needs to track the creation time and update time for each tag to facilitate subsequent queries and statistics. Additionally, the system should use a status field to indicate whether a tag is active. The system should store the tag's categories, codes, creation and update times, as well as the tag's status. It should ensure support for quick queries based on categories and codes."
+      },
+      "has_published_ddl": true,
+      "domains": [
+        "文化、体育和娱乐业",
+        "广播、电视、电影和录音制作业"
+      ],
+      "expected": {
+        "tables": [
+          {
+            "name": "tag",
+            "columns": [
+              "tag_id",
+              "primary_category",
+              "secondary_category",
+              "status",
+              "creation_time",
+              "update_time"
+            ],
+            "primary_key": [
+              "tag_id"
+            ]
+          },
+          {
+            "name": "category",
+            "columns": [
+              "category_code",
+              "category_name"
+            ],
+            "primary_key": [
+              "category_code"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "source_table": "tag",
+            "target_table": "category",
+            "columns": [
+              "primary_category"
+            ],
+            "referenced_columns": [
+              "category_code"
+            ]
+          },
+          {
+            "source_table": "tag",
+            "target_table": "category",
+            "columns": [
+              "secondary_category"
+            ],
+            "referenced_columns": [
+              "category_code"
+            ]
+          }
+        ],
+        "foreign_keys_complete": true,
+        "attributes": [
+          "category_code",
+          "category_name",
+          "creation_time",
+          "primary_category",
+          "secondary_category",
+          "status",
+          "tag_id",
+          "update_time"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "tag_id"
+            ],
+            "dependent": [
+              "primary_category",
+              "secondary_category",
+              "status",
+              "creation_time",
+              "update_time"
+            ]
+          },
+          {
+            "determinant": [
+              "category_code"
+            ],
+            "dependent": [
+              "category_name"
+            ]
+          }
+        ],
+        "fd_authority": "keys_projected",
+        "repeated_column_names": [],
+        "reference_issues": []
+      }
+    },
+    {
+      "id": "67552f0a13602ec03b41a8cc",
+      "corpus": "rschema",
+      "requirements": {
+        "en": "The customer management and order processing system aims to effectively record and manage customer personal information, order details, payment information, and logistics status. Through this system, businesses can better understand customer needs, enhance customer experience, and optimize order processing efficiency.\n\nThe system not only helps businesses track each customer's historical orders, payment status, and logistics status but also provides a record of interactions between customers and the business. It offers important data support for marketing, sales, and customer service teams, helping businesses better perform customer analysis, product recommendations, and customer relationship maintenance.\n\nCustomer management:\n\nManage basic customer information, including name, contact information, address, etc.\nStore customer registration information, consumption habits, etc., to provide data support for subsequent marketing and customer service.\n\nOrder management:\n\nRecord each customer's order information, including order number, order creation time, order status, order total amount, etc.\nTrack the specific product details of each order (including product ID, quantity, price, etc.).\n\nPayment management:\n\nRecord payment information for orders, including payment method, payment time, payment status, etc.\nHandle different payment methods (such as credit card, Alipay, WeChat Pay, etc.)."
+      },
+      "has_published_ddl": true,
+      "domains": [
+        "批发和零售业",
+        "互联网零售业"
+      ],
+      "expected": {
+        "tables": [
+          {
+            "name": "customer_information",
+            "columns": [
+              "customer_id",
+              "name",
+              "phone",
+              "address",
+              "gender"
+            ],
+            "primary_key": [
+              "customer_id"
+            ]
+          },
+          {
+            "name": "order",
+            "columns": [
+              "order_id",
+              "customer_id",
+              "order_creation_time",
+              "order_content"
+            ],
+            "primary_key": [
+              "order_id"
+            ]
+          },
+          {
+            "name": "customer_payment_order",
+            "columns": [
+              "customer_id",
+              "order_id",
+              "payment_time",
+              "payment_status",
+              "payment_amount",
+              "payment_method"
+            ],
+            "primary_key": [
+              "customer_id",
+              "order_id",
+              "payment_time"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "source_table": "customer_information",
+            "target_table": "customer_information",
+            "columns": [
+              "customer_id"
+            ],
+            "referenced_columns": [
+              "customer_id"
+            ]
+          },
+          {
+            "source_table": "order",
+            "target_table": "customer_information",
+            "columns": [
+              "customer_id"
+            ],
+            "referenced_columns": [
+              "customer_id"
+            ]
+          },
+          {
+            "source_table": "order",
+            "target_table": "order",
+            "columns": [
+              "order_id"
+            ],
+            "referenced_columns": [
+              "order_id"
+            ]
+          },
+          {
+            "source_table": "customer_payment_order",
+            "target_table": "customer_information",
+            "columns": [
+              "customer_id"
+            ],
+            "referenced_columns": [
+              "customer_id"
+            ]
+          },
+          {
+            "source_table": "customer_payment_order",
+            "target_table": "order",
+            "columns": [
+              "order_id"
+            ],
+            "referenced_columns": [
+              "order_id"
+            ]
+          }
+        ],
+        "foreign_keys_complete": true,
+        "attributes": [
+          "address",
+          "customer_id",
+          "gender",
+          "name",
+          "order_content",
+          "order_creation_time",
+          "order_id",
+          "payment_amount",
+          "payment_method",
+          "payment_status",
+          "payment_time",
+          "phone"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "customer_id"
+            ],
+            "dependent": [
+              "name",
+              "phone",
+              "address",
+              "gender"
+            ]
+          },
+          {
+            "determinant": [
+              "order_id"
+            ],
+            "dependent": [
+              "customer_id",
+              "order_creation_time",
+              "order_content"
+            ]
+          },
+          {
+            "determinant": [
+              "customer_id",
+              "order_id",
+              "payment_time"
+            ],
+            "dependent": [
+              "payment_status",
+              "payment_amount",
+              "payment_method"
+            ]
+          }
+        ],
+        "fd_authority": "unscored",
+        "repeated_column_names": [
+          "customer_id",
+          "order_id"
+        ],
+        "reference_issues": []
+      }
+    },
+    {
+      "id": "67552f0a13602ec03b41a8a9",
+      "corpus": "rschema",
+      "requirements": {
+        "en": "The bookstore has several branches, each with a specific location. The bookstore sells various books, each book having categories such as novels, textbooks, etc. A book may belong to multiple categories, which have a Category ID and name. Each book has a price and stock quantity. Customer information includes Customer ID, first name, last name, phone, email, and address. Bookstore customers can place orders to purchase books, with each order recording the Customer ID, Branch ID, Book ID, quantity purchased, and order date."
+      },
+      "has_published_ddl": true,
+      "domains": [
+        "文化、体育和娱乐业",
+        "文化艺术业"
+      ],
+      "expected": {
+        "tables": [
+          {
+            "name": "branch",
+            "columns": [
+              "branch_id",
+              "location"
+            ],
+            "primary_key": [
+              "branch_id"
+            ]
+          },
+          {
+            "name": "customer",
+            "columns": [
+              "customer_id",
+              "first_name",
+              "last_name",
+              "phone",
+              "email",
+              "address"
+            ],
+            "primary_key": [
+              "customer_id"
+            ]
+          },
+          {
+            "name": "category",
+            "columns": [
+              "category_id",
+              "category_name"
+            ],
+            "primary_key": [
+              "category_id"
+            ]
+          },
+          {
+            "name": "book",
+            "columns": [
+              "book_id",
+              "book_name",
+              "category_id",
+              "price",
+              "stock_quantity"
+            ],
+            "primary_key": [
+              "book_id"
+            ]
+          },
+          {
+            "name": "order",
+            "columns": [
+              "order_id",
+              "customer_id",
+              "branch_id",
+              "book_id",
+              "purchase_quantity",
+              "order_date"
+            ],
+            "primary_key": [
+              "order_id"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "source_table": "book",
+            "target_table": "category",
+            "columns": [
+              "category_id"
+            ],
+            "referenced_columns": [
+              "category_id"
+            ]
+          },
+          {
+            "source_table": "order",
+            "target_table": "book",
+            "columns": [
+              "book_id"
+            ],
+            "referenced_columns": [
+              "book_id"
+            ]
+          },
+          {
+            "source_table": "order",
+            "target_table": "branch",
+            "columns": [
+              "branch_id"
+            ],
+            "referenced_columns": [
+              "branch_id"
+            ]
+          },
+          {
+            "source_table": "order",
+            "target_table": "customer",
+            "columns": [
+              "customer_id"
+            ],
+            "referenced_columns": [
+              "customer_id"
+            ]
+          }
+        ],
+        "foreign_keys_complete": true,
+        "attributes": [
+          "address",
+          "book_id",
+          "book_name",
+          "branch_id",
+          "category_id",
+          "category_name",
+          "customer_id",
+          "email",
+          "first_name",
+          "last_name",
+          "location",
+          "order_date",
+          "order_id",
+          "phone",
+          "price",
+          "purchase_quantity",
+          "stock_quantity"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "branch_id"
+            ],
+            "dependent": [
+              "location"
+            ]
+          },
+          {
+            "determinant": [
+              "customer_id"
+            ],
+            "dependent": [
+              "first_name",
+              "last_name",
+              "phone",
+              "email",
+              "address"
+            ]
+          },
+          {
+            "determinant": [
+              "category_id"
+            ],
+            "dependent": [
+              "category_name"
+            ]
+          },
+          {
+            "determinant": [
+              "book_id"
+            ],
+            "dependent": [
+              "book_name",
+              "category_id",
+              "price",
+              "stock_quantity"
+            ]
+          },
+          {
+            "determinant": [
+              "order_id"
+            ],
+            "dependent": [
+              "customer_id",
+              "branch_id",
+              "book_id",
+              "purchase_quantity",
+              "order_date"
+            ]
+          }
+        ],
+        "fd_authority": "unscored",
+        "repeated_column_names": [
+          "book_id",
+          "branch_id",
+          "category_id",
+          "customer_id"
+        ],
+        "reference_issues": []
+      }
+    },
+    {
+      "id": "67552f0a13602ec03b41a888",
+      "corpus": "rschema",
+      "requirements": {
+        "en": "The retail and wholesale industry requires efficient management systems to replace manual processes, in order to support business growth and meet increasing management needs. An effective management system can help businesses better organize customer, supplier, product, and sales records, improve work efficiency, reduce human errors, enhance customer satisfaction, and optimize inventory management and financial accounting. A small-scale retail or wholesale management system can be used to manage customer information, supplier information, product information, and sales records."
+      },
+      "has_published_ddl": true,
+      "domains": [
+        "批发和零售业",
+        "批发业"
+      ],
+      "expected": {
+        "tables": [
+          {
+            "name": "customer",
+            "columns": [
+              "customer_id",
+              "name",
+              "phone",
+              "address"
+            ],
+            "primary_key": [
+              "customer_id"
+            ]
+          },
+          {
+            "name": "supplier",
+            "columns": [
+              "supplier_id",
+              "supplier_name",
+              "responsible_person_name",
+              "responsible_person_phone",
+              "address"
+            ],
+            "primary_key": [
+              "supplier_id"
+            ]
+          },
+          {
+            "name": "product",
+            "columns": [
+              "product_id",
+              "product_name",
+              "unit_price",
+              "stock",
+              "supplier_id"
+            ],
+            "primary_key": [
+              "product_id"
+            ]
+          },
+          {
+            "name": "product_purchase",
+            "columns": [
+              "supplier_id",
+              "product_id",
+              "purchase_quantity",
+              "purchase_price",
+              "total_purchase_price",
+              "purchase_time"
+            ],
+            "primary_key": [
+              "supplier_id",
+              "product_id",
+              "purchase_time"
+            ]
+          },
+          {
+            "name": "sales_record",
+            "columns": [
+              "product_id",
+              "customer_id",
+              "sale_time",
+              "sale_quantity",
+              "total_sale_price",
+              "sale_price"
+            ],
+            "primary_key": [
+              "product_id",
+              "customer_id",
+              "sale_time"
+            ]
+          }
+        ],
+        "foreign_keys": [
+          {
+            "source_table": "product_purchase",
+            "target_table": "product",
+            "columns": [
+              "product_id"
+            ],
+            "referenced_columns": [
+              "product_id"
+            ]
+          },
+          {
+            "source_table": "product_purchase",
+            "target_table": "supplier",
+            "columns": [
+              "supplier_id"
+            ],
+            "referenced_columns": [
+              "supplier_id"
+            ]
+          },
+          {
+            "source_table": "sales_record",
+            "target_table": "product",
+            "columns": [
+              "product_id"
+            ],
+            "referenced_columns": [
+              "product_id"
+            ]
+          },
+          {
+            "source_table": "sales_record",
+            "target_table": "customer",
+            "columns": [
+              "customer_id"
+            ],
+            "referenced_columns": [
+              "customer_id"
+            ]
+          }
+        ],
+        "foreign_keys_complete": true,
+        "attributes": [
+          "address",
+          "customer_id",
+          "name",
+          "phone",
+          "product_id",
+          "product_name",
+          "purchase_price",
+          "purchase_quantity",
+          "purchase_time",
+          "responsible_person_name",
+          "responsible_person_phone",
+          "sale_price",
+          "sale_quantity",
+          "sale_time",
+          "stock",
+          "supplier_id",
+          "supplier_name",
+          "total_purchase_price",
+          "total_sale_price",
+          "unit_price"
+        ],
+        "functional_dependencies": [
+          {
+            "determinant": [
+              "customer_id"
+            ],
+            "dependent": [
+              "name",
+              "phone",
+              "address"
+            ]
+          },
+          {
+            "determinant": [
+              "supplier_id"
+            ],
+            "dependent": [
+              "supplier_name",
+              "responsible_person_name",
+              "responsible_person_phone",
+              "address"
+            ]
+          },
+          {
+            "determinant": [
+              "product_id"
+            ],
+            "dependent": [
+              "product_name",
+              "unit_price",
+              "stock",
+              "supplier_id"
+            ]
+          },
+          {
+            "determinant": [
+              "supplier_id",
+              "product_id",
+              "purchase_time"
+            ],
+            "dependent": [
+              "purchase_quantity",
+              "purchase_price",
+              "total_purchase_price"
+            ]
+          },
+          {
+            "determinant": [
+              "product_id",
+              "customer_id",
+              "sale_time"
+            ],
+            "dependent": [
+              "sale_quantity",
+              "total_sale_price",
+              "sale_price"
+            ]
+          }
+        ],
+        "fd_authority": "unscored",
+        "repeated_column_names": [
+          "address",
+          "customer_id",
+          "product_id",
+          "supplier_id"
+        ],
+        "reference_issues": []
+      }
+    }
+  ],
+  "selection": {
+    "seed": 42,
+    "cases_per_authority": 3,
+    "max_attributes": 25,
+    "max_requirement_chars": 2200,
+    "language": "en",
+    "requires_published_ddl_and_parseable_reference": true
+  }
+}

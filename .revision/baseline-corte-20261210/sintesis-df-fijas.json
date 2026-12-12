@@ -1,0 +1,365 @@
+[
+  {
+    "task": {
+      "case": "matricula_universitaria",
+      "language": "es",
+      "configuration": "qwen4b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 4,
+    "synthetic_tables": 4
+  },
+  {
+    "task": {
+      "case": "pedidos_tienda",
+      "language": "es",
+      "configuration": "qwen4b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 4,
+    "synthetic_tables": 4
+  },
+  {
+    "task": {
+      "case": "citas_clinica",
+      "language": "es",
+      "configuration": "qwen4b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 5,
+    "synthetic_tables": 5
+  },
+  {
+    "task": {
+      "case": "matricula_universitaria",
+      "language": "es",
+      "configuration": "qwen9b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 4,
+    "synthetic_tables": 4
+  },
+  {
+    "task": {
+      "case": "pedidos_tienda",
+      "language": "es",
+      "configuration": "qwen9b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": false,
+      "coverage": true,
+      "preservation": true,
+      "lossless": false
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 4,
+    "synthetic_tables": 5
+  },
+  {
+    "task": {
+      "case": "citas_clinica",
+      "language": "es",
+      "configuration": "qwen9b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 5,
+    "synthetic_tables": 5
+  },
+  {
+    "task": {
+      "case": "matricula_universitaria",
+      "language": "es",
+      "configuration": "gemma3-4b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": false
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 4,
+    "synthetic_tables": 5
+  },
+  {
+    "task": {
+      "case": "pedidos_tienda",
+      "language": "es",
+      "configuration": "gemma3-4b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": false,
+      "coverage": true,
+      "preservation": true,
+      "lossless": false
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 4,
+    "synthetic_tables": 3
+  },
+  {
+    "task": {
+      "case": "citas_clinica",
+      "language": "es",
+      "configuration": "gemma3-4b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "no_structured_output"
+  },
+  {
+    "task": {
+      "case": "matricula_universitaria",
+      "language": "es",
+      "configuration": "llama31-8b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": false,
+      "coverage": true,
+      "preservation": true,
+      "lossless": false
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 4,
+    "synthetic_tables": 2
+  },
+  {
+    "task": {
+      "case": "pedidos_tienda",
+      "language": "es",
+      "configuration": "llama31-8b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": false,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 1,
+    "synthetic_tables": 4
+  },
+  {
+    "task": {
+      "case": "citas_clinica",
+      "language": "es",
+      "configuration": "llama31-8b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "no_structured_output"
+  },
+  {
+    "task": {
+      "case": "matricula_universitaria",
+      "language": "es",
+      "configuration": "ministral3-3b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": false,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 4,
+    "synthetic_tables": 5
+  },
+  {
+    "task": {
+      "case": "pedidos_tienda",
+      "language": "es",
+      "configuration": "ministral3-3b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "compared",
+    "direct": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "synthetic": {
+      "3nf_and_candidate_pk": true,
+      "coverage": true,
+      "preservation": true,
+      "lossless": true
+    },
+    "direct_tables": 4,
+    "synthetic_tables": 4
+  },
+  {
+    "task": {
+      "case": "citas_clinica",
+      "language": "es",
+      "configuration": "ministral3-3b",
+      "method": "single",
+      "seed": 42,
+      "temperature": 0,
+      "load": "quality",
+      "pair": null
+    },
+    "status": "no_structured_output"
+  }
+]
